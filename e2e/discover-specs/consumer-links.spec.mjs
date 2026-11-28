@@ -6,6 +6,8 @@ test.beforeEach(async({context})=>{await context.route('**/*',r=>new URL(r.reque
 
 test('the one-time report link stays on Pricing and moves focus to the $79 offer', async ({ page }) => {
   await page.goto('/pricing');
+  // Wait until the app has rendered the offer; before that the link is a plain /pricing#one-time page load.
+  await expect(page.getByRole('article', { name: 'One-time Decision Report' })).toBeVisible();
   const jump = page.getByRole('link', { name: /One-time report · \$79/ });
   await expect(jump).toHaveAttribute('href', '/pricing#one-time');
   const offer = page.getByRole('article', { name: 'One-time Decision Report' });
@@ -18,6 +20,7 @@ test('the one-time report link stays on Pricing and moves focus to the $79 offer
 
 test('the one-time report link also works from the keyboard', async ({ page }) => {
   await page.goto('/pricing');
+  await expect(page.getByRole('article', { name: 'One-time Decision Report' })).toBeVisible();
   await page.getByRole('link', { name: /One-time report · \$79/ }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/pricing$/);
