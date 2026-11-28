@@ -1,0 +1,22 @@
+1280x800 banner 78 statements clearance 245 targets 562x52 562x52 562x52 hit true | examples above banner true 126x44 126x44 129x44 | overflow 0 google 0
+   tap {"expanded":"true","verdictVisible":true,"findingVisible":true,"status":"Supported by these numbers. School charges added $240 of the $420 increase."}
+   axe []
+390x844  banner 132 statements clearance 167 targets 324x48 324x48 324x48 hit true | examples above banner true 122x44 122x44 125x44 | overflow 0 google 0
+   tap {"expanded":"true","verdictVisible":true,"findingVisible":true,"status":"Supported by these numbers. School charges added $240 of the $420 increase."}
+414x715  banner 132 statements clearance 221 targets 348x44 348x44 348x44 hit true | examples above banner true 122x44 122x44 125x44 | overflow 0 google 0
+   tap {"expanded":"true","verdictVisible":true,"findingVisible":true,"status":"Supported by these numbers. School charges added $240 of the $420 increase."}
+390x664  banner 132 statements clearance 170 targets 324x44 324x44 324x44 hit true | examples above banner true 122x44 122x44 125x44 | overflow 0 google 0
+   tap {"expanded":"true","verdictVisible":true,"findingVisible":true,"status":"Supported by these numbers. School charges added $240 of the $420 increase."}
+   axe []
+375x667  banner 132 statements clearance 173 targets 309x44 309x44 309x44 hit true | examples above banner true 122x44 122x44 125x44 | overflow 0 google 0
+   tap {"expanded":"true","verdictVisible":true,"findingVisible":true,"status":"Supported by these numbers. School charges added $240 of the $420 increase."}
+375x553  banner 132 statements clearance 59 targets 309x44 309x44 309x44 hit true | examples above banner false 122x44 122x44 125x44 | overflow 0 google 0
+   tap {"expanded":"true","verdictVisible":true,"findingVisible":true,"status":"Supported by these numbers. School charges added $240 of the $420 increase."}
+360x640  banner 137 statements clearance 141 targets 294x44 294x44 294x44 hit true | examples above banner true 122x44 122x44 125x44 | overflow 0 google 0
+   tap {"expanded":"true","verdictVisible":true,"findingVisible":true,"status":"Supported by these numbers. School charges added $240 of the $420 increase."}
+320x568  banner 156 statements clearance 62 targets 254x44 254x44 254x44 hit true | examples above banner false 118x44 118x44 121x44 | overflow 0 google 0
+   tap {"expanded":"true","verdictVisible":true,"findingVisible":true,"status":"Supported by these numbers. School charges added $240 of the $420 increase."}
+kbd 390x664 no-preference stops to last statement 6 ours “It’s mostly school charges.”|outline=true|vis=true ; “County charges rose the most.|outline=true|vis=true ; “The bill was calculated wrong|outline=true|vis=true
+   enter {"focusStays":true,"expanded":"true","panelShown":true,"status":"Can’t tell from these numbers. Two bills show what changed, not whether the total is correct.","anim":"_ngcontent-ng-c2560490466_check-in","opacity":"1"}
+kbd 1280x800 reduce stops to last statement 7 ours “It’s mostly school charges.”|outline=true|vis=true ; “County charges rose the most.|outline=true|vis=true ; “The bill was calculated wrong|outline=true|vis=true
+   enter {"focusStays":true,"expanded":"true","panelShown":true,"status":"Can’t tell from these numbers. Two bills show what changed, not whether the total is correct.","anim":"none","opacity":"1"}
