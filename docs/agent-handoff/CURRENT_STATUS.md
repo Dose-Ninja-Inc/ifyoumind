@@ -1,5 +1,34 @@
 # ifYouMind — Current development status
 
+## November 28, 2026 — Consumer PRs reconciled with founder decisions; two Hosting-only release candidates prepared (NOT deployed)
+
+**Status: release candidates prepared; nothing merged or deployed.**
+
+- **Founder decisions applied:**
+  - **#137:** the support-email export/deletion promise is removed; the safe link and copy fixes stay.
+  - **#139:** Compare cities → `/?example=cities#business`. A footer "Sources & methodology" links to the static guide `/guides/sources-and-methodology/`. "Data Sources" is out of navigation.
+  - **#140:** already compliant: Free and $79 prominent, Starter and Plus secondary and disabled.
+- **Heads:**
+  - **#137** `9dcac87e`;
+  - **#138** `06b62426`;
+  - **#139** `e7541a9f`;
+  - **#140** `c9f34528`.
+- **Candidates** (deterministic, reproduced from two pristine builds plus a fresh build at the exact head; protected files unchanged; 22 social files byte-identical to live):
+  - **P0:** `claude/release-cx-p0-9dcac87e`, archive `28ed2856…`, 82 files.
+  - **P1, cumulative:** `claude/release-cx-p1-c9f34528`, archive `3619bfe3…`, 83 files.
+- **Verification:**
+  - **Hosted QA:** only baseline failures. These are the 14 stale `visual-journeys` snapshots, plus `session.spec`, which is flaky on the production control.
+  - **Locally at the P1 head:**
+    - unit tests 194/194;
+    - Hosting 108/108;
+    - full emulator suite 258/258;
+    - GA4 transport replay 9/9;
+    - discovery isolation 3/3.
+  - **Wow 4.0 homepage QA:** identical to live at 8 viewports.
+- **Account data:** see `docs/product/account-data/ACCOUNT_DATA_PROPOSAL.md`. It proposes three callables shipped in order: dataset deletion, then export, then account deletion. Not implemented.
+- **GA4:** planned breakpoints are in `MEASUREMENT_GUIDE.md` §0a.
+- **Provider/agent:** Anthropic / Claude Code, local session.
+
 ## November 27, 2026 — Consumer audit remediation: 4 stacked draft PRs (committed; NOT merged, NOT deployed)
 
 **Status: committed as drafts.** #137 → #138 → #139 → #140 are stacked on #136 (`claude/bplus-claim-check`, the source of live `68aa040cad8b4294`). Nothing has been merged or deployed.

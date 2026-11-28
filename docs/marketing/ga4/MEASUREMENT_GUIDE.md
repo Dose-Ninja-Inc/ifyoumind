@@ -17,6 +17,31 @@ Hosting version `68aa040cad8b4294` (release `1795794838704000`) replaced the "Re
 
 **Exclude** 2026-11-27 15:55:39–15:56:47 UTC: the 21-check production privacy suite (synthetic marker `ga4b9151c6mwz5xvb4`) produced synthetic consented hits.
 
+## 0a. Planned breakpoints: consumer-experience releases (NOT yet deployed)
+
+These take effect only when the matching Hosting release is deployed. Record the exact release time here when it is.
+
+**Unchanged in both releases:**
+- event names and parameters;
+- page titles (`analytics-policy.ts`);
+- consent behaviour;
+- the GA4 tag.
+
+| Release | Package | Effect on analysis |
+|---|---|---|
+| P0: link and copy fixes (#137) | `claude/release-cx-p0-9dcac87e` | **Minor.** The Pricing "$79" jump no longer causes a router navigation to `/`, so a spurious homepage `page_view` per use disappears. Note the time; no definitions change. |
+| P1: entry, navigation and pricing (#138–#140) | `claude/release-cx-p1-c9f34528` | **Breakpoint.** Compare pre and post as separate periods. Details below. |
+
+**What the P1 breakpoint changes:**
+- **Sign-up path:** signed-out "Start a Free Brief" now reaches `/register` instead of `/login`. Homepage → registration measures a different path.
+- **`evidence_revealed`:** live's footer "Data Sources" link also fired this event. That trigger is removed, so the event fires only from "Show the evidence". A fall is not a regression signal.
+- **Navigation:**
+  - "Compare cities" leads to the homepage city example, which has no event, as before.
+  - "Check a bill" leads to the untracked `/discover/`.
+  - In-app header links are now SPA transitions instead of full loads, so `page_view` counts are unchanged and tag loads fall.
+- **Pricing:** the free and $79 offers come first. Treat any change in `checkout_started` as a design effect to measure, not a claim.
+- **Not measurable without new tracking** (needs separate review): typed versus CSV bill entry.
+
 ## 1. Live baseline
 | | |
 |---|---|
