@@ -39,7 +39,7 @@
 | Check | Result |
 |---|---|
 | Hosted QA, exact head `a092491d` (code-identical to `9dcac87e`), [run 46064935826](https://github.com/alwat83/ifyoumind/actions/runs/46064935826) | Discovery 48/48, electricity 27/27, unified 36/36, Hosting 93/93. Signed-in suite 255 passed, 15 failed: the 14 stale `visual-journeys` snapshots (also failing on production `abb82dd0`), plus `session.spec`, flaky on the production control. |
-| Hosted QA on `9dcac87e` | [run 46164240412](https://github.com/alwat83/ifyoumind/actions/runs/46164240412) (see PR comment) |
+| **Hosted QA, exact head `9dcac87e`**, [run 46164240412](https://github.com/alwat83/ifyoumind/actions/runs/46164240412) | Discovery 48/48, electricity 27/27, unified 36/36, Hosting 93/93. **Signed-in suite 256 passed, 14 failed: only the stale `visual-journeys` snapshots (baseline).** |
 | Unit tests | 194/194 |
 | Homepage QA, 8 viewports, real banner | Identical to live B+: statement clearance 59–245 px, ≥44 px targets, hit-tested, axe 0 at 1280×800 and 390×664, 0 Google requests |
 | Reproducibility | Two pristine builds are byte-identical. A fresh build at `9dcac87e` gives the same archive. |
