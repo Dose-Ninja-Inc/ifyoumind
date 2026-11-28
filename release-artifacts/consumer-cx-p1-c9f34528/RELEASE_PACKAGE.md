@@ -44,7 +44,7 @@
 | Check | Result |
 |---|---|
 | Hosted QA, head `64fb9882` (code-identical to `c9f34528`), [run 46066089136](https://github.com/alwat83/ifyoumind/actions/runs/46066089136) | Discovery 48/48, electricity 27/27, unified 36/36, Hosting 108/108. Signed-in suite 258 passed, 14 failed: only the stale `visual-journeys` snapshots, identical on production `abb82dd0`. |
-| Hosted QA on `c9f34528` | [run 46164247999](https://github.com/alwat83/ifyoumind/actions/runs/46164247999) (see PR comment) |
+| **Hosted QA, exact head `c9f34528`**, [run 46164247999](https://github.com/alwat83/ifyoumind/actions/runs/46164247999) | Discovery 48/48, electricity 27/27, unified 36/36, Hosting 108/108. **Signed-in suite 258 passed, 14 failed: only the stale `visual-journeys` snapshots (baseline).** Intermediate heads: #138 `06b62426` 255 passed / 15 failed (baseline plus the `session.spec` flake); #139 `e7541a9f` 256 passed / 14 failed. |
 | Local, exact code | Unit tests 194/194. Hosting 108/108. Full emulator suite 258/258. GA4 transport replay 9/9. Discovery isolation 3/3. Unified 36/36, discovery 48/48, electricity 27/27 (one earlier run timed out twice under machine load; the rerun passed). |
 | Homepage QA, 8 viewports, real banner | Identical to live B+: statement clearance 59–245 px, ≥44 px targets, hit-tested, axe 0, 0 Google requests |
 | Reproducibility | Two pristine builds are byte-identical. A fresh build at `c9f34528` gives the same archive. |
