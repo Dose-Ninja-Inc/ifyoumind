@@ -1,5 +1,12 @@
 # Consumer-first homepage: review and prototype
 
+**Founder decisions (2026-11-29):** GO on this direction.
+- Sign in is the only header action.
+- Light and dark themes for Release 0.
+- Run the study before any launch.
+
+The study candidate and plan: [`docs/product/validation/STUDY_V1.md`](../validation/STUDY_V1.md).
+
 **Status:** prototype only.
 - **Branch:** `claude/welcome-prototype`, stacked on `claude/think-release0` (#141).
 - **Preview:** https://ifyoumind-473fe--think-release0-4zxh3bu4.web.app/welcome/ (expires 2026-12-29).

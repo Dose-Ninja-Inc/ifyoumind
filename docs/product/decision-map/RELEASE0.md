@@ -87,6 +87,7 @@ It does not interpret free text. Nothing in it is specific to a subject.
 7. **The component stylesheet is 8.8 kB,** above its 8 kB warning threshold but within the 10 kB error limit.
 
 ## Validation study (5–8 participants)
+**Superseded by [`docs/product/validation/STUDY_V1.md`](../validation/STUDY_V1.md)**, which covers the homepage and Release 0 together. The plan below is kept for history.
 **Goal:** test the definition of success: *"I understand my decision better now, and I know what to do next."*
 
 - **Recruitment:**
