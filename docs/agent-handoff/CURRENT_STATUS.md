@@ -1,5 +1,31 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Release automation restored safely (#145, PR #146) — no live deployment
+
+**Status:** merged (`master` `58511b4c`).
+- **`firebase-hosting.yml` (active):** automatic Hosting-only deploys from `master` site changes.
+  - Steps: guards, build, boundary checks, deploy of the verified build, then a check that every file is served.
+  - Pull requests run verify only.
+- **`firebase-production.yml` → "Deploy backend (manual, explicitly authorized)":**
+  - manual dispatch only, `master` only;
+  - typed `confirm_sha` plus an authorization reference;
+  - no Hosting;
+  - **still disabled**.
+- **Guard:** `.github/scripts/release-guard.sh` checks `LIVE_SOURCE=5ab80a31` and the last automatic Hosting deploy, refuses `6dcffca4` (self-test), and fails on tracked `.firebase` caches.
+- **Repository changes:** tracked `.firebase/*.cache` removed; `production` environment limited to `master`.
+- **Tests:**
+  - `test/release-workflows.test.mjs`; unit 215/215;
+  - PR run 46288361690: verify success, deploy skipped;
+  - QA: only the 14 known `visual-journeys` failures.
+- **After the merge:**
+  - no workflow runs;
+  - live `313280cfec280f6b`; FUNCTIONS 35 unchanged; ENROLLMENT, HEADERS and CSP pass.
+- **Pending founder authorization:**
+  - move the Firebase service-account secret into the `production` environment;
+  - optionally add an environment reviewer.
+- **Next priority (#143, #145):** first-user acquisition through existing organic publishing, SEO and measurement.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Consumer-first launch DEPLOYED (Hosting only) and production verified
 
 **Status:** production verified. Live version `313280cfec280f6b` (release `1795971541599000`), 2026-11-29T16:59:01Z, from source `5ab80a31`.
