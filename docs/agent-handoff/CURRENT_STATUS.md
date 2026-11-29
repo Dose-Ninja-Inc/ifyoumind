@@ -1,5 +1,28 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision Map Release 0 built; isolated preview deployed (NOT production)
+
+**Status:** committed (draft PR #141, `claude/think-release0`, head `eee1a1d3`). An isolated Hosting **preview channel** was deployed. Live `ifyoumind.com` is unchanged.
+
+- **What it is:**
+  - "Think it through": a browser-only, general decision conversation. The person supplies the question, options, criteria and evidence.
+  - The engine has general methods only, with no combined score and honest "can't tell" results.
+  - No free-text interpretation and no AI.
+- **Isolation:**
+  - separate `think` build at `/think/`, not in `npm run build`;
+  - meta CSP `connect-src 'none'`, noindex;
+  - no Firebase, auth, analytics or storage;
+  - `npm run build` on the branch is **byte-identical** to live R2 `3619bfe3…`.
+- **Preview:** https://ifyoumind-473fe--think-release0-4zxh3bu4.web.app/think/ (channel `think-release0`, expires 2026-12-29). It holds the exact R2 files plus `/think/`.
+  - **Live afterwards:** still `55375f8e46505240`, with 35 Functions unchanged and enrollment PASS.
+- **Tests:**
+  - engine 10/10;
+  - e2e 15/15 locally and 15/15 against the preview, at 3 sizes, with privacy, axe and keyboard checks;
+  - unit suite 204/204.
+- **Bugs fixed:** Enter-key focus, input focus, a Tailwind `.visible` leak, and preview script paths.
+- **Next:** the 5–8 participant validation study (plan in `docs/product/decision-map/RELEASE0.md`). A public launch needs separate authorization.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Phase 2 analytics & revenue audit (read-only; nothing changed)
 
 **Measurement period:** from the R2 breakpoint, 2026-11-29 06:13:58 UTC.
