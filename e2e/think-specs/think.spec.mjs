@@ -1,7 +1,8 @@
 // Release 0 "Think it through": a general, browser-only decision conversation.
 import { test as base, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const ORIGIN = 'http://127.0.0.1:4317';
+// THINK_ORIGIN runs the same suite against a deployed preview channel.
+const ORIGIN = process.env.THINK_ORIGIN || 'http://127.0.0.1:4317';
 const test = base.extend({ page: async ({ page, context }, use) => {
   const offsite = [], writes = [], errors = [];
   await context.route('**/*', r => { const q = r.request(); if (new URL(q.url()).origin !== ORIGIN) { offsite.push(q.url()); return r.abort(); } if (!['GET', 'HEAD'].includes(q.method())) { writes.push(q.method()); return r.abort(); } return r.continue(); });

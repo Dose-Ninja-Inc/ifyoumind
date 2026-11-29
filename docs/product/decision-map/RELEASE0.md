@@ -1,6 +1,11 @@
 # Release 0: "Think it through" (isolated preview)
 
-**Status:** built and tested; isolated preview only.
+**Status:** built and tested. **Isolated preview deployed** to a Firebase Hosting *preview channel*, which never touches the live site:
+- **URL:** https://ifyoumind-473fe--think-release0-4zxh3bu4.web.app/think/
+- **Expires:** 2026-12-29.
+- **Contents:** the exact live R2 files plus `/think/`.
+
+It is not in the production build or on `ifyoumind.com`.
 - **Not** in the production build.
 - **Not** deployed to `ifyoumind.com`.
 - Public deployment requires separate founder authorization.
@@ -50,9 +55,11 @@ It does not interpret free text. Nothing in it is specific to a subject.
 | Privacy checked after every e2e test | 0 requests to other origins, 0 non-GET requests, 0 page errors. `localStorage`, `sessionStorage`, cookies and IndexedDB all empty. |
 | Accessibility | axe (WCAG 2.0/2.1 A and AA): 0 violations on the welcome screen, mid-conversation and the landing. No horizontal overflow at 320 px. Keyboard-only completion. Focus moves to each new input; the landing heading takes focus. A polite live region announces replies. 44 px targets. |
 | Bundle audit | No `firebase`, `googleapis`, `gtag`, `localStorage`, `sessionStorage`, `indexedDB`, `fetch(`, `sendBeacon` or `openai`. The remaining `XMLHttpRequest`/`WebSocket`/`cookie` strings are zone.js patches and Angular's unused cookie helper, and the CSP blocks all connections. |
+| Against the deployed preview (`THINK_ORIGIN=<preview> npx playwright test --config e2e/think.config.mjs`) | **15/15**. Hosting adds `x-robots-tag: noindex`, HSTS, `nosniff` and a referrer policy. `/think` and `/think/` both render. Live `ifyoumind.com` is unchanged (R2 `55375f8e`; 35 Functions; enrollment PASS). |
 | Production unaffected | `npm run build` on this branch is **byte-identical** to the live R2 archive (`3619bfe3…`). The repo's full unit suite passes 204/204. Discovery isolation passes 3/3. |
 
 **Bugs found and fixed during testing:**
+- **Preview paths.** The project-wide `deployUrl: '/'` made the preview load scripts from the site root. The build now uses `/think/` like the `/discover/` island, and is tested at that path.
 - **Enter key.** Pressing Enter in a text field moved focus to the next step's first button before the keystroke finished, which silently chose an answer. Submitting now happens on key-up.
 - **Number fields.** Focus went to a mode button instead of the number field. Inputs now take focus first.
 - **Copy:** "has the lower distance" became "is better on distance". Map labels no longer double up colons.
