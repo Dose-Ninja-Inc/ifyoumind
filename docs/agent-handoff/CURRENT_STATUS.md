@@ -1,5 +1,23 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision assistant frame v2 + Evaluation 2 prepared (NOT deployed or invoked)
+
+**Status:** committed. PR #148 @ `84c1e539`. No IAM, production or deployment changes.
+- **Improvements:**
+  - add, replace, keep, cancel and either intents;
+  - single-option keep, cancel and buy decisions with a "Without X" baseline;
+  - ownership must be the person's own;
+  - preferences;
+  - word-level option-name matching within verbatim quotes;
+  - hourly, per-use and weekly prices with quoted usage (number words count);
+  - an honest claim frame;
+  - ranked clarifications;
+  - a named code for every rejection and drop.
+- **Tests:** Functions 121/121. 21 gold replies pass; 12 adversarial replies fail with the expected codes. The simulated 36-case run is fully classified. The deployed rules deny all clients.
+- **Evaluation 2:** 36 cases (20 regression + 16 unseen); a per-suite ledger; $0.10 cap (worst case $0.054). Needs a one-off deploy authorization like Evaluation 1.
+- **Proposal:** a dedicated `ifyoumind-ai-runtime` service account (OpenAI secret only) before any permanent AI function. Not applied.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision assistant real-model evaluation 1 (founder-authorized; cleaned up)
 
 **Status:** complete. Record: `docs/product/decision-assistant/EVALUATION-1.md` on PR #148.
