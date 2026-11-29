@@ -1,0 +1,99 @@
+// Controlled access for the decision assistant prototype. PROTOTYPE ONLY: not exported from functions/src/index.ts,
+// so no endpoint is deployed. Mirrors the production report-explanation controls: verified sign-in, explicit
+// consent version, enrollment allowlist, disabled in the emulator, a transactional spend quota, one bounded
+// provider request, and no storage of anything the person typed.
+import { createHash } from 'node:crypto';
+import { getFirestore } from 'firebase-admin/firestore';
+import { HttpsError, CallableRequest } from 'firebase-functions/v2/https';
+import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Inputs, UseAnswer, Validated, analyze, requestFrame, validateFrame } from './decision-assistant';
+
+/** About $0.0016 reserved per call; $1 a month in total. Prices follow the existing explanation estimate. */
+export const ASSIST_QUOTA = { userDay: 6, globalDay: 50, globalMonth: 600, reservedMicroUsd: 1_600, monthlyMicroUsd: 1_000_000 } as const;
+
+export function assistEnabled(env: NodeJS.ProcessEnv, uid: string): boolean {
+  if (env.GCLOUD_PROJECT !== 'ifyoumind-473fe' || env.ENABLE_DECISION_ASSISTANT !== 'true' || env.FUNCTIONS_EMULATOR === 'true') return false;
+  const ids = (env.DECISION_ASSISTANT_ENROLLMENT || '').split(',').filter(Boolean);   // named people only; no "public" mode
+  return ids.length > 0 && ids.length <= 10 && ids.every(id => /^[A-Za-z0-9_-]{1,128}$/.test(id)) && ids.includes(uid);
+}
+
+export interface QuotaState { day?: string; month?: string; dayCount?: number; monthCount?: number; userDay?: string; userCount?: number }
+/** Pure quota step. Returns the next state, or null when any limit would be passed or the stored state is invalid. */
+export function nextAssistQuota(s: QuotaState, now: Date) {
+  const day = now.toISOString().slice(0, 10), month = day.slice(0, 7);
+  const n = (v: unknown) => v === undefined ? 0 : typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : NaN;
+  if ((s.day && s.day > day) || (s.userDay && s.userDay > day) || (s.month && s.month > month)) return null;
+  const dayCount = s.day === day ? n(s.dayCount) : 0, monthCount = s.month === month ? n(s.monthCount) : 0, userCount = s.userDay === day ? n(s.userCount) : 0;
+  if ([dayCount, monthCount, userCount].some(Number.isNaN)) return null;
+  if (dayCount >= ASSIST_QUOTA.globalDay || monthCount >= ASSIST_QUOTA.globalMonth || userCount >= ASSIST_QUOTA.userDay ||
+      (monthCount + 1) * ASSIST_QUOTA.reservedMicroUsd > ASSIST_QUOTA.monthlyMicroUsd) return null;
+  return { global: { day, month, dayCount: dayCount + 1, monthCount: monthCount + 1, reservedMicroUsd: (monthCount + 1) * ASSIST_QUOTA.reservedMicroUsd },
+    user: { day, count: userCount + 1 } };
+}
+
+/** Firestore reservation. Stores counters under a hashed uid only: never the question, context or pasted text. */
+export async function reserveAssist(uid: string, now = new Date()): Promise<boolean> {
+  const db = getFirestore(), col = db.collection('internalDecisionAssistant');
+  const global = col.doc('global'), user = col.doc('user-' + createHash('sha256').update(uid).digest('hex'));
+  return db.runTransaction(async tx => {
+    const [g, u] = await tx.getAll(global, user);
+    const gd = g.data() || {}, ud = u.data() || {};
+    const next = nextAssistQuota({ day: gd.day, month: gd.month, dayCount: gd.dayCount, monthCount: gd.monthCount, userDay: ud.day, userCount: ud.count }, now);
+    if (!next) return false;
+    tx.set(global, next.global); tx.set(user, next.user);
+    return true;
+  }, { maxAttempts: 3 });
+}
+
+export interface AssistDeps {
+  enabled: (uid: string) => boolean;
+  readKey: () => string;
+  reserve: (uid: string) => Promise<boolean>;
+  generate: (inputs: Inputs, key: string) => Promise<(Validated & { usage: unknown }) | null>;
+}
+const text = (v: unknown, max: number) => typeof v === 'string' && v.length <= max ? v : null;
+
+/**
+ * First call: { consent, question, context, pasted } -> one model request -> validated frame + deterministic analysis.
+ * Follow-up: the same inputs plus { frame, answers } -> re-validated against the inputs and re-analysed, with no model call.
+ */
+export async function assistDecisionRequest(request: Pick<CallableRequest<unknown>, 'auth' | 'data'>, deps: AssistDeps) {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Sign in to use the decision assistant.');
+  if (request.auth?.token.email_verified !== true) throw new HttpsError('permission-denied', 'Verify your email first.');
+  const d = request.data;
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new HttpsError('invalid-argument', 'Invalid request.');
+  const data = d as Record<string, unknown>;
+  const allowed = ['answers', 'consent', 'context', 'frame', 'pasted', 'question'];
+  if (Object.keys(data).some(k => !allowed.includes(k)) || data.consent !== ASSIST_CONSENT) throw new HttpsError('invalid-argument', 'Explicit consent is required.');
+  const question = text(data.question, ASSIST_LIMITS.questionChars), context = text(data.context ?? '', ASSIST_LIMITS.contextChars), pasted = text(data.pasted ?? '', ASSIST_LIMITS.pastedChars);
+  if (!question || question.trim().length < 5 || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
+  const inputs: Inputs = { question, context, pasted };
+  const answers = Array.isArray(data.answers) ? data.answers.slice(0, 6).filter(validAnswer) : [];
+  if (data.frame !== undefined) {
+    const validated = validateFrame(data.frame, inputs);
+    if (!validated) throw new HttpsError('invalid-argument', 'That decision no longer matches your words. Start again.');
+    return { state: 'ok', source: 'previous-frame', frame: validated.frame, analysis: analyze(validated, answers) };
+  }
+  if (!deps.enabled(uid)) return { state: 'disabled' };
+  const key = deps.readKey();
+  if (!key) return { state: 'unavailable' };
+  if (!await deps.reserve(uid)) return { state: 'limit' };
+  try {
+    const result = await deps.generate(inputs, key);
+    if (!result) return { state: 'unavailable' };   // no raw provider content is ever returned or logged
+    return { state: 'ok', source: 'model', frame: result.frame, analysis: analyze(result, answers), usage: result.usage };
+  } catch {
+    return { state: 'unavailable' };
+  }
+}
+
+function validAnswer(a: unknown): a is Answer | UseAnswer {
+  if (!a || typeof a !== 'object') return false;
+  const x = a as Record<string, unknown>;
+  if (x.kind === 'price') return typeof x.option === 'string' && typeof x.criterion === 'string' && typeof x.value === 'number' &&
+    Number.isFinite(x.value) && x.value >= 0 && x.value <= 1e9 && ['once', 'month', 'year'].includes(x.per as string);
+  return x.kind === 'would_use' && Array.isArray(x.criteria) && x.criteria.length <= 8 && x.criteria.every(c => typeof c === 'string' && c.length <= 24);
+}
+
+/** The bounded provider call used when the prototype is enabled. */
+export const generateFrame = (inputs: Inputs, key: string) => requestFrame(inputs, key);
