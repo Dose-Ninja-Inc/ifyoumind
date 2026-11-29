@@ -45,7 +45,7 @@
     "marketing:assets:prepare": "node scripts/marketing-assets/cli.mjs prepare",
     "test:marketing-assets": "node --test scripts/marketing-assets/core.test.mjs",
     "build:think": "ng build --configuration think",
-    "start:think": "node e2e/support/discovery-server.mjs 4317 dist/ifyoumind-think/browser",
+    "start:think": "node e2e/support/think-server.mjs 4317",
     "test:think": "node --test test/think-engine.test.mjs && playwright test --config e2e/think.config.mjs"
   },
   "private": true,

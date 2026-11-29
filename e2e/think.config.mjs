@@ -9,4 +9,4 @@ export default defineConfig({ testDir: './think-specs', timeout: 45000, expect: 
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
     { name: 'narrow', use: { ...devices['Desktop Chrome'], viewport: { width: 320, height: 568 }, hasTouch: true } },
   ],
-  webServer: { command: 'node e2e/support/discovery-server.mjs 4317 dist/ifyoumind-think/browser', cwd: '..', url: 'http://127.0.0.1:4317/', reuseExistingServer: !process.env.CI, timeout: 60000 } });
+  webServer: { command: 'node e2e/support/think-server.mjs 4317', cwd: '..', url: 'http://127.0.0.1:4317/think/', reuseExistingServer: !process.env.CI, timeout: 60000 } });

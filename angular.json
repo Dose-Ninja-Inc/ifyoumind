@@ -215,7 +215,9 @@
                   "output": "fonts"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "deployUrl": "/think/",
+              "baseHref": "/think/"
             }
           },
           "defaultConfiguration": "production"

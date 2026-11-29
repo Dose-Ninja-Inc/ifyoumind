@@ -6,7 +6,7 @@ const test = base.extend({ page: async ({ page, context }, use) => {
   const offsite = [], writes = [], errors = [];
   await context.route('**/*', r => { const q = r.request(); if (new URL(q.url()).origin !== ORIGIN) { offsite.push(q.url()); return r.abort(); } if (!['GET', 'HEAD'].includes(q.method())) { writes.push(q.method()); return r.abort(); } return r.continue(); });
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('/'); await use(page);
+  await page.goto('/think/'); await use(page);
   // Privacy boundary, checked after every test: no request leaves the page, nothing is written or stored.
   expect(offsite).toEqual([]); expect(writes).toEqual([]); expect(errors).toEqual([]);
   expect(await page.evaluate(async () => [localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).length])).toEqual([0, 0, '', 0]);
