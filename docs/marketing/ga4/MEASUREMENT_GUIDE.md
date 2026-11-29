@@ -29,7 +29,7 @@ These take effect only when the matching Hosting release is deployed. Record the
 
 | Release | Package | Effect on analysis |
 |---|---|---|
-| P0: link and copy fixes (#137) | `claude/release-cx-p0-9dcac87e` | **Minor.** The Pricing "$79" jump no longer causes a router navigation to `/`, so a spurious homepage `page_view` per use disappears. Note the time; no definitions change. |
+| P0: link and copy fixes (#137), **DEPLOYED 2026-11-29 05:48:00.141 UTC** (version `47d8ca16b48ce72b`). Exclude QA traffic 05:50:11–05:51:19 UTC (marker `ga4b9151c6mx1f6xjw`). | `claude/release-cx-p0-9dcac87e` | **Minor.** The Pricing "$79" jump no longer causes a router navigation to `/`, so a spurious homepage `page_view` per use disappears. Note the time; no definitions change. |
 | P1: entry, navigation and pricing (#138–#140) | `claude/release-cx-p1-c9f34528` | **Breakpoint.** Compare pre and post as separate periods. Details below. |
 
 **What the P1 breakpoint changes:**

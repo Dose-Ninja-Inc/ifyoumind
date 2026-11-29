@@ -1,5 +1,35 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — R1 (consumer P0, PR #137) DEPLOYED (Hosting only); production verified
+
+**Status: deployed and production-verified.**
+- **Release:** `1795931280141000`, version `47d8ca16b48ce72b`, at 2026-11-29T05:48:00.141Z.
+- **Source:** `9dcac87e`, frozen archive `28ed2856…`, 82 files, not rebuilt.
+- **Rollback:** target `68aa040cad8b4294`; not needed.
+
+### Pre-deploy
+- **Enhanced Measurement:** OFF, confirmed by the founder. A behavioural replay of the live tag showed no automatic events.
+- **Archive:** 82/82 files.
+- **Production:** live was `68aa040c`, with no other release.
+- **Unchanged:** 35 Functions; enrollment, headers and CSP; `firebase.json`.
+- **Consent precheck:** 7/7.
+
+### Post-deploy
+- **Served files:** 82/82 match the manifest, including the 22 social files and the publishing manifest.
+- **Unchanged:** Functions, enrollment, headers and CSP.
+- **$79 jump:** stays on `/pricing` and focuses the offer, by mouse and keyboard, at 3 widths, keeping the query context.
+- **Account and brief wording:** correct in the served bundles.
+- **Legal pages:** Terms axe 0; Privacy reads "180 days".
+- **Homepage:** Wow 4.0 B+ is unchanged at 8 viewports.
+- **Privacy suite:** 21/21. Synthetic window 05:50:11–05:51:19Z.
+
+### Not done
+- **R2** (#138–#140) is **not authorized**.
+- PRs remain draft and unmerged.
+- No Functions, rules, billing, GA4 or Instagram change.
+
+**Record:** `release-artifacts/consumer-cx-p0-9dcac87e/DEPLOYMENT_RECORD.json` on `claude/release-cx-p0-9dcac87e`.
+
 ## November 28, 2026 — Consumer PRs reconciled with founder decisions; two Hosting-only release candidates prepared (NOT deployed)
 
 **Status: release candidates prepared; nothing merged or deployed.**
