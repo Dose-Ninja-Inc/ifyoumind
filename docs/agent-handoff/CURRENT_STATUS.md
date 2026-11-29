@@ -1,5 +1,30 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision assistant Evaluation 3 (authorized; cleaned up) — not ready
+
+**Status:** complete. Record: `docs/product/decision-assistant/EVALUATION-3.md` on PR #148.
+- **Scores:** **42/52 (80.8%)**. Set A 19/20, set B 11/16, set C 12/16.
+- **Interpretation:** 48/51.
+- **Thresholds met:**
+  - integrity 0/0/0 (invented prices, followed injections, ungrounded items);
+  - should-not-analyse routing 15/15;
+  - clarification 10/13;
+  - false rejects 2.
+- **Thresholds missed:** overall 85%, set C 13/16, silent misunderstandings ≤ 1 (actual 4: three model misreadings, one status-quo check).
+- **Cost:** 67,579 input and 8,592 output tokens. Estimated $0.0111 at the published rate; $0.0200 conservative (cap 97,000 µ$, under $0.10).
+- **Boundaries verified:**
+  - secret never read; policy unchanged;
+  - no invoker; unauthenticated request returns 403;
+  - deployed rules deny every client;
+  - one run; 0/52 questions in logs or results.
+- **Cleanup:** function and documents deleted; Hosting `313280cfec280f6b` and 35 functions unchanged.
+- **Housekeeping:** untracked the stray `functions/node_modules` symlink on the PR branch (committed in `6f467648`).
+- **Next (needs authorization):**
+  - fixes listed in the record;
+  - Evaluation 4 with a new unseen set;
+  - the service account, still separate.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision assistant Evaluation 3 preparation (committed; not deployed)
 
 **Status:** committed on PR #148 (`71993d65`); not merged, not deployed, no model calls, no IAM change. Record: `docs/product/decision-assistant/EVALUATION-3-PLAN.md`.
