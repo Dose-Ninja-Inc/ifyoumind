@@ -65,6 +65,15 @@
   - **Pricing:** the layout order changed. Any change in `checkout_started` is a design effect to measure, not a claim.
 - **Not measurable without new tracking** (which needs review): typed versus CSV bill entry, since `/discover/` is analytics-free.
 
+## Standing GA4 safeguards (founder direction, 2026-11-29)
+- **Enhanced Measurement OFF is established production configuration.** No manual confirmation is required before a Hosting-only release, and lack of GA4 Admin API access is not a blocker.
+- **Automated checks still run before and after every release, and block it on evidence:**
+  - the consent precheck (pending and rejected send nothing to Google);
+  - an automatic-event replay of the current live tag: any scroll, outbound-click, file-download, form, video or history event appearing is evidence that Enhanced Measurement was re-enabled, so stop and report it;
+  - the GA4 transport replay;
+  - configuration drift (Functions, enrollment, headers, CSP, rules);
+  - unauthorized file changes (archive and manifest).
+
 ## Deploy instructions (only after founder GO)
 Use an isolated worktree of `claude/release-cx-p1-c9f34528`, never `codex/fred-economic-indicators`. Run everything once, with no rebuild.
 ```bash
