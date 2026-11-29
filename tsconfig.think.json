@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.discovery.json",
+  "files": [
+    "src/think-main.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts"
+  ]
+}

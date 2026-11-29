@@ -185,6 +185,37 @@
               ],
               "baseHref": "/discover/",
               "deployUrl": "/discover/"
+            },
+            "think": {
+              "browser": "src/think-main.ts",
+              "index": {
+                "input": "src/think-index.html",
+                "output": "index.html"
+              },
+              "tsConfig": "tsconfig.think.json",
+              "outputPath": "dist/ifyoumind-think",
+              "styles": [],
+              "optimization": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1.1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "10kB"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public/fonts",
+                  "output": "fonts"
+                }
+              ],
+              "outputHashing": "all"
             }
           },
           "defaultConfiguration": "production"
