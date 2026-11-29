@@ -6,10 +6,11 @@
 import { defineSecret } from 'firebase-functions/params';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
-import { EVAL_MAX_MICRO_USD, runEvaluation } from './evaluation';
+import { EVAL_MAX_MICRO_USD, EVAL_SUITE_ID, runEvaluation } from './evaluation';
 
 const apiKey = defineSecret('OPENAI_API_KEY');
-export const LEDGER = 'internalDecisionAssistantEvalLedger/global';
+/** One ledger per suite: each authorized evaluation has its own single run and its own cap. */
+export const ledgerPath = (suite = EVAL_SUITE_ID) => `internalDecisionAssistantEvalLedger/${suite}`;
 
 type Decision = { action: 'skip' } | { action: 'refuse'; reason: 'shape' | 'budget' | 'already-run' } | { action: 'claim'; ledger: { reservedMicroUsd: number; runs: number } };
 /**
@@ -19,7 +20,7 @@ type Decision = { action: 'skip' } | { action: 'refuse'; reason: 'shape' | 'budg
  */
 export function claimDecision(run: Record<string, unknown> | undefined, ledger: Record<string, unknown> | undefined, cap = EVAL_MAX_MICRO_USD): Decision {
   if (!run || 'state' in run) return { action: 'skip' };
-  if (Object.keys(run).sort().join(',') !== 'maxMicroUsd,requestedBy,suite' || run.suite !== 'decision-assistant-v1' || run.requestedBy !== 'founder-authorized' ||
+  if (Object.keys(run).sort().join(',') !== 'maxMicroUsd,requestedBy,suite' || run.suite !== EVAL_SUITE_ID || run.requestedBy !== 'founder-authorized' ||
       typeof run.maxMicroUsd !== 'number' || !Number.isSafeInteger(run.maxMicroUsd) || run.maxMicroUsd <= 0 || run.maxMicroUsd > cap) return { action: 'refuse', reason: 'shape' };
   const reserved = typeof ledger?.reservedMicroUsd === 'number' ? ledger.reservedMicroUsd : 0;
   const runs = typeof ledger?.runs === 'number' ? ledger.runs : 0;
@@ -33,7 +34,7 @@ export const evaluateDecisionAssistantRun = onDocumentCreated(
   async event => {
     const ref = event.data?.ref;
     if (!ref) return;
-    const db = getFirestore(), ledgerRef = db.doc(LEDGER);
+    const db = getFirestore(), ledgerRef = db.doc(ledgerPath());
     const decision = await db.runTransaction(async tx => {
       const [run, ledger] = await tx.getAll(ref, ledgerRef);
       const d = claimDecision(run.data(), ledger.data());

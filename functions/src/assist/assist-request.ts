@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, CallableRequest } from 'firebase-functions/v2/https';
-import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Inputs, UseAnswer, Validated, analyze, requestFrame, validateFrame } from './decision-assistant';
+import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Inputs, Validated, analyze, requestFrame, validateFrame } from './decision-assistant';
 
 /** About $0.0016 reserved per call; $1 a month in total. Prices follow the existing explanation estimate. */
 export const ASSIST_QUOTA = { userDay: 6, globalDay: 50, globalMonth: 600, reservedMicroUsd: 1_600, monthlyMicroUsd: 1_000_000 } as const;
@@ -68,7 +68,7 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   const question = text(data.question, ASSIST_LIMITS.questionChars), context = text(data.context ?? '', ASSIST_LIMITS.contextChars), pasted = text(data.pasted ?? '', ASSIST_LIMITS.pastedChars);
   if (!question || question.trim().length < 5 || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
   const inputs: Inputs = { question, context, pasted };
-  const answers = Array.isArray(data.answers) ? data.answers.slice(0, 6).filter(validAnswer) : [];
+  const answers: Answer[] = Array.isArray(data.answers) ? data.answers.slice(0, 6).filter(validAnswer) : [];
   if (data.frame !== undefined) {
     const validated = validateFrame(data.frame, inputs);
     if (!validated) throw new HttpsError('invalid-argument', 'That decision no longer matches your words. Start again.');
@@ -87,12 +87,14 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   }
 }
 
-function validAnswer(a: unknown): a is Answer | UseAnswer {
+function validAnswer(a: unknown): a is Answer {
   if (!a || typeof a !== 'object') return false;
   const x = a as Record<string, unknown>;
-  if (x.kind === 'price') return typeof x.option === 'string' && typeof x.criterion === 'string' && typeof x.value === 'number' &&
-    Number.isFinite(x.value) && x.value >= 0 && x.value <= 1e9 && ['once', 'month', 'year'].includes(x.per as string);
-  return x.kind === 'would_use' && Array.isArray(x.criteria) && x.criteria.length <= 8 && x.criteria.every(c => typeof c === 'string' && c.length <= 24);
+  const num = (v: unknown, max: number) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max;
+  const id = (v: unknown) => typeof v === 'string' && v.length <= 24;
+  if (x.kind === 'price') return id(x.option) && id(x.criterion) && num(x.value, 1e9) && ['once', 'hour', 'use', 'week', 'month', 'year'].includes(x.per as string);
+  if (x.kind === 'usage') return id(x.option) && num(x.amount, 1e6) && (x.amount as number) > 0 && ['week', 'month', 'year'].includes(x.period as string);
+  return (x.kind === 'would_use' || x.kind === 'priority') && Array.isArray(x.criteria) && x.criteria.length <= 8 && x.criteria.every(id);
 }
 
 /** The bounded provider call used when the prototype is enabled. */

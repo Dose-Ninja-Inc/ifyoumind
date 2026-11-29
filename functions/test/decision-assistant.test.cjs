@@ -13,7 +13,7 @@ const numbers = text => (text.match(/\d[\d,]*(?:\.\d+)?/g) || []).map(n => Numbe
 
 test('membership: incremental value of adding SELECT to Elite, one clarification at a time', () => {
   const v = validated(S.membership);
-  assert.ok(v); assert.deepEqual(v.dropped, { facts: 0, evidence: 0, criteria: 0 });
+  assert.ok(v); assert.deepEqual(v.dropped, { facts: 0, evidence: 0, criteria: 0, preferences: 0, usage: 0 });
   let a = A.analyze(v);
   assert.equal(a.current, 'elite');
   assert.deepEqual(a.incremental.alreadyHave, ['Hotel status upgrades', 'Private dinners']);
@@ -85,7 +85,8 @@ test('evidence integrity: invented prices, wrong numbers and unquoted facts are 
   s.frame.personal_facts.push({ text: 'Earns $250,000 a year', quote: 'I earn a lot', source: 'context' });
   const v = A.validateFrame(s.frame, s.inputs);
   assert.ok(v);
-  assert.deepEqual(v.dropped, { facts: 1, evidence: 2, criteria: 0 });
+  assert.deepEqual(v.dropped, { facts: 1, evidence: 2, criteria: 0, preferences: 0, usage: 0 });
+  assert.deepEqual(v.issues.map(i => i.item + ':' + i.code).sort(), ['evidence:number_not_in_quote', 'evidence:quote_not_found', 'fact:quote_not_found']);
   assert.equal(v.frame.evidence.some(e => e.criterion === 'annual_cost'), false);
   const a = A.analyze(v);
   assert.ok(a.uncertain.includes('I left out 3 items I couldn’t find in your own words.'));
