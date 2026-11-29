@@ -29,6 +29,8 @@ export class JourneyNavigationComponent {
   /** Key of the current section: bills, cities, guides, pricing, saved or account. */
   @Input() current = '';
   @Input() accountLabel: AccountState = 'Account';
+  /** Homepage only: show just the account action (Sign in, or the signed-in links). Other paths stay in the page and footer. */
+  @Input() accountOnly = false;
   readonly links = CONSUMER_LINKS;
   get signedIn(): boolean { return this.accountLabel === 'Account'; }
   private readonly navigate = inject(SITE_NAVIGATE, { optional: true });

@@ -47,7 +47,7 @@ export interface Analysis {
   money: { totals: MoneyTotal[]; leader: string | null; decisive: boolean; needsHorizon: boolean; horizonMonths: number | null } | null;
   breakEven: { months: number; laterLeader: string; earlyLeader: string } | null;
   tipping: TippingPoint[];
-  judgments: Array<{ criterion: Criterion; favors: string | undefined }>;
+  judgments: { criterion: Criterion; favors: string | undefined }[];
   headline: string;
   limits: string[];
   statements: Statement[];
@@ -151,7 +151,7 @@ function breakEven(d: Decision): Analysis['breakEven'] {
     return { once, perMonth };
   });
   if (parts.some(p => !p)) return null;
-  const [a, b] = parts as Array<{ once: number; perMonth: number }>;
+  const [a, b] = parts as { once: number; perMonth: number }[];
   if (Math.abs(a.perMonth - b.perMonth) < EPS || Math.abs(a.once - b.once) < EPS) return null;
   const m = (b.once - a.once) / (a.perMonth - b.perMonth);
   if (!(m > 0) || !Number.isFinite(m)) return null;
@@ -230,7 +230,7 @@ export function analyze(d: Decision): Analysis {
   // Headline: say only what the evidence supports. Money parts that add up to one total count as one dimension.
   const moneyAsOne = !!money && !money.needsHorizon && money.totals.every(t => t.complete) && money.totals.length >= 2;
   const dims = results.filter(r => !(moneyAsOne && r.criterion.kind === 'money'));
-  const decisive: Array<{ leader: string; label: string }> = dims.filter(r => r.decisive && r.leader).map(r => ({ leader: r.leader!, label: lc(r.criterion.name) }));
+  const decisive: { leader: string; label: string }[] = dims.filter(r => r.decisive && r.leader).map(r => ({ leader: r.leader!, label: lc(r.criterion.name) }));
   const open: string[] = dims.filter(r => r.leader && !r.decisive).map(r => r.dependsOn[0] ?? `“${r.criterion.name}”`);
   if (moneyAsOne && money!.leader) { if (money!.decisive) decisive.unshift({ leader: money!.leader, label: 'the money' }); else open.unshift(tipping[0]?.label ?? 'the uncertain amounts'); }
   const leaders = new Set(decisive.map(x => x.leader));

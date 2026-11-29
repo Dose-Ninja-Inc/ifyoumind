@@ -29,7 +29,9 @@ ${page?.path === '/' ? `<script id="page-structured-data" type="application/ld+j
     .replace(/<meta\b[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi, '')
     .replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '')
     .replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace('</head>', `${head}</head>`);
+    .replace('</head>', `${head}</head>`)
+    // The homepage may follow a light device setting from its first paint (styles.scss); no flash, no switch.
+    .replace(/<html\b([^>]*)>/i, page?.path === '/' ? '<html$1 data-surface="home">' : '<html$1>');
 }
 
 function buildSeo(dir) {

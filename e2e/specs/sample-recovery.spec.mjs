@@ -126,7 +126,7 @@ test('leaving a pending sample keeps homepage discovery and Business registratio
     await expect(page.getByRole('status')).toHaveText('Loading the sample report…');
     await page.getByRole('link',{name:'Back to the homepage',exact:true}).click();
     release();
-    await expect(page.locator('h1')).toHaveText('See what changed in your bills, and the numbers behind it.');
+    await expect(page.locator('h1')).toHaveText('Think through a decision, one step at a time.');
     await page.getByRole('button', { name: /mostly school charges/ }).click();
     await expect(page.locator('.statement-check:not([hidden])')).toContainText('School charges added $240 of the $420 increase.');
     await page.getByRole('link', { name: 'View a Sample Report', exact: true }).click();

@@ -25,21 +25,25 @@ async function accessible(page) {
   expect(results.violations).toEqual([]);
 }
 
-test('homepage fits six reference widths with the flagship result and an actionable hero', async ({ page }, info) => {
+// Consumer-first homepage (founder GO, 2026-11-29): one question-led hero; Wow 4.0 is unchanged in #bills.
+test('homepage fits six reference widths with a question-led hero and the flagship bill example intact', async ({ page }, info) => {
   for (const [width, height] of sizesByProject[info.project.name]) {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('See what changed in your bills, and the numbers behind it.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Think through a decision, one step at a time.');
+    await expect(page.getByRole('button', { name: 'Help me think it through' })).toBeInViewport({ ratio: 1 });
+    await page.locator('#bills-title').scrollIntoViewIfNeeded();
     const heroAction = page.getByRole('button', { name: /mostly school charges/ });
     await expect(heroAction).toBeVisible();
-    if (width >= 375) await expect(heroAction).toBeInViewport({ ratio: 1 });
+    if (width >= 375) { await heroAction.scrollIntoViewIfNeeded(); await expect(heroAction).toBeInViewport({ ratio: 1 }); }
     await expect(heroAction).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#discovery-answer')).toBeHidden();
     await expect(page.locator('.hero-art')).toHaveCount(0);
     await expect(page.locator('.hero-copy').getByRole('button')).toHaveCount(0);
     await expect(page.locator('.statement')).toHaveCount(3);
     const feature = page.locator('#business');
+    await feature.locator('.example-label').scrollIntoViewIfNeeded();
     await expect(feature.locator('.example-label')).toBeInViewport({ ratio: 1 });
     await expect(feature.getByRole('heading', { name: 'Why did my property taxes go up?', exact: true })).toBeInViewport({ ratio: 1 });
     await expect(feature.getByText('+$420', { exact: true })).toBeInViewport({ ratio: 1 });
@@ -48,7 +52,7 @@ test('homepage fits six reference widths with the flagship result and an actiona
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => [...document.fonts]
       .filter(font => font.family.includes('Instrument Serif') && font.status === 'loaded').length)).toBeGreaterThanOrEqual(1);
-    await expect(page.locator('#try')).toContainText('Understand your bills. Compare U.S. cities. See the numbers behind each finding.');
+    await expect(page.locator('#bills')).toContainText('Try this made-up property tax example');
     const reports = page.getByRole('region', { name: 'Decision Reports', exact: true });
     await expect(reports.getByRole('link', { name: 'Start a Free Brief' })).toHaveAttribute('href', '/register?returnUrl=%2Fdecide%3Ftype%3Dbusiness');
     await expect(reports).toContainText('The $79 one-time Decision Report adds up to three comparison cities, a sourced market analysis and an action plan.');
@@ -73,7 +77,7 @@ test('homepage fits six reference widths with the flagship result and an actiona
     await noOverflow(page);
     await accessible(page);
     const headings = await homepageHeadingContrasts(page);
-    expect(headings).toHaveLength(5);
+    expect(headings).toHaveLength(6);
     for (const heading of headings) {
       expect(heading.minimumRatio, heading.text).toBeGreaterThanOrEqual(heading.fontSize >= 24 ? 3 : 4.5);
     }
@@ -255,11 +259,19 @@ test('homepage navigation, guides, legal pages and report offers lead to existin
 test('keyboard opens the compact menu, Escape restores focus, and text spacing preserves actions', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  // The homepage header shows only Sign in (founder decision); the compact menu lives on every other page.
   await page.goto('/');
+  await page.getByRole('link', { name: 'Skip to content', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'ifYouMind home', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in', exact: true })).toBeFocused();
+  await expect(page.locator('.mobile-navigation')).toBeHidden();
+  await page.goto('/discover/');
   const menu = page.locator('.mobile-navigation');
   const summary = menu.locator('summary');
   const header = page.getByRole('banner');
-  await page.getByRole('link', { name: 'Skip to content', exact: true }).focus();
+  await page.getByRole('link', { name: 'Skip to discovery', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(header.getByRole('link', { name: 'ifYouMind home', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -276,6 +288,7 @@ test('keyboard opens the compact menu, Escape restores focus, and text spacing p
   await page.keyboard.press('Escape');
   await expect(menu).not.toHaveAttribute('open');
   await expect(summary).toBeFocused();
+  await page.goto('/?example=tax');
   await page.getByRole('button', { name: /mostly school charges/ }).click();
   expect(await page.locator('.hero .example-link').evaluate(node => getComputedStyle(node).transitionDuration)).toBe('0s');
   await page.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}' });
@@ -283,11 +296,12 @@ test('keyboard opens the compact menu, Escape restores focus, and text spacing p
   await noOverflow(page);
   await expect(page.getByRole('link', { name: 'Open the full tax example', exact: true })).toBeVisible();
   await page.emulateMedia({ forcedColors: 'active' });
-  await summary.focus();
+  const help = page.locator('.welcome-help summary');
+  await help.focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Shift+Tab');
-  await expect(summary).toBeFocused();
-  expect(await summary.evaluate(node => getComputedStyle(node).outlineStyle)).toBe('solid');
+  await expect(help).toBeFocused();
+  expect(await help.evaluate(node => getComputedStyle(node).outlineStyle)).toBe('solid');
   const selected = page.locator('.question-option[aria-pressed="true"]');
   expect(await selected.evaluate(node => getComputedStyle(node).textDecorationLine)).toContain('underline');
   await selected.focus();

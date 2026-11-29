@@ -3,7 +3,11 @@ import { FIXTURES } from '../support/fixtures.mjs';
 
 test('Midnight Slate remains dark across public and private journeys even with a light system preference', async ({ page, fixtures }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
-  for (const path of ['/', '/pricing', '/register', '/login', '/discover/', '/privacy-policy', '/terms-of-conduct', '/guides/']) {
+  // Founder decision (2026-11-29): the consumer-first homepage and /think/ follow a light device setting.
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(250, 251, 252)');
+  await expectAccessible(page);
+  for (const path of ['/pricing', '/register', '/login', '/discover/', '/privacy-policy', '/terms-of-conduct', '/guides/']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(9, 13, 23)');

@@ -1,13 +1,56 @@
 <div class="landing">
   <a class="skip-link" href="#try">Skip to content</a>
-  <app-journey-navigation class="shell" [accountLabel]="viewer()?.emailVerified ? 'Account' : 'Sign In'"></app-journey-navigation>
+  <app-journey-navigation class="shell" [accountOnly]="true" [accountLabel]="viewer()?.emailVerified ? 'Account' : 'Sign In'"></app-journey-navigation>
 
   <main>
-    <section id="try" class="shell hero" aria-labelledby="hero-title" tabindex="-1">
+    <!-- Consumer-first opening: one question, one action. Decisions run in the browser-only /think/ page;
+         the question travels in the URL fragment, which is never sent to a server or to analytics. -->
+    <section id="try" class="shell welcome" aria-labelledby="hero-title" tabindex="-1">
+      <h1 id="hero-title">Think through a decision, <em>one step at a time.</em></h1>
+      <p class="welcome-lede">Tell us what you’re deciding. We’ll ask simple questions and help you compare your choices.</p>
+      <form class="welcome-form" novalidate (submit)="start($event, question)">
+        <label for="welcome-question">What are you trying to decide?</label>
+        <div class="welcome-ask">
+          <input #question id="welcome-question" type="text" maxlength="300" autocomplete="off" placeholder="Example: Should we move?" aria-describedby="welcome-promise welcome-error">
+          <button type="submit">Help me think it through</button>
+        </div>
+        <p id="welcome-error" class="welcome-error" role="alert">{{ startError }}</p>
+        <p id="welcome-promise" class="welcome-promise">Free. No account needed. Nothing you type is saved or sent anywhere.</p>
+      </form>
+      <p class="welcome-example">Not sure what to type? <a href="/think/#example=storage">See a worked example first</a></p>
+      <details class="welcome-help">
+        <summary>New to this? Here’s what to expect</summary>
+        <div>
+          <p>Type your question the way you’d say it to a friend. A few words is enough.</p>
+          <p>Next, you’ll list your choices, such as “Stay where we are” and “Move somewhere smaller”, and what matters to you, such as monthly costs or being near family.</p>
+          <p>Skip anything you don’t know. You can change anything later, and nothing is kept once you close the page.</p>
+          <p>ifYouMind won’t make the decision for you. It doesn’t look things up or give advice, and it doesn’t understand sentences; it asks simple questions instead.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="shell welcome-more" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="welcome-steps">
+        <li><strong>Say what you’re deciding</strong><span>In your own words.</span></li>
+        <li><strong>List your choices and what matters</strong><span>Add any numbers you have. Rough is fine.</span></li>
+        <li><strong>See where you stand</strong><span>What’s clear, what’s uncertain, and what to check next.</span></li>
+      </ol>
+    </section>
+
+    <section class="shell welcome-more" aria-labelledby="ideas-title">
+      <h2 id="ideas-title">People think through decisions like these</h2>
+      <ul class="welcome-starters">
+        @for (starter of starters; track starter) { <li><a [href]="'/think/#q=' + encode(starter)">{{ starter }}</a></li> }
+      </ul>
+      <p class="welcome-note">Or anything else. If it’s a choice you’re weighing, you can think it through here.</p>
+    </section>
+
+    <section id="bills" class="shell hero" aria-labelledby="bills-title" tabindex="-1">
       <div class="hero-intro">
-        <div class="hero-copy">
-          <h1 id="hero-title">See what changed in your bills, <em>and the numbers behind it.</em></h1>
-          <p class="hero-promise">Understand your bills. Compare U.S. cities. See the numbers behind each finding.</p>
+        <div class="hero-copy bills-copy">
+          <h2 id="bills-title">Already have a bill or a city in mind?</h2>
+          <p class="hero-promise">Try this made-up property tax example, or <a href="/discover/">check your own bill</a>. Comparing places to live or work? Choose “Compare cities” in the example.</p>
         </div>
 
         <section #result id="business" class="demo check-card" [class.is-revealed]="revealed" aria-labelledby="discovery-question" tabindex="-1">

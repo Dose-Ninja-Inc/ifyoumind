@@ -2,6 +2,7 @@
 import {readFile,readdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {allowedDiscoveryAsset} from './install-discovery.mjs';
+import {checkThink} from './install-think.mjs';
 const args=new Set(process.argv.slice(2));
 const production=args.has('--production')||(!args.has('--preview')&&!args.has('--electricity')&&!args.has('--unified'));
 const preview=args.has('--preview')||args.has('--electricity')||args.has('--unified')||!args.has('--production');
@@ -21,6 +22,10 @@ if(production){
  if(!hasBoth)throw new Error('Both public discovery categories must be built');
  if((await readFile(resolve(root,'sitemap.xml'),'utf8')).includes('/discover'))throw new Error('Noindex discovery pilot must stay outside sitemap');
  console.log(`PASS: ${assets.length} allowlisted public /discover/ assets, both categories, no provider endpoints, noindex`);
+ const think=await checkThink(resolve(root,'think'));
+ if((await readFile(resolve(root,'sitemap.xml'),'utf8')).includes('/think'))throw new Error('Noindex Release 0 page must stay outside sitemap');
+ for(const file of files){const content=await readFile(resolve(root,file),'utf8');if(/app-think|think-engine/.test(content))throw new Error(`Release 0 code in the main app bundle: ${file}`);}
+ console.log(`PASS: ${think.length} allowlisted /think/ assets, browser-only, connect-src none, noindex, not in sitemap or main bundle`);
 }
 if(preview){
  const root=resolve(args.has('--unified')?'dist/ifyoumind-unified/browser':args.has('--electricity')?'dist/ifyoumind-electricity/browser':'dist/ifyoumind-discovery/browser');

@@ -151,3 +151,22 @@ body { margin: 0; background: var(--iy-page); color: var(--iy-ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Consumer-first homepage only (PublicLandingComponent sets data-surface="home"): follow a light device setting.
+   Values match Release 0's light theme (src/think-theme.css) so the handoff is seamless; e2e checks they match.
+   Every other page keeps its current dark appearance. */
+@media (prefers-color-scheme: light) {
+  :root[data-surface='home'] {
+    color-scheme: light;
+    --iy-page: #FAFBFC; --iy-panel: #FFFFFF; --iy-paper: #F1F4F7; --iy-studio: #EAF0F5; --iy-olive: #E2F6F8; --iy-clay: #FFFFFF;
+    --iy-ink: #0B1320; --iy-muted: #33475A; --iy-line: #B9C6D2; --iy-control: #6B7F92;
+    --iy-accent: #2747B8; --iy-on-accent: #FFFFFF; --iy-hover: #1E3A9A; --iy-periwinkle: #0B6F80; --iy-focus: #B35C00; --iy-chart: #0B6F80;
+    --iy-good: #0F6B4F; --iy-good-bg: #E3F5EE; --iy-warn: #7A5200; --iy-warn-bg: #FFF4DE; --iy-error: #A1122A; --iy-error-bg: #FDE8EC;
+    --bg-app: #FAFBFC; --bg-surface: #FFFFFF; --text-primary: #0B1320; --text-secondary: #33475A; --border-subtle: #B9C6D2; --bg-glass: #F1F4F7; --bg-glass-hover: #EAF0F5;
+  }
+  /* Consent UI is unchanged: it keeps its original dark palette on the light homepage. */
+  :root[data-surface='home'] :is(app-cookie-consent-banner, app-cookie-preferences) {
+    @include product.tokens; color-scheme: dark;
+    --bg-app: #090D17; --bg-surface: #162330; --text-primary: #F1F7FA; --text-secondary: #A8BAC9; --border-subtle: #33485A; --bg-glass: #101A27; --bg-glass-hover: #162330;
+  }
+}

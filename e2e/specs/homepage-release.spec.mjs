@@ -3,12 +3,14 @@ import { FIXTURES } from '../support/fixtures.mjs';
 
 test('homepage opens the interactive demo and the complete free example', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('See what changed in your bills, and the numbers behind it.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Think through a decision, one step at a time.');
   await expect(page.locator('#discovery-answer')).toBeHidden();
   await page.getByRole('button', { name: /mostly school charges/ }).click();
   await expect(page.getByRole('heading', { name: 'Why did my property taxes go up?' })).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.statement-check:not([hidden])')).toContainText('School charges added $240 of the $420 increase.');
   await expectNoHorizontalScroll(page);
+  // Check contrast on the settled verdict, not mid-fade (the reveal animates opacity).
+  await page.locator('.statement-check:not([hidden])').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
   await expectAccessible(page);
   const proof = page.locator('.home-evidence');
   await proof.locator('summary').click();

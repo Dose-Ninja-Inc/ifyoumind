@@ -21,6 +21,19 @@ jobs:
     steps:
       - name: Check out production source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The live site has been released from reviewed commits that were not always on master. Refuse to deploy
+      # any commit that does not contain the live release source, so a merge can never restore an older site.
+      # Update release-artifacts/LIVE_SOURCE with each production release.
+      - name: Refuse to deploy source older than the live release
+        run: |
+          live="$(tr -d '[:space:]' < release-artifacts/LIVE_SOURCE)"
+          if ! git merge-base --is-ancestor "$live" HEAD; then
+            echo "::error::This commit does not contain the live release source $live. Deploying it would restore an older site."
+            exit 1
+          fi
 
       - name: Use Node 22
         uses: actions/setup-node@v4

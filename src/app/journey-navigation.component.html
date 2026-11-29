@@ -1,7 +1,7 @@
-<header class="product-header" (click)="follow($event, menu)">
+<header class="product-header" [class.account-only]="accountOnly" (click)="follow($event, menu)">
   <a href="/" class="brand" aria-label="ifYouMind home">ifyoumind</a>
   <nav class="desktop-nav topbar" aria-label="Main navigation">
-    <a *ngFor="let link of links" [href]="link.href" [attr.aria-current]="current === link.key ? 'page' : null">{{ link.label }}</a>
+    <ng-container *ngIf="!accountOnly"><a *ngFor="let link of links" [href]="link.href" [attr.aria-current]="current === link.key ? 'page' : null">{{ link.label }}</a></ng-container>
     <span class="account-links">
       <ng-container *ngIf="signedIn; else signIn">
         <a href="/decisions" [attr.aria-current]="current === 'saved' ? 'page' : null">Your decisions</a>

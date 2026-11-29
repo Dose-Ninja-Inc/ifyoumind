@@ -1,10 +1,7 @@
-/* Release 0 themes, shared with the homepage prototype (prototypes/welcome/index.html uses the same values;
-   e2e/think-specs/welcome.spec.mjs checks they match). Only the `think` build includes this file.
-   `:root app-think` (0,1,1) outranks the component's `:host` tokens (0,1,0), so no !important is needed. */
-:root app-think {
-  --iy-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --iy-muted: #C3D1DC; --iy-accent: #8FAAFF; --iy-periwinkle: #6FDCEC; --iy-focus: #FFD66B;
-}
+/* Release 0 appearance. Dark uses the product tokens unchanged. Light matches the homepage's light theme
+   (src/styles.scss, :root[data-surface='home']) so moving from the homepage is seamless; e2e checks they match.
+   Only the `think` build includes this file. `:root app-think` (0,1,1) outranks the component's `:host` tokens (0,1,0). */
+:root app-think { --iy-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 @media (prefers-color-scheme: light) {
   html { color-scheme: light; background: #FAFBFC; color: #0B1320; }
   body { background: #FAFBFC; }

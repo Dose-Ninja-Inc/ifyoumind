@@ -82,7 +82,7 @@ export class ThinkComponent {
     return first ? `when you’ve done this: ${first.charAt(0).toLowerCase() + first.slice(1)} It could change the answer.` : 'with your next decision. It works the same way, whatever the subject.';
   }
   /** Figures as the person gave them. Nothing here is verified, and the labels say so. */
-  get known(): Array<{ label: string; value: string; tag: string; kind: 'fig' | 'est' | 'pick'; cid: string; oid: string; source?: string }> {
+  get known(): { label: string; value: string; tag: string; kind: 'fig' | 'est' | 'pick'; cid: string; oid: string; source?: string }[] {
     const out = [];
     for (const c of this.numeric) for (const o of this.d.options) {
       const e = this.d.evidence[c.id]?.[o.id]; if (!e || e.type === 'unknown' || (e.type === 'conflict' && !e.chosen)) continue;
@@ -92,12 +92,12 @@ export class ThinkComponent {
     }
     return out;
   }
-  get conflicts(): Array<{ c: Criterion; o: Option; e: Extract<Evidence, { type: 'conflict' }> }> {
+  get conflicts(): { c: Criterion; o: Option; e: Extract<Evidence, { type: 'conflict' }> }[] {
     const out = [];
     for (const c of this.numeric) for (const o of this.d.options) { const e = this.d.evidence[c.id]?.[o.id]; if (e?.type === 'conflict' && !e.chosen) out.push({ c, o, e }); }
     return out;
   }
-  get gaps(): Array<{ c: Criterion; o: Option; unknown: boolean; how?: string }> {
+  get gaps(): { c: Criterion; o: Option; unknown: boolean; how?: string }[] {
     const out = [];
     for (const c of this.numeric) for (const o of this.d.options) { const e = this.d.evidence[c.id]?.[o.id]; if (!e || e.type === 'unknown') out.push({ c, o, unknown: e?.type === 'unknown', how: e?.type === 'unknown' ? e.howToFind : undefined }); }
     return out;

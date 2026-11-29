@@ -7,12 +7,13 @@ test('a preset statement opens its evidence and verdict in place, then evidence 
     await page.setViewportSize({width,height:width===320?568:width===390?844:900});
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto('/');await page.evaluate(()=>document.fonts.ready);
-    await expect(page.getByRole('heading',{level:1})).toHaveText('See what changed in your bills, and the numbers behind it.');
+    await expect(page.getByRole('heading',{level:1})).toHaveText('Think through a decision, one step at a time.');
     await expect(page.locator('#business .example-label')).toHaveText('Made-up example');
-    await expect(page.locator('#try')).toContainText('Compare U.S. cities');
+    await expect(page.locator('#bills')).toContainText('Compare cities');
+    await page.locator('#bills-title').scrollIntoViewIfNeeded();
     const statements=page.locator('.statement');
     await expect(statements).toHaveCount(3);
-    for (const statement of await statements.all()) { await expect(statement).toBeInViewport({ratio:1}); await expect(statement).toHaveAttribute('aria-expanded','false'); }
+    for (const statement of await statements.all()) { await statement.scrollIntoViewIfNeeded(); await expect(statement).toBeInViewport({ratio:1}); await expect(statement).toHaveAttribute('aria-expanded','false'); }
     await expect(page.locator('#business')).toContainText('These statements are preset for this example.');
     await expect(page.locator('#business').locator('input, textarea, [contenteditable]')).toHaveCount(0);
     await expect(page.locator('#discovery-answer')).toBeHidden();

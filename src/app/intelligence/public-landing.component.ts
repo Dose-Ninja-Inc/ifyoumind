@@ -20,6 +20,7 @@ import { HOME_EXAMPLES, StatementVerdict } from './home-discovery-examples';
     './public-landing-discovery.component.scss',
     './public-landing-visual-mobile.component.scss',
     './public-landing-check.component.scss',
+    './public-landing-welcome.component.scss',
   ],
 })
 export class PublicLandingComponent implements AfterViewInit, OnDestroy {
@@ -44,6 +45,30 @@ export class PublicLandingComponent implements AfterViewInit, OnDestroy {
   private pending: AfterRenderRef | undefined;
   private readonly injector = inject(Injector);
 
+  /** Starting points only: each opens the same general conversation with the question filled in. */
+  readonly starters = [
+    'Should we stay in our house or move somewhere smaller?',
+    'Which home care service should we choose?',
+    'Which job offer should I take?',
+    'Should I hire someone for my business this year?',
+  ];
+  startError = '';
+  readonly encode = encodeURIComponent;
+
+  constructor() {
+    // Scopes the homepage's light theme (styles.scss) to this page; every other page keeps its current look.
+    document.documentElement.dataset['surface'] = 'home';
+  }
+
+  /** Opens the browser-only decision page. The question goes in the fragment, never in a request or analytics. */
+  start(event: Event, input: HTMLInputElement): void {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) { this.startError = 'Type your question first. A few words is fine.'; input.focus(); return; }
+    this.startError = '';
+    window.location.assign('/think/#q=' + encodeURIComponent(question.slice(0, 300)));
+  }
+
   ngAfterViewInit(): void {
     this.consentSubscription=this.cookies.consentStatus$.subscribe(()=>{queueMicrotask(()=>{if(this.revealed)this.analytics.exampleViewed(this.example.id);});});
     queueMicrotask(()=>{if(this.revealed)this.analytics.exampleViewed(this.example.id);});
@@ -51,6 +76,7 @@ export class PublicLandingComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    delete document.documentElement.dataset['surface'];
     this.pending?.destroy();
     this.consentSubscription?.unsubscribe();
   }

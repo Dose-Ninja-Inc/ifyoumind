@@ -121,9 +121,12 @@ test('register page says what happens next for email and Google sign-ups',()=>{
   assert.ok(registerHtml.includes('Google sign-ups skip the email check.'));
 });
 
-test('the homepage states its free example promise and keeps provenance explicit',()=>{
-  const value = 'Understand your bills. Compare U.S. cities. See the numbers behind each finding.';
+test('the homepage states its free, private promise and its limits, and keeps provenance explicit',()=>{
+  const value = 'Free. No account needed. Nothing you type is saved or sent anywhere.';
   assert.ok(landingHtml.includes(value));
+  // Truthful about what the non-AI decision page does not do.
+  assert.ok(landingHtml.includes('ifYouMind won’t make the decision for you. It doesn’t look things up or give advice, and it doesn’t understand sentences; it asks simple questions instead.'));
+  assert.equal((landingHtml.match(/<button type="submit">/g)||[]).length,1);
   assert.match(landingHtml,/\{\{ example\.label \}\}/);
   // The founder-authorized optional report summary is gated, consented and explicitly labeled.
   const optional=reportHtml.match(/<section \*ngIf="!sampleMode && project\?\.reportExplanationAvailable"[\s\S]*?<\/section>/)?.[0];
