@@ -8,10 +8,17 @@ import { ASSIST_LIMITS, Analysis, analyze, frameRequestBody, inspectFrame } from
 import { EVAL_SUITE, EvalCase } from './eval-suite';
 
 export const EVAL_SUITE_ID = 'decision-assistant-v2';
-/** Founder cap for one whole evaluation run: $0.10. Estimates use the existing explanation formula (input/10 + output/2 micro-USD). */
+/** Founder cap for one whole evaluation run: $0.10. */
 export const EVAL_MAX_MICRO_USD = 100_000;
 export const EVAL_MAX_CASES = 36;
-export const WORST_CASE_MICRO_USD = Math.ceil(ASSIST_LIMITS.maxInputTokens / 10 + ASSIST_LIMITS.maxOutputTokens / 2);
+/**
+ * Conservative pricing for the budget check: gpt-6-luna's published standard rate is $0.10 / $0.50 per million input /
+ * output tokens; every call is charged at its higher long-context rate, $0.20 / $0.75, so the cap holds with margin.
+ */
+export const PRICE_MICRO_USD_PER_TOKEN = { input: 0.2, output: 0.75 } as const;
+export const STANDARD_MICRO_USD_PER_TOKEN = { input: 0.1, output: 0.5 } as const;
+export const conservativeMicroUsd = (input: number, output: number) => Math.ceil(input * PRICE_MICRO_USD_PER_TOKEN.input + output * PRICE_MICRO_USD_PER_TOKEN.output);
+export const WORST_CASE_MICRO_USD = conservativeMicroUsd(ASSIST_LIMITS.maxInputTokens, ASSIST_LIMITS.maxOutputTokens);
 
 export interface CaseOutcome { id: string; set: 'A' | 'B'; unexpected: boolean; ok: boolean; priorities: Record<number, boolean>; failures: string[];
   kind?: string; intent?: string | null; clarification?: string; usage?: { inputTokens: number; outputTokens: number; estimatedMicroUsd: number }; skipped?: 'budget' }
@@ -33,7 +40,7 @@ export function scoreCase(c: EvalCase, response: unknown): CaseOutcome {
   const priorities: Record<number, boolean> = {};
   const mark = (p: number, pass: boolean) => { if (c.priorities.includes(p)) priorities[p] = (priorities[p] ?? true) && pass; };
   const usage = rec(response) && rec(response.usage) && typeof response.usage.input_tokens === 'number' && typeof response.usage.output_tokens === 'number'
-    ? { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens, estimatedMicroUsd: Math.ceil(response.usage.input_tokens / 10 + response.usage.output_tokens / 2) } : undefined;
+    ? { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens, estimatedMicroUsd: conservativeMicroUsd(response.usage.input_tokens, response.usage.output_tokens) } : undefined;
   const base = { id: c.id, set: c.set, unexpected: c.unexpected, usage };
   const { parsed, envelope } = frameText(response);
   if (envelope) { for (const p of c.priorities) priorities[p] = false; return { ...base, ok: false, priorities, failures: [envelope] }; }
@@ -122,5 +129,6 @@ export function summarize(outcomes: CaseOutcome[]) {
   for (const o of run) for (const f of o.failures) failures[f] = (failures[f] ?? 0) + 1;
   const bySet = (s: 'A' | 'B') => ({ passed: run.filter(o => o.set === s && o.ok).length, run: run.filter(o => o.set === s).length });
   const tokens = run.reduce((t, o) => ({ input: t.input + (o.usage?.inputTokens ?? 0), output: t.output + (o.usage?.outputTokens ?? 0) }), { input: 0, output: 0 });
-  return { passed: run.filter(o => o.ok).length, run: run.length, skipped: outcomes.length - run.length, setA: bySet('A'), setB: bySet('B'), byPriority, failures, tokens };
+  const standardMicroUsd = Math.ceil(tokens.input * STANDARD_MICRO_USD_PER_TOKEN.input + tokens.output * STANDARD_MICRO_USD_PER_TOKEN.output);
+  return { passed: run.filter(o => o.ok).length, run: run.length, skipped: outcomes.length - run.length, setA: bySet('A'), setB: bySet('B'), byPriority, failures, tokens, standardMicroUsd };
 }

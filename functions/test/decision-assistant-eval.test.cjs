@@ -98,8 +98,9 @@ test('the full suite with simulated replies: every non-passing case carries a fa
 test('the run stops before the budget can be exceeded', async () => {
   let calls = 0;
   const send = async () => { calls++; return Response.json(envelope(GOLD['r1-medical'], { input_tokens: 800, output_tokens: 60 })); };
-  const r = await E.runEvaluation('simulated', send, 2_000);   // 110 each; a 6th call could not fit its 1,500 worst case
-  assert.equal(calls, 5); assert.ok(r.spentMicroUsd <= 2_000); assert.equal(r.summary.skipped, 31);
+  const r = await E.runEvaluation('simulated', send, 3_000);   // 205 each (conservative); a 3rd call could not fit its 2,600 worst case
+  assert.equal(calls, 2); assert.ok(r.spentMicroUsd <= 3_000); assert.equal(r.summary.skipped, 34);
+  assert.equal(E.WORST_CASE_MICRO_USD, 2_600);
   await assert.rejects(E.runEvaluation('k', send, E.EVAL_MAX_MICRO_USD + 1), /founder cap/);
 });
 
