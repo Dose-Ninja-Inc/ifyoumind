@@ -1,5 +1,25 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — R2 (consumer P1, #138–#140) production-ready against R1; NOT deployed
+
+**Status: production-ready, awaiting founder GO.**
+- **Production:** R1 `47d8ca16b48ce72b`. Its preflight passed at 06:00:30Z:
+  - no later release;
+  - 35 Functions unchanged; enrollment, headers and CSP unchanged;
+  - deployed Firestore and Storage rules identical to source;
+  - live 82/82 matches the R1 manifest, social 22/22;
+  - consent precheck 7/7.
+- **Package:** `claude/release-cx-p1-c9f34528` (`f7648dff`), source `c9f34528`, archive `3619bfe3…5f73`, 83/83 files. Against R1, 55 files are byte-identical, including all 22 social files.
+- **Verification:**
+  - **Consumer journeys** on the frozen package at 3 sizes: 86/86, with statement verdicts identical to production.
+  - **Signed-in suite** at the exact source: 258/258.
+  - **Hosted QA** at the exact head: baseline-only failures (14 stale snapshots).
+  - **Homepage:** identical at 8 viewports.
+  - **GA4:** transport replay 9/9; no automatic events.
+- **Rollback:** to R1 `47d8ca16b48ce72b`.
+- **Before deploying:** the founder must reconfirm Enhanced Measurement OFF in GA4 Admin (the agent can't read Admin).
+- **GA4 breakpoint plan:** `MEASUREMENT_GUIDE.md` §0a.
+
 ## November 29, 2026 — R1 (consumer P0, PR #137) DEPLOYED (Hosting only); production verified
 
 **Status: deployed and production-verified.**

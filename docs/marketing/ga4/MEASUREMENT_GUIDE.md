@@ -30,7 +30,7 @@ These take effect only when the matching Hosting release is deployed. Record the
 | Release | Package | Effect on analysis |
 |---|---|---|
 | P0: link and copy fixes (#137), **DEPLOYED 2026-11-29 05:48:00.141 UTC** (version `47d8ca16b48ce72b`). Exclude QA traffic 05:50:11–05:51:19 UTC (marker `ga4b9151c6mx1f6xjw`). | `claude/release-cx-p0-9dcac87e` | **Minor.** The Pricing "$79" jump no longer causes a router navigation to `/`, so a spurious homepage `page_view` per use disappears. Note the time; no definitions change. |
-| P1: entry, navigation and pricing (#138–#140) | `claude/release-cx-p1-c9f34528` | **Breakpoint.** Compare pre and post as separate periods. Details below. |
+| P1 / R2: entry, navigation and pricing (#138–#140). **Production-ready, NOT deployed** (2026-11-29). Its pre-period is R1 (from 2026-11-29 05:48:00 UTC). | `claude/release-cx-p1-c9f34528` | **Breakpoint.** Compare pre and post as separate periods. Details below. |
 
 **What the P1 breakpoint changes:**
 - **Sign-up path:** signed-out "Start a Free Brief" now reaches `/register` instead of `/login`. Homepage → registration measures a different path.
@@ -41,6 +41,13 @@ These take effect only when the matching Hosting release is deployed. Record the
   - In-app header links are now SPA transitions instead of full loads, so `page_view` counts are unchanged and tag loads fall.
 - **Pricing:** the free and $79 offers come first. Treat any change in `checkout_started` as a design effect to measure, not a claim.
 - **Not measurable without new tracking** (needs separate review): typed versus CSV bill entry.
+
+**When R2 ships:**
+1. Record the exact release time here.
+2. Exclude the post-deploy privacy-suite window, whose marker is printed by the suite.
+3. Annotate GA4 at that time.
+4. Read each R2 metric against the R1 period only. The R1 period is short, so treat any comparison as directional until each side has enough sessions.
+5. Don't compare against the B+ period: R1 changed the Pricing jump in between.
 
 ## 1. Live baseline
 | | |
