@@ -1,5 +1,37 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Consumer-first launch candidate ready (NOT deployed, NOT merged)
+
+**Status:** committed. Release candidate frozen; production unchanged (R2 `55375f8e46505240`).
+
+- **Source:** `5ab80a31` on `claude/consumer-launch` (draft PR #144 → `master`; supersedes #141 and #142, now closed). It contains live R2 `c9f34528`.
+- **Artifact:** `claude/release-consumer-launch-5ab80a31` @ `f5402f4f`, `release-artifacts/consumer-launch-5ab80a31/`.
+  - archive sha256 `d8ecdc72…635b`, 87 files, reproducible across two builds;
+  - `firebase.json` `aafbd10b…` (adds `/think/**` headers and the `/think` redirect).
+- **Product:**
+  - homepage: question-led hero, one action, Sign in as the only header action, Wow 4.0 below, follows a light device setting (consent UI stays dark);
+  - `/think/`: Release 0 built in, browser-only, noindex;
+  - no Functions, rules, Stripe, consent or analytics changes, and no new events.
+- **Tests:**
+  - local: e2e 277/0, hosting 108, Release 0 35, engine 16, unit/SEO 210, discovery 48, electricity 27, unified 36;
+  - hosted CI run 46283315449: all pass except the 14 known `visual-journeys` failures;
+  - preview `launch-rc1`: 87/87 served files match, headers and links verified.
+- **Found and fixed:**
+  - stale assertions about the old hero;
+  - an unreadable consent-dialog heading in light mode;
+  - in-text links distinguishable only by color;
+  - an inline `onload` handler on `/think/` blocked by its CSP;
+  - a dark-to-light flash on load;
+  - the button hidden under the consent banner on 320–375 px phones;
+  - **a Firebase CLI hash cache that deployed old files from the archive** (the runbook now clears `.firebase`).
+- **Reconciliation:**
+  - `master` is 102 commits behind live and unprotected;
+  - closed #114–#118 (already live; merging them would deploy an older site);
+  - added a deploy guard (`release-artifacts/LIVE_SOURCE`);
+  - post-launch, fast-forward `master` with `[skip actions]`, under separate authorization.
+- **Rollback:** `firebase hosting:clone ifyoumind-473fe:@55375f8e46505240 ifyoumind-473fe:live`.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Validation candidate study-v1 ready (preview only, NOT production)
 
 **Status:** committed (`claude/welcome-prototype` `da40ba56` code; kit in a later commit; PR #142 stacked on #141). Deployed to the frozen preview channel `study-v1`: https://ifyoumind-473fe--study-v1-38suzusv.web.app/welcome/ (expires 2026-12-29). Live is still `55375f8e46505240`, with 35 Functions unchanged and enrollment PASS. The production build is byte-identical to R2.
