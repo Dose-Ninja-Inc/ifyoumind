@@ -1,5 +1,34 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Phase 2 analytics & revenue audit (read-only; nothing changed)
+
+**Measurement period:** from the R2 breakpoint, 2026-11-29 06:13:58 UTC.
+
+**Read-only server facts, as of about 07:05 UTC.** These are aggregate counts only; no documents or customer data were read.
+- **Confirmed purchases:** `stripePayments` holds **0 all-time** (live and test).
+- **Activity since GA4 activation** (2026-11-26 04:20Z), from Functions request logs: **0** checkout-session creations, **0** Stripe webhook deliveries, **0** new workspaces and **0** decisions.
+- **Totals:** 7 workspaces and 17 decisions all-time.
+- **Sample-report loads:** 7, all within the 2026-11-27 17:00 UTC audit crawl, so treat them as synthetic.
+- **Consented first-party product events since GA4 activation:** 1.
+
+**Access limits:**
+- **GA4:** the agent's token is refused by the GA4 Data API (insufficient scope), so GA4 counts must be read in the GA4 interface.
+- **Stripe:** the Stripe connector is linked only to **Dose Ninja Inc** accounts, and ifYouMind's live and test price IDs belong to a different account. The connector was not queried.
+
+**Configuration:**
+- **Subscriptions:** the enrollment allowlist has 1 workspace on 5 Functions; public monthly enrollment is closed. The subscription catalog env is configured but dormant.
+- **Webhooks and checkout:** ACTIVE with secrets bound.
+- **QA exclusion list:** `adminConfig/qaExclusion` does **not** exist.
+- **Hosting request logs:** not enabled, so there is no consent-independent visitor count.
+- **Campaign attribution:** the UTM `utm_campaign` allowlist has no December campaign value.
+
+**Synthetic windows to exclude:**
+- 2026-11-27 15:55:39–15:56:47;
+- 2026-11-29 05:50:11–05:51:19;
+- 2026-11-29 06:19:20–06:20:27 UTC.
+
+**Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — R2 (consumer P1, #138–#140) DEPLOYED (Hosting only); production verified
 
 **Status: deployed and production-verified.**
