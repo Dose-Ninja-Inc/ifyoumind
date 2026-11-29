@@ -1,10 +1,17 @@
-name: Deploy ifYouMind to Firebase
+name: Deploy backend (manual, explicitly authorized)
 
+# Firestore rules and indexes, Storage rules and Functions. Never runs automatically: no push trigger, master only,
+# and the operator must type the exact commit SHA and the authorization reference. Hosting is deployed only by
+# firebase-hosting.yml. Keep this workflow disabled except during an authorized backend release.
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch:
+    inputs:
+      confirm_sha:
+        description: 'Type the full commit SHA being deployed (must equal the selected master commit)'
+        required: true
+      authorization:
+        description: 'Founder authorization reference (issue, PR or decision link)'
+        required: true
 
 concurrency:
   group: firebase-production
@@ -12,9 +19,11 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: production
 
@@ -24,16 +33,21 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The live site has been released from reviewed commits that were not always on master. Refuse to deploy
-      # any commit that does not contain the live release source, so a merge can never restore an older site.
-      # Update release-artifacts/LIVE_SOURCE with each production release.
-      - name: Refuse to deploy source older than the live release
+      - name: Confirm the explicitly authorized commit
+        env:
+          CONFIRM_SHA: ${{ inputs.confirm_sha }}
+          AUTHORIZATION: ${{ inputs.authorization }}
         run: |
-          live="$(tr -d '[:space:]' < release-artifacts/LIVE_SOURCE)"
-          if ! git merge-base --is-ancestor "$live" HEAD; then
-            echo "::error::This commit does not contain the live release source $live. Deploying it would restore an older site."
-            exit 1
-          fi
+          [ "$CONFIRM_SHA" = "$GITHUB_SHA" ] || { echo "::error::confirm_sha does not match the selected commit $GITHUB_SHA"; exit 1; }
+          [ -n "$AUTHORIZATION" ] || { echo "::error::An authorization reference is required"; exit 1; }
+          echo "Backend deploy of $GITHUB_SHA authorized by: $AUTHORIZATION"
+
+      # Refuse any commit older than the live release source (and the last automatic Hosting deploy); fail on tracked
+      # Firebase CLI caches.
+      - name: Release guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release-guard.sh
 
       - name: Use Node 22
         uses: actions/setup-node@v4
@@ -49,9 +63,6 @@ jobs:
 
       - name: Run production preflight
         run: npm run preflight
-
-      - name: Build Angular app
-        run: npm run build
 
       - name: Test Firebase Functions
         run: npm --prefix functions test
@@ -91,9 +102,9 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IFYOUMIND }}
 
-      - name: Deploy consumer production
+      - name: Deploy backend (no Hosting)
         run: |
           npx firebase-tools@13.35.1 deploy \
             --project ifyoumind-473fe \
-            --only "hosting,firestore:rules,firestore:indexes,storage,functions:createIntelligenceOrganization,functions:getIntelligenceOrganization,functions:getMyIntelligenceOrganization,functions:createUniversalDataset,functions:addUniversalObservation,functions:listUniversalDatasets,functions:getUniversalDataset,functions:analyzeUniversalDatasets,functions:importUniversalObservations,functions:reasonAcrossUniversalDatasets,functions:getRecentUniversalAnalysisRuns,functions:seedUniversalDemoData,functions:askUniversalIntelligence,functions:createMarketIntelligenceProject,functions:getRecentMarketIntelligenceProjects,functions:getMarketIntelligenceProject,functions:getSampleDecisionReport,functions:getCommercialStatus,functions:requestCommercialAccess,functions:createCommercialCheckout,functions:createBillingPortalSession,functions:unlockDecisionReportWithPro,functions:recordProductEvent,functions:getProductFunnelMetrics,functions:stripeCommercialWebhook,functions:stripeSubscriptionWebhook,functions:generatePaidDecisionReport" \
+            --only "firestore:rules,firestore:indexes,storage,functions:createIntelligenceOrganization,functions:getIntelligenceOrganization,functions:getMyIntelligenceOrganization,functions:createUniversalDataset,functions:addUniversalObservation,functions:listUniversalDatasets,functions:getUniversalDataset,functions:analyzeUniversalDatasets,functions:importUniversalObservations,functions:reasonAcrossUniversalDatasets,functions:getRecentUniversalAnalysisRuns,functions:seedUniversalDemoData,functions:askUniversalIntelligence,functions:createMarketIntelligenceProject,functions:getRecentMarketIntelligenceProjects,functions:getMarketIntelligenceProject,functions:getSampleDecisionReport,functions:getCommercialStatus,functions:requestCommercialAccess,functions:createCommercialCheckout,functions:createBillingPortalSession,functions:unlockDecisionReportWithPro,functions:recordProductEvent,functions:getProductFunnelMetrics,functions:stripeCommercialWebhook,functions:stripeSubscriptionWebhook,functions:generatePaidDecisionReport" \
             --non-interactive
