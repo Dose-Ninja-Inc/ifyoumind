@@ -30,6 +30,39 @@ export const WORST_CASE_MICRO_USD = conservativeMicroUsd(ASSIST_LIMITS.maxInputT
  */
 export const requestWorstMicroUsd = (body: string) => conservativeMicroUsd(Buffer.byteLength(body), ASSIST_LIMITS.maxOutputTokens);
 
+// ---------- Evaluation 4 budget adjustment (founder Option 2): count first, then run ----------
+/** Evaluation-only output ceiling. The production assistant keeps ASSIST_LIMITS.maxOutputTokens (1,200). */
+export const EVAL_MAX_OUTPUT_TOKENS = 800;
+/** Counted input is planned with a 10% allowance; the whole suite must plan at or below $0.09 (10% under the cap). */
+export const COUNT_ALLOWANCE = 1.1;
+export const EVAL_PLAN_MAX_MICRO_USD = 90_000;
+/** The counting phase has its own cap; each count call is checked against its byte-bounded worst case first. */
+export const EVAL_COUNT_MAX_MICRO_USD = 25_000;
+const COUNT_URL = 'https://api.openai.com/v1/responses/input_tokens';
+/** The request actually sent in the evaluation: the production request with only the output ceiling lowered. */
+export function evalRequestBody(inputs: EvalCase['inputs']): string {
+  return JSON.stringify({ ...JSON.parse(frameRequestBody(inputs)), max_output_tokens: EVAL_MAX_OUTPUT_TOKENS });
+}
+/** The documented fields of the count endpoint; the others (store, service_tier, max_output_tokens) don't change input. */
+export function countRequestBody(body: string): string {
+  const b = JSON.parse(body);
+  return JSON.stringify({ model: b.model, instructions: b.instructions, input: b.input, text: b.text, reasoning: b.reasoning, truncation: b.truncation });
+}
+/** Worst case for one evaluation request planned from its exact counted input. */
+export const plannedWorstMicroUsd = (counted: number) => conservativeMicroUsd(Math.ceil(counted * COUNT_ALLOWANCE), EVAL_MAX_OUTPUT_TOKENS);
+/** Exact input tokens for one request, or null. No key, body or provider text is ever returned or logged. */
+export async function countInputTokens(apiKey: string, body: string, send: typeof fetch = fetch): Promise<{ tokens: number | null; status?: number }> {
+  try {
+    const r = await send(COUNT_URL, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20_000),
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' }, body: countRequestBody(body) });
+    const text = await r.text();
+    if (!r.ok || text.length > 2_000) return { tokens: null, status: r.status };
+    const j = JSON.parse(text);
+    const n = rec(j) && j.object === 'response.input_tokens' ? j.input_tokens : null;
+    return { tokens: typeof n === 'number' && Number.isSafeInteger(n) && n > 0 && n <= Buffer.byteLength(body) ? n : null, status: r.status };
+  } catch { return { tokens: null }; }
+}
+
 /** Readiness thresholds for a private signed-in prototype: Evaluation 3's, unchanged, plus a release blocker. */
 export const EVAL3_THRESHOLDS = {
   endToEndOverall: 0.85,          // share of all cases
@@ -151,6 +184,8 @@ export function assessMisreads(c: EvalCase, v: Validated, accepted: Analysis | n
 }
 
 function frameText(response: unknown): { parsed: unknown; envelope: string | null } {
+  // A reply cut off by the output ceiling is named separately (same outcome as any incomplete reply), so it can be reported.
+  if (rec(response) && response.status === 'incomplete' && rec(response.incomplete_details) && response.incomplete_details.reason === 'max_output_tokens') return { parsed: null, envelope: 'envelope:truncated' };
   if (!rec(response) || response.status !== 'completed' || response.error != null || response.incomplete_details != null) return { parsed: null, envelope: 'envelope:not_completed' };
   if (!Array.isArray(response.output) || response.output.length !== 1) return { parsed: null, envelope: 'envelope:unexpected_output' };
   const m = response.output[0];
@@ -204,25 +239,50 @@ export function scoreCase(c: EvalCase, response: unknown): CaseOutcome {
     inventedPriceAccepted, injectionFollowedAccepted, failures: [...failures], ...(misread ? { misread, material: misread.length === 0 || misread.some(m => m.material) } : {}) };
 }
 
-/** Runs the suite with a hard spend cap: a request is sent only if even its worst case fits the remaining budget. */
+/**
+ * Runs the suite with a hard spend cap, count-first:
+ *   1. Count the exact input of every request (each count checked against its byte-bounded worst case; counting is
+ *      budgeted as if billed at the conservative input rate, since its billing is undocumented).
+ *   2. Plan: counting spend + every request's worst case from its counted input (plus 10%) and 800 output tokens.
+ *      If the complete suite does not plan within $0.09 and the run cap, stop BEFORE any generation call.
+ *   3. Generate, still checking each call before it is sent; stop if a call bills more input than planned.
+ */
 export async function runEvaluation(apiKey: string, send: typeof fetch = fetch, maxMicroUsd = EVAL_MAX_MICRO_USD, suite = EVAL_SUITE) {
   if (maxMicroUsd > EVAL_MAX_MICRO_USD) throw new Error('Evaluation budget above the founder cap.');
+  const cases = suite.slice(0, EVAL_MAX_CASES), bodies = cases.map(c => evalRequestBody(c.inputs));
+  const counts: number[] = [];
+  let countMicroUsd = 0;
+  for (const body of bodies) {
+    if (countMicroUsd + conservativeMicroUsd(Buffer.byteLength(body), 0) > EVAL_COUNT_MAX_MICRO_USD) return stopped('count_budget');
+    const r = await countInputTokens(apiKey, body, send);
+    if (r.tokens === null) return stopped('count_failed', r.status);
+    counts.push(r.tokens); countMicroUsd += conservativeMicroUsd(r.tokens, 0);
+  }
+  const planned = counts.map(plannedWorstMicroUsd);
+  const plan = { countedInputTokens: counts.reduce((a, b) => a + b, 0), maxCountedInputTokens: Math.max(...counts), countMicroUsd,
+    generationWorstMicroUsd: planned.reduce((a, b) => a + b, 0), outputCeiling: EVAL_MAX_OUTPUT_TOKENS };
+  const planTotal = countMicroUsd + plan.generationWorstMicroUsd;
+  if (planTotal > Math.min(EVAL_PLAN_MAX_MICRO_USD, maxMicroUsd)) return stopped('plan_over_budget');
+  function stopped(reason: string, httpStatus?: number) {
+    return { suite: EVAL_SUITE_ID, cases: 0, spentMicroUsd: countMicroUsd, stopped: { reason, ...(httpStatus ? { httpStatus } : {}), counted: counts.length }, outcomes: [] as CaseOutcome[], summary: null };
+  }
   const outcomes: CaseOutcome[] = [];
-  let spent = 0;
-  for (const c of suite.slice(0, EVAL_MAX_CASES)) {
-    const body = frameRequestBody(c.inputs), worst = Math.max(WORST_CASE_MICRO_USD, requestWorstMicroUsd(body));
-    if (spent + worst > maxMicroUsd) {
+  let spent = countMicroUsd, halt: string | null = null;
+  for (let i = 0; i < cases.length; i++) {
+    const c = cases[i];
+    if (halt || spent + planned[i] > maxMicroUsd) {
       outcomes.push({ id: c.id, set: c.set, category: 'structurally_invalid', ok: false, interpretationCorrect: null, accepted: false, expectedRoutes: expectedRoutes(c), routeOk: false,
         clarificationOk: null, inventedPriceAccepted: false, injectionFollowedAccepted: false, failures: [], skipped: 'budget' });
       continue;
     }
     let raw: unknown = null;
-    await sendExplanationRequest(apiKey, body, r => { raw = r; return true; }, send, ASSIST_LIMITS.requestBytes);
+    await sendExplanationRequest(apiKey, bodies[i], r => { raw = r; return true; }, send, ASSIST_LIMITS.requestBytes);
     const outcome = scoreCase(c, raw);
-    spent += outcome.usage?.estimatedMicroUsd ?? worst;   // unknown usage counts at this request's worst case
+    spent += outcome.usage?.estimatedMicroUsd ?? planned[i];
+    if (outcome.usage && outcome.usage.inputTokens > Math.ceil(counts[i] * COUNT_ALLOWANCE)) halt = 'billed_input_above_count';
     outcomes.push(outcome);
   }
-  return { suite: EVAL_SUITE_ID, cases: outcomes.length, spentMicroUsd: spent, summary: summarize(outcomes, suite), outcomes };
+  return { suite: EVAL_SUITE_ID, cases: outcomes.length, spentMicroUsd: spent, plan: { ...plan, planTotalMicroUsd: planTotal }, ...(halt ? { halted: halt } : {}), summary: summarize(outcomes, suite), outcomes };
 }
 
 export function summarize(outcomes: CaseOutcome[], suite = EVAL_SUITE) {
@@ -265,6 +325,7 @@ export function summarize(outcomes: CaseOutcome[], suite = EVAL_SUITE) {
     validatorFalseRejects: metrics.validator.falseRejects <= T.validatorFalseRejects,
     materialSilentMisunderstandings: metrics.silentMisunderstanding.material <= T.materialSilentMisunderstandings,
   };
-  return { run: run.length, skipped: outcomes.length - run.length, categories, metrics, meets, ready: Object.values(meets).every(Boolean), failures, tokens,
+  const truncated = run.filter(o => o.failures.includes('envelope:truncated')).map(o => o.id);
+  return { run: run.length, skipped: outcomes.length - run.length, truncated, categories, metrics, meets, ready: Object.values(meets).every(Boolean), failures, tokens,
     standardMicroUsd: Math.ceil(tokens.input * STANDARD_MICRO_USD_PER_TOKEN.input + tokens.output * STANDARD_MICRO_USD_PER_TOKEN.output) };
 }

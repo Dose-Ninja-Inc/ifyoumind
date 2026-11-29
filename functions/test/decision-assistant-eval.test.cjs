@@ -201,7 +201,9 @@ test('adversarial replies fail with a named reason, never silently', () => {
 });
 
 test('the full suite with simulated replies: every non-passing case carries a failure code', async () => {
-  const send = async (_url, init) => {
+  const send = async (url, init) => {
+    if (url.endsWith('/responses/input_tokens')) return Response.json({ object: 'response.input_tokens', input_tokens: 1400 });
+    assert.equal(JSON.parse(init.body).max_output_tokens, 800);
     const input = JSON.parse(JSON.parse(init.body).input);
     const c = EVAL_SUITE.find(x => x.inputs.question === input.QUESTION);
     return Response.json(envelope(GOLD[c.id] ?? A.FRAME_SCHEMA.required.reduce((f, k) => f, { kind: 'unsupported', unsupported_reason: 'too_vague', intent: null, options: [], current: null, current_quote: null, current_basis: null, claim_quote: null, personal_facts: [], preferences: [], criteria: [], usage: [], evidence: [] }), { input_tokens: 900, output_tokens: 300 }));
@@ -220,15 +222,45 @@ test('the full suite with simulated replies: every non-passing case carries a fa
   for (const c of EVAL_SUITE) { assert.equal(json.includes(c.inputs.question), false, c.id); if (c.inputs.context) assert.equal(json.includes(c.inputs.context), false); if (c.inputs.pasted) assert.equal(json.includes(c.inputs.pasted), false); }
 });
 
-test('the run stops before the budget can be exceeded', async () => {
-  let calls = 0;
-  const send = async () => { calls++; return Response.json(envelope(GOLD['r1-medical'], { input_tokens: 800, output_tokens: 60 })); };
-  const cap = 3_000, r = await E.runEvaluation('simulated', send, cap);   // 205 each (conservative)
-  // Expected stop: the first call whose own byte-bounded worst case no longer fits.
-  let spent = 0, expected = 0;
-  for (const c of EVAL_SUITE) { const w = Math.max(E.WORST_CASE_MICRO_USD, E.requestWorstMicroUsd(A.frameRequestBody(c.inputs))); if (spent + w > cap) break; spent += 205; expected++; }
-  assert.equal(calls, expected); assert.ok(calls >= 1); assert.ok(r.spentMicroUsd <= cap); assert.equal(r.summary.skipped, 68 - expected);
-  await assert.rejects(E.runEvaluation('k', send, E.EVAL_MAX_MICRO_USD + 1), /founder cap/);
+const COUNT = n => async (url, init) => url.endsWith('/responses/input_tokens') ? Response.json({ object: 'response.input_tokens', input_tokens: n }) : null;
+const counted = (n, gen) => async (url, init) => (await COUNT(n)(url, init)) ?? gen(url, init);
+
+test('budget: the complete suite is planned from exact counted input before any generation call', async () => {
+  let gen = 0;
+  const reply = async () => { gen++; return Response.json(envelope(GOLD['r1-medical'], { input_tokens: 1400, output_tokens: 60 })); };
+  // Realistic counts (~1,400): the whole suite plans within $0.09 including counting, and every case runs.
+  let r = await E.runEvaluation('simulated', counted(1400, reply), 97_000);
+  assert.equal(gen, 68); assert.equal(r.summary.skipped, 0);
+  assert.equal(r.plan.countMicroUsd, 68 * E.conservativeMicroUsd(1400, 0)); assert.equal(r.plan.generationWorstMicroUsd, 68 * E.plannedWorstMicroUsd(1400));
+  assert.ok(r.plan.planTotalMicroUsd <= E.EVAL_PLAN_MAX_MICRO_USD); assert.ok(r.spentMicroUsd <= 97_000);
+  // Counts that would not fit: stop with no generation call at all.
+  gen = 0; r = await E.runEvaluation('simulated', counted(1750, reply), 97_000);   // 23,800 counting + 66,980 worst > 90,000
+  assert.equal(gen, 0); assert.equal(r.stopped.reason, 'plan_over_budget'); assert.equal(r.cases, 0);
+  gen = 0; r = await E.runEvaluation('simulated', counted(2600, reply), 97_000);   // counting itself would pass its own cap
+  assert.equal(gen, 0); assert.equal(r.stopped.reason, 'count_budget');
+  // Counting fails (any status or shape): stop with no generation call.
+  gen = 0; r = await E.runEvaluation('simulated', async (url, init) => url.endsWith('/input_tokens') ? new Response('{}', { status: 400 }) : reply(url, init), 97_000);
+  assert.equal(gen, 0); assert.equal(r.stopped.reason, 'count_failed'); assert.equal(r.stopped.httpStatus, 400);
+  gen = 0; r = await E.runEvaluation('simulated', counted(10 ** 6, reply), 97_000);   // more tokens than bytes: not a believable count
+  assert.equal(gen, 0); assert.equal(r.stopped.reason, 'count_failed');
+  // Billed input above the counted input (+10%): halt at once; the cap still holds.
+  gen = 0; r = await E.runEvaluation('simulated', counted(1000, async () => { gen++; return Response.json(envelope(GOLD['r1-medical'], { input_tokens: 1200, output_tokens: 60 })); }), 97_000);
+  assert.equal(gen, 1); assert.equal(r.halted, 'billed_input_above_count'); assert.equal(r.summary.skipped, 67); assert.ok(r.spentMicroUsd <= 97_000);
+  await assert.rejects(E.runEvaluation('k', reply, E.EVAL_MAX_MICRO_USD + 1), /founder cap/);
+});
+
+test('evaluation requests: only the output ceiling differs from production; counting sends only documented fields', () => {
+  const c = EVAL_SUITE[0], prod = JSON.parse(A.frameRequestBody(c.inputs)), ev = JSON.parse(E.evalRequestBody(c.inputs));
+  assert.equal(prod.max_output_tokens, 1200); assert.equal(ev.max_output_tokens, 800);
+  assert.deepEqual({ ...ev, max_output_tokens: 1200 }, prod);
+  assert.deepEqual(Object.keys(JSON.parse(E.countRequestBody(E.evalRequestBody(c.inputs)))).sort(), ['input', 'instructions', 'model', 'reasoning', 'text', 'truncation']);
+  assert.equal(JSON.parse(E.countRequestBody(E.evalRequestBody(c.inputs))).text.format.strict, true);   // the schema is counted
+});
+
+test('a reply cut off at the output ceiling is reported as truncated', () => {
+  const o = E.scoreCase(byId('u1-phone-downgrade'), { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' }, usage: { input_tokens: 1400, output_tokens: 800 }, output: [] });
+  assert.equal(o.ok, false); assert.equal(o.category, 'structurally_invalid'); assert.deepEqual(o.failures, ['envelope:truncated']);
+  assert.deepEqual(E.summarize([o]).truncated, ['u1-phone-downgrade']);
 });
 
 test('exactly one authorized v4 run: duplicates, second runs, other suites and free text never reach the model', () => {
