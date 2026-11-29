@@ -1,0 +1,40 @@
+{
+ "status": "DEPLOYED_VERIFIED",
+ "release": "1795931280141000",
+ "version": "47d8ca16b48ce72b",
+ "releaseTime": "2026-11-29T05:48:00.141Z",
+ "previousVersion": "68aa040cad8b4294",
+ "rollbackExecuted": false,
+ "source": "9dcac87ee0ca7525a00d100645550bcf7949412c",
+ "pr": 137,
+ "archiveSha256": "28ed2856ed2fb1275a5a362f9017e5c056a9238a105eaff7a3f083c98874f190",
+ "files": 82,
+ "rebuilt": false,
+ "scope": "hosting only",
+ "preDeploy": {
+  "at": "2026-11-29T05:46:22Z",
+  "enhancedMeasurementOff": "confirmed by founder in GA4 Admin; behavioural replay of live tag: no automatic events",
+  "archiveAndManifest": "82/82",
+  "live": "68aa040cad8b4294, no other release",
+  "functions": "35, 0 changed",
+  "enrollment": "PASS",
+  "headers": "PASS",
+  "discoveryCsp": "ee8df606908ccf85",
+  "firebaseJson": "49d17f6d unchanged",
+  "consentPrecheck": "7/7 (marker ga4b9151c6mx1f2c6d)"
+ },
+ "postDeploy": {
+  "servedFiles": "82/82 match MANIFEST (incl. 22 social files and assets/marketing/social/manifest.json)",
+  "functions": "35, 0 changed",
+  "enrollment": "PASS",
+  "headers": "PASS",
+  "discoveryCsp": "ee8df606908ccf85",
+  "oneTimeLink": "click and keyboard at 1280/390/320: stays on /pricing, focuses and shows the $79 offer; query context (offer, projectId) kept; 0 Google requests",
+  "accountAndBrief": "served bundles: 'Your saved datasets', no 'Manage my data', no export/deletion promise; one-place brief headline updated (sign-in pages verified by bundle content; signed-in flow verified on emulator at exact head)",
+  "legal": "Terms axe 0, link underlined; Privacy reads 180/30 days",
+  "homepage": "Wow 4.0 B+ unchanged at 8 viewports: clearance 59-245 px, targets >=44 px, tap/keyboard/reduced motion OK, axe 0, 0 Google requests",
+  "privacySuite": "21/21 (marker ga4b9151c6mx1f6xjw, synthetic window 2026-11-29T05:50:11Z-05:51:19Z, exclude from analysis)"
+ },
+ "ga4": "No event/parameter/title/consent change. Minor: the Pricing $79 jump no longer creates a homepage page_view.",
+ "r2": "NOT authorized"
+}
