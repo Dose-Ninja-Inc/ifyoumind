@@ -1,5 +1,21 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Consumer-first homepage prototype (preview only, NOT production)
+
+**Status:** committed (`claude/welcome-prototype`, stacked on #141). The homepage prototype was deployed to preview channel `think-release0` at `/welcome/`. The channel's `/think/` now reflects this branch, with larger text and plain wording. Live is still `55375f8e46505240`, with 35 Functions unchanged and enrollment PASS. `npm run build` is byte-identical to R2.
+
+- **Review:** the live first screen promises bills, not decisions. It has 12–13 clickables (plus 4 in the consent banner) and 6 buttons, text as small as 11 px, and jargon. Contrast is fine (about 10:1).
+- **Prototype:**
+  - one question box and one button, plain copy, all text 18 px or larger;
+  - optional help, an example link and starter questions;
+  - the bill, city, pricing and account paths kept;
+  - the handoff to Release 0 goes in the URL fragment, never sent to a server.
+- **Tests:** 42/42 locally and on the preview, including five personas end to end; every link resolves.
+- **Recommendation:** don't change production yet. Add a five-second test (at least two participants aged 70+) to the Release 0 study, then launch both together with a GA4 breakpoint, since Wow 4.0 moves below the fold. Consent is unchanged.
+- **Open founder decision:** whether the header shows Pricing as well as Sign in.
+- **Records:** comparison page https://claude.ai/artifact/9sXUCD1LVFAqD4pqfDmi31 (private); proposal `docs/product/homepage/CONSUMER_FIRST.md` on the branch.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision Map Release 0 experience refinement (preview only, NOT production)
 
 **Status:** committed (`claude/think-release0` `3b887cf6`, draft PR #141). The isolated preview channel `think-release0` was redeployed with the exact R2 files plus the refined `/think/`. Live is still `55375f8e46505240`, with 35 Functions unchanged and enrollment PASS.
