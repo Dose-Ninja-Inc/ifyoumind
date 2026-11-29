@@ -16,10 +16,11 @@
         <button class="primary" type="button" (click)="startOwn()">Let’s think it through</button>
       </div>
       <p id="question-error" class="error" role="alert">{{ error }}</p>
-      <p class="muted small">Or open an example with made-up numbers:</p>
+      <p class="muted small">Or open an example with made-up figures:</p>
       <div class="chips">
         @for (ex of examples; track ex.id) { <button class="chip" type="button" (click)="openExample(ex.id)">{{ ex.label }}</button> }
       </div>
+      <ng-container *ngTemplateOutlet="cant"></ng-container>
       <p class="muted small privacy">Runs only in this browser tab. No account, no upload and no AI. Closing or reloading the page clears everything.</p>
     </section>
   } @else {
@@ -28,7 +29,9 @@
       <section class="thread" aria-label="Conversation">
         @for (m of msgs; track $index) {
           @if (m.who === 'you') { <div class="msg you">{{ m.text }}</div> }
-          @else { <div class="msg ifym"><div class="who">ifYouMind</div><div class="body"><p>{{ m.text }}</p>@if (m.note) { <p class="note">{{ m.note }}</p> }</div></div> }
+          @else { <div class="msg ifym"><div class="who">ifYouMind</div><div class="body">
+            @if (m.text) { <p>{{ m.text }}</p> }@if (m.note) { <p class="note">{{ m.note }}</p> }
+            @if (m.idea) { <p class="idea"><span class="k">Something to think about</span>{{ m.idea }}</p> }</div></div> }
         }
 
         @if (step.k !== 'done') {
@@ -38,7 +41,8 @@
               @case ('shape') { <div class="row">
                 <button class="chip" type="button" (click)="shape('options')">Choosing between options</button>
                 <button class="chip" type="button" (click)="shape('whether')">Whether to do something</button>
-                <button class="chip" type="button" (click)="shape('unsure')">I’m not sure yet</button></div> }
+                <button class="chip" type="button" (click)="shape('unsure')">I’m not sure yet</button></div>
+                <ng-container *ngTemplateOutlet="cant"></ng-container> }
               @case ('option') { <div class="row grow">
                 <label for="opt" class="sr">Option name</label>
                 <input id="opt" type="text" maxlength="60" placeholder="e.g. Rent a bigger place" [value]="text" (input)="text = $any($event.target).value" (keyup.enter)="addOption()">
@@ -85,42 +89,49 @@
               @case ('judgment') { <div class="row">
                 @for (o of d.options; track o.id) { <button class="chip" type="button" (click)="setJudgment(o.id)">{{ o.name }}</button> }
                 <button class="chip" type="button" (click)="setJudgment('similar')">About the same</button><button class="chip" type="button" (click)="setJudgment('unsure')">Not sure</button></div> }
-              @case ('whatif') { <div class="row"><button class="chip" type="button" (click)="setWhatif(true)">Show me</button><button class="chip" type="button" (click)="setWhatif(false)">Just the summary</button></div> }
             }
             <p class="error" role="alert">{{ error }}</p>
+            @if (canPeek) { <button class="link peek" type="button" (click)="peek()">Where do things stand so far?</button> }
           </div>
         } @else {
           <section class="landing" aria-labelledby="landing-title" #reply>
-            <p class="k next">Where you’ve landed</p>
+            <p class="k next">{{ paused ? 'Where things stand so far' : 'Where you’ve landed' }}</p>
             @if (d.options.length >= 2) {
               <h2 id="landing-title" tabindex="-1">{{ a.headline }}</h2>
               <div class="cols">
-                <div><p class="k facts">What the evidence shows</p><ul>
+                @if (numeric.length) {
+                <div><p class="k facts">What your figures show</p><ul>
                   @for (s of a.statements; track $index) { @if (s.verdict === 'yes') { <li>{{ s.finding }}</li> } }
                   @if (a.breakEven; as be) { <li>{{ optName(be.laterLeader) }} costs more at first and less over time, and catches up after {{ months(be.months) }}.</li> }
-                  @if (!a.statements.some(isYes)) { <li class="muted">Nothing settled by the numbers yet.</li> }</ul></div>
+                  @if (!a.statements.some(isYes)) { <li class="muted">Nothing settled by the figures yet.</li> }</ul></div>
                 <div><p class="k unsure">Still uncertain</p><ul>
                   @for (s of a.statements; track $index) { @if (s.verdict === 'cant' && $index < a.statements.length - 1) { <li>{{ s.finding }}</li> } }
                   @for (l of a.limits; track $index) { <li>{{ l }}</li> }
                   @if (!a.limits.length && !a.statements.slice(0, -1).some(isCant)) { <li class="muted">Nothing major.</li> }</ul></div>
+                }
                 <div><p class="k yours">Yours to weigh</p><ul>
                   @for (j of a.judgments; track j.criterion.id) { <li>{{ j.criterion.name }}: {{ favors(j.criterion.id) }}</li> }
                   @if (!a.judgments.length) { <li class="muted">You didn’t add any judgment calls. Anything that can’t be measured still counts.</li> }</ul></div>
-                <div><p class="k next">Your next step</p><ul>
+                <div><p class="k next">{{ paused ? 'Still to fill in' : 'Your next step' }}</p><ul>
                   @for (n of steps; track $index) { <li>{{ n }}</li> }
-                  @if (!steps.length) { <li>Decide which of your priorities matters most to you. The numbers are as clear as they’ll get.</li> }</ul></div>
+                  @if (!steps.length) { <li>Decide which of your priorities matters most to you.@if (numeric.length) { The figures are as clear as they’ll get.}</li> }</ul></div>
               </div>
-              <div class="checks"><p class="k facts">Check a statement against the evidence</p>
+              @if (thought; as t) { <p class="idea"><span class="k">Something to think about</span>{{ t }}</p> }
+              @if (numeric.length) { <div class="checks"><p class="k facts">Check a statement against your figures</p>
                 @for (s of a.statements; track $index) {
                   <details class="stmt"><summary>{{ s.text }}</summary><p><span class="verdict" [class]="'v-' + s.verdict">{{ verdictLabel(s.verdict) }}</span></p><p>{{ s.finding }}</p>@if (s.calc) { <pre class="calc">{{ s.calc }}</pre> }</details>
                 }
-              </div>
+              </div> }
             } @else {
               <h2 id="landing-title" tabindex="-1">You’ve made a start.</h2>
               <ul>@for (q of starterAnswers; track $index) { @if (q) { <li>{{ q }}</li> } }</ul>
             }
-            <p class="back"><strong>Come back</strong> {{ comeBack }}</p>
-            <div class="row"><button class="primary" type="button" (click)="copy()">Copy my summary</button><span class="small muted" role="status">{{ copied }}</span><button class="chip" type="button" (click)="reset()">Think through something else</button></div>
+            @if (paused) {
+              <div class="row"><button class="primary" type="button" (click)="keepGoing()">Keep going</button><button class="chip" type="button" (click)="copy()">Copy what I have so far</button><span class="small muted" role="status">{{ copied }}</span></div>
+            } @else {
+              <p class="back"><strong>Come back</strong> {{ comeBack }}</p>
+              <div class="row"><button class="primary" type="button" (click)="copy()">Copy my summary</button><span class="small muted" role="status">{{ copied }}</span><button class="chip" type="button" (click)="reset()">Think through something else</button></div>
+            }
           </section>
         }
         <p class="sr" aria-live="polite">{{ live }}</p>
@@ -129,12 +140,45 @@
       <aside class="map" aria-label="Your decision map">
         <div class="maph"><h2>Your map</h2><span class="small muted">Updates as we go</span></div>
         @if (d.options.length >= 2 && numeric.length) { <div class="standing"><p class="k">Where things stand</p><p>{{ a.headline }}</p></div> }
-        <div class="group"><h3>Options</h3>@if (d.options.length) { <div class="tags">@for (o of d.options; track o.id) { <span class="tag">{{ o.name }}</span> }</div> } @else { <p class="empty">Not named yet.</p> }</div>
-        <div class="group"><h3>What we know</h3>
+
+        <div class="group"><div class="gh"><h3>Options</h3>@if (canRestructure) { <button class="link" type="button" [attr.aria-expanded]="restructure === 'options'" (click)="toggleRestructure('options')">{{ restructure === 'options' ? 'Done' : 'Edit' }}</button> }</div>
+          @if (restructure === 'options') {
+            @for (o of d.options; track o.id) { <div class="row tight grow">
+              <label class="sr" [attr.for]="'ro-' + o.id">Rename {{ o.name }}</label><input [id]="'ro-' + o.id" type="text" maxlength="60" [value]="o.name" (change)="rename('option', o.id, $any($event.target))">
+              <button class="chip small" type="button" [disabled]="d.options.length <= 2 && step.k !== 'option'" (click)="remove('option', o.id)" [attr.aria-label]="'Remove ' + o.name">Remove</button></div> }
+            @if (d.options.length < maxOptions) { <div class="row tight grow">
+              <label class="sr" for="add-opt">New option</label><input id="add-opt" type="text" maxlength="60" placeholder="Another option" [value]="mapDraft" (input)="mapDraft = $any($event.target).value" (keyup.enter)="addFromMap('option')">
+              <button class="chip small" type="button" (click)="addFromMap('option')">Add option</button></div> }
+            <p class="error" role="alert">{{ mapError }}</p>
+          } @else {
+            @if (d.options.length) { <div class="tags">@for (o of d.options; track o.id) { <span class="tag">{{ o.name }}</span> }</div> } @else { <p class="empty">Not named yet.</p> }
+          }
+        </div>
+
+        @if (d.criteria.length) {
+          <div class="group"><div class="gh"><h3>What matters</h3>@if (canRestructure) { <button class="link" type="button" [attr.aria-expanded]="restructure === 'criteria'" (click)="toggleRestructure('criteria')">{{ restructure === 'criteria' ? 'Done' : 'Edit' }}</button> }</div>
+            @if (restructure === 'criteria') {
+              @for (c of d.criteria; track c.id) { <div class="row tight grow">
+                <label class="sr" [attr.for]="'rc-' + c.id">Rename {{ c.name }}</label><input [id]="'rc-' + c.id" type="text" maxlength="50" [value]="c.name" (change)="rename('criterion', c.id, $any($event.target))">
+                <button class="chip small" type="button" [disabled]="d.criteria.length <= 1" (click)="remove('criterion', c.id)" [attr.aria-label]="'Remove ' + c.name">Remove</button></div> }
+              @if (d.criteria.length < maxCriteria) { <div class="row tight grow">
+                <label class="sr" for="add-crit">Something else that matters</label><input id="add-crit" type="text" maxlength="50" placeholder="Something else that matters" [value]="mapDraft" (input)="mapDraft = $any($event.target).value" (keyup.enter)="addFromMap('criterion')">
+                <button class="chip small" type="button" (click)="addFromMap('criterion')">Add</button></div> }
+              <p class="error" role="alert">{{ mapError }}</p>
+            } @else {
+              @for (c of d.criteria; track c.id) { <div class="item"><span>{{ c.name }}<span class="src"> · {{ describeKind(c) }}</span></span></div> }
+            }
+          </div>
+        }
+
+        <div class="group"><h3>Your figures</h3>
+          @if (known.length) { <p class="small muted">As you entered them. ifYouMind hasn’t checked any of them.</p> }
           @for (k of known; track k.label) {
-            <div class="item"><span class="st" [class]="'st-' + k.kind">{{ k.kind === 'have' ? 'Have' : 'Estimate' }}</span><span>{{ k.label }}: {{ k.value }}@if (k.source) { <span class="src"> · {{ k.source }}</span> }</span>
-              @if (whatif || step.k === 'done') { <button class="link" type="button" (click)="edit(k.cid, k.oid)" [attr.aria-label]="'Change ' + k.label">Change</button> }</div>
-          } @empty { <p class="empty">Numbers you give will appear here.</p> }
+            <div class="item"><span class="st" [class]="'st-' + k.kind">{{ k.tag }}</span><span>{{ k.label }}: {{ k.value }}@if (k.source) { <span class="src"> · {{ k.source }}</span> }</span>
+              @if (canEdit) {
+                @if (k.kind === 'pick') { <button class="link" type="button" (click)="choose(k.cid, k.oid, null)" [attr.aria-label]="'Reconsider ' + k.label">Reconsider</button> }
+                @else { <button class="link" type="button" (click)="edit(k.cid, k.oid)" [attr.aria-label]="'Change ' + k.label">Change</button> } }</div>
+          } @empty { <p class="empty">Figures you give will appear here.</p> }
         </div>
         <div class="group"><h3>Disagreements and gaps</h3>
           @for (x of conflicts; track x.c.id + x.o.id) {
@@ -142,13 +186,13 @@
             <div class="row tight"><button class="chip small" type="button" (click)="choose(x.c.id, x.o.id, 'a')">Use {{ fmtV(x.e.a.value, x.c) }} ({{ x.e.a.source }})</button><button class="chip small" type="button" (click)="choose(x.c.id, x.o.id, 'b')">Use {{ fmtV(x.e.b.value, x.c) }} ({{ x.e.b.source }})</button></div>
           }
           @for (g of gaps; track g.c.id + g.o.id) {
-            <div class="item"><span class="st st-miss">Missing</span><span>{{ g.c.name }} for {{ g.o.name }}@if (g.how) { <span class="src"> · {{ g.how }}</span> }</span>
-              @if (step.k === 'done' || whatif) { <button class="link" type="button" (click)="edit(g.c.id, g.o.id)" [attr.aria-label]="'Add ' + g.c.name + ' for ' + g.o.name">Add</button> }</div>
+            <div class="item"><span class="st st-miss">{{ g.unknown ? 'To find out' : 'Not entered' }}</span><span>{{ g.c.name }} for {{ g.o.name }}@if (g.how) { <span class="src"> · {{ g.how }}</span> }</span>
+              @if (canEdit) { <button class="link" type="button" (click)="edit(g.c.id, g.o.id)" [attr.aria-label]="'Add ' + g.c.name + ' for ' + g.o.name">Add</button> }</div>
           }
           @if (!conflicts.length && !gaps.length) { <p class="empty">None so far.</p> }
         </div>
         @if (editing) {
-          <div class="whatif" role="group" aria-label="Change a number">
+          <div class="whatif" role="group" aria-label="Change a figure">
             <ng-container *ngTemplateOutlet="editor; context: { $implicit: critById(editing.cid) }"></ng-container>
             <div class="row"><button class="primary" type="button" (click)="saveEdit()">Update</button><button class="chip" type="button" (click)="cancelEdit()">Cancel</button></div>
             <p class="error" role="alert">{{ error }}</p>
@@ -156,14 +200,13 @@
         }
         <div class="group"><h3>Only you can weigh</h3>
           @for (c of judgmentCriteria; track c.id) { <div class="item"><span class="st st-you">Yours</span><span>{{ c.name }}@if (hasJudgment(c.id)) { : {{ favors(c.id) }} }</span></div> }
-          @empty { <p class="empty">Judgment calls you add will stay here, apart from the numbers.</p> }
+          @empty { <p class="empty">Judgment calls you add will stay here, apart from the figures.</p> }
         </div>
-        @if (whatif && (a.tipping.length || a.breakEven || a.money?.totals?.length)) {
+        @if (step.k === 'done' && (a.tipping.length || a.breakEven || (a.money && d.horizonMonths))) {
           <div class="group"><h3>What would change the answer</h3><div class="whatif">
             @for (t of a.tipping; track t.label) { <p>If {{ t.label }} is above about {{ t.unit === '$' ? money(t.threshold) : t.threshold.toFixed(1) }}, {{ t.above }} comes out ahead; below it, {{ t.below }}.</p> }
             @if (a.breakEven; as be) { <p>{{ optName(be.laterLeader) }} catches up after {{ months(be.months) }}.</p> }
             @if (a.money && !a.money.needsHorizon && d.horizonMonths) { <label for="hz-edit">Comparing over (months)<input id="hz-edit" class="num" type="number" min="1" max="1200" [value]="d.horizonMonths" (change)="setHorizonMonths($any($event.target).value)"></label> }
-            <p class="small muted">Use “Change” next to any number above.</p>
           </div></div>
         }
         <p class="forget">Nothing is saved. Reloading or closing this page clears it.</p>
@@ -191,4 +234,14 @@
       <label for="s1" class="sr">First source</label><input id="s1" type="text" maxlength="40" placeholder="First source, e.g. website" [value]="s1" (input)="s1 = $any($event.target).value">
       <label for="s2" class="sr">Second source</label><input id="s2" type="text" maxlength="40" placeholder="Second source, e.g. phone call" [value]="s2" (input)="s2 = $any($event.target).value"></div> }
   </div>
+</ng-template>
+
+<ng-template #cant>
+  <details class="cant"><summary>What this can’t do yet</summary><ul>
+    <li>Understand what you type. You name the options and what matters.</li>
+    <li>Look anything up or check your figures. It works only with what you enter.</li>
+    <li>Tell you whether a claim is true.</li>
+    <li>Combine several people’s priorities. It works from one person’s view.</li>
+    <li>Weigh probabilities, or how things change over time.</li>
+  </ul></details>
 </ng-template>

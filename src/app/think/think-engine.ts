@@ -77,6 +77,8 @@ export function periods(c: Criterion, horizonMonths: number | null): number | nu
 }
 
 function name(d: Decision, id: string | null | undefined): string { return d.options.find(o => o.id === id)?.name ?? ''; }
+/** Lowercase a leading capital only, so “What I’d own” becomes “what I’d own” and “EV range” stays as typed. */
+export function lc(s: string): string { return /^[A-Z][a-z’' ]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
 
 export function fmt(v: number, c: Pick<Criterion, 'kind' | 'unit'>): string {
   const n = Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 100) / 100;
@@ -183,6 +185,7 @@ function tippingPoints(d: Decision, money: Analysis['money']): TippingPoint[] {
   return out;
 }
 
+function andList(xs: string[]): string { return xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`; }
 function horizonLabel(m: number): string { return m % 12 === 0 ? `${m / 12} year${m === 12 ? '' : 's'}` : `${m} month${m === 1 ? '' : 's'}`; }
 
 export function analyze(d: Decision): Analysis {
@@ -202,10 +205,10 @@ export function analyze(d: Decision): Analysis {
       limits.push(`${c.name}: missing for ${r.missing.map(id => name(d, id)).join(' and ')}.`);
       continue;
     }
-    if (r.tie) { statements.push({ text: `“The options are the same on ${c.name.toLowerCase()}.”`, verdict: 'yes', finding: d.options.map(o => `${o.name} ${fmtInterval(r.values[o.id]!, c)}`).join(', ') + '.' }); continue; }
+    if (r.tie) { statements.push({ text: `“The options are the same on ${lc(c.name)}.”`, verdict: 'yes', finding: d.options.map(o => `${o.name} ${fmtInterval(r.values[o.id]!, c)}`).join(', ') + '.' }); continue; }
     if (!r.leader) continue;
     const vals = d.options.filter(o => r.values[o.id]).map(o => `${o.name} ${fmtInterval(r.values[o.id]!, c)}${c.kind === 'money' && c.frequency && c.frequency !== 'once' ? ' a ' + c.frequency : ''}`).join(', ');
-    statements.push({ text: `“${name(d, r.leader)} is better on ${c.name.toLowerCase()}.”`, verdict: r.decisive ? 'yes' : 'cant',
+    statements.push({ text: `“${name(d, r.leader)} is better on ${lc(c.name)}.”`, verdict: r.decisive ? 'yes' : 'cant',
       finding: r.decisive ? `${vals}.` : `${vals}. The values overlap, so it depends on ${r.dependsOn.join(' and ') || 'which value is right'}.` });
     if (r.missing.length) limits.push(`${c.name}: missing for ${r.missing.map(id => name(d, id)).join(' and ')}.`);
   }
@@ -227,7 +230,7 @@ export function analyze(d: Decision): Analysis {
   // Headline: say only what the evidence supports. Money parts that add up to one total count as one dimension.
   const moneyAsOne = !!money && !money.needsHorizon && money.totals.every(t => t.complete) && money.totals.length >= 2;
   const dims = results.filter(r => !(moneyAsOne && r.criterion.kind === 'money'));
-  const decisive: Array<{ leader: string; label: string }> = dims.filter(r => r.decisive && r.leader).map(r => ({ leader: r.leader!, label: r.criterion.name.toLowerCase() }));
+  const decisive: Array<{ leader: string; label: string }> = dims.filter(r => r.decisive && r.leader).map(r => ({ leader: r.leader!, label: lc(r.criterion.name) }));
   const open: string[] = dims.filter(r => r.leader && !r.decisive).map(r => r.dependsOn[0] ?? `“${r.criterion.name}”`);
   if (moneyAsOne && money!.leader) { if (money!.decisive) decisive.unshift({ leader: money!.leader, label: 'the money' }); else open.unshift(tipping[0]?.label ?? 'the uncertain amounts'); }
   const leaders = new Set(decisive.map(x => x.leader));
@@ -236,6 +239,9 @@ export function analyze(d: Decision): Analysis {
   if (!numeric.length) headline = 'This decision is about what matters to you. Here are your priorities, side by side.';
   else if (!comparable) headline = 'Not enough numbers to compare yet. Here’s what would make it possible.';
   else if (leaders.size > 1) headline = `It’s a trade-off: ${decisive.map(x => `${name(d, x.leader)} on ${x.label}`).join(', ')}.`;
+  // A lead on what has been entered says nothing about what hasn't: name the criteria that can't be compared yet.
+  else if (leaders.size === 1 && !open.length && results.some(r => d.options.length - r.missing.length < 2))
+    headline = `${name(d, decisive[0].leader)} comes out ahead on ${andList(decisive.map(x => x.label))}. ${andList(results.filter(r => d.options.length - r.missing.length < 2).map(r => `“${r.criterion.name}”`))} can’t be compared yet.`;
   else if (leaders.size === 1 && !open.length) headline = decisive.length === 1 && decisive[0].label === 'the money' ? `On the money, ${name(d, decisive[0].leader)} comes out ahead.` : `On everything you could put a number on, ${name(d, decisive[0].leader)} comes out ahead.`;
   else if (leaders.size === 1) headline = `${name(d, decisive[0].leader)} comes out ahead on ${decisive.map(x => x.label).join(' and ')}, but it still depends on ${open[0]}.`;
   else if (open.length) headline = `It comes down to ${open[0]}.`;
@@ -248,11 +254,11 @@ export function nextSteps(d: Decision, a: Analysis): string[] {
   const out: string[] = [];
   for (const c of d.criteria) for (const o of d.options) {
     const e = d.evidence[c.id]?.[o.id];
-    if (e?.type === 'conflict' && !e.chosen) out.push(`Find out which ${c.name.toLowerCase()} for ${o.name} is current: ${fmt(e.a.value, c)} (${e.a.source}) or ${fmt(e.b.value, c)} (${e.b.source}).`);
+    if (e?.type === 'conflict' && !e.chosen) out.push(`Check which “${c.name}” figure for ${o.name} is right: ${fmt(e.a.value, c)} (${e.a.source}) or ${fmt(e.b.value, c)} (${e.b.source}).`);
   }
   for (const c of d.criteria.filter(x => x.kind !== 'judgment')) for (const o of d.options) {
     const e = d.evidence[c.id]?.[o.id];
-    if (!e || e.type === 'unknown') out.push(`Find ${o.name}’s ${c.name.toLowerCase()}${e?.type === 'unknown' && e.howToFind ? ` (${e.howToFind})` : ''}.`);
+    if (!e || e.type === 'unknown') out.push(`Find “${c.name}” for ${o.name}${e?.type === 'unknown' && e.howToFind ? ` (${e.howToFind})` : ''}.`);
   }
   if (a.money?.needsHorizon) out.push('Decide over what period you’re comparing (for example, 1 year or 3 years).');
   for (const t of a.tipping) out.push(`Narrow down ${t.label}. The answer changes at about ${t.unit === '$' ? fmt(t.threshold, { kind: 'money' }) : fmt(t.threshold, { kind: 'number', unit: t.unit })}.`);
@@ -262,13 +268,54 @@ export function nextSteps(d: Decision, a: Analysis): string[] {
 export function summaryText(d: Decision, a: Analysis): string {
   const lines = [`My question: ${d.question}`, `Options: ${d.options.map(o => o.name).join(' / ')}`, '', a.headline];
   const known = a.statements.filter(s => s.verdict === 'yes').map(s => `• ${s.text.replace(/[“”]/g, '')} ${s.finding}`);
-  if (known.length) lines.push('', 'What the evidence shows:', ...known);
+  if (known.length) lines.push('', 'What my figures show:', ...known);
   const uncertain = [...a.statements.filter(s => s.verdict === 'cant' && !s.text.includes('clearly the right')).map(s => `• ${s.finding}`), ...a.limits.map(l => `• ${l}`)];
   if (uncertain.length) lines.push('', 'Still uncertain:', ...uncertain);
   const yours = a.judgments.map(j => `• ${j.criterion.name}: ${j.favors === 'similar' ? 'about the same' : j.favors === 'unsure' || !j.favors ? 'not sure yet' : name(d, j.favors) + ' fits better'}`);
   if (yours.length) lines.push('', 'Yours to weigh:', ...yours);
   const next = nextSteps(d, a);
   if (next.length) lines.push('', 'Next:', ...next.map(n => `• ${n}`));
-  lines.push('', 'Made with ifYouMind. Calculated from the numbers I entered; nothing was saved.');
+  lines.push('', 'Made with ifYouMind. Calculated only from figures I entered, which ifYouMind did not check. Nothing was saved.');
   return lines.join('\n');
+}
+
+// ---------- corrections: pure edits that keep every unrelated figure ----------
+export function renameOption(d: Decision, id: string, n: string): Decision { return { ...d, options: d.options.map(o => (o.id === id ? { ...o, name: n } : o)) }; }
+export function renameCriterion(d: Decision, id: string, n: string): Decision { return { ...d, criteria: d.criteria.map(c => (c.id === id ? { ...c, name: n } : c)) }; }
+/** Drops the option's figures and any judgment that favored it (so it can be asked again). */
+export function removeOption(d: Decision, oid: string): Decision {
+  const evidence: Decision['evidence'] = {};
+  for (const [cid, row] of Object.entries(d.evidence)) { const r = { ...row }; delete r[oid]; evidence[cid] = r; }
+  const judgments = Object.fromEntries(Object.entries(d.judgments).filter(([, v]) => v !== oid));
+  return { ...d, options: d.options.filter(o => o.id !== oid), evidence, judgments };
+}
+export function removeCriterion(d: Decision, cid: string): Decision {
+  const evidence = { ...d.evidence }; delete evidence[cid];
+  const judgments = { ...d.judgments }; delete judgments[cid];
+  return { ...d, criteria: d.criteria.filter(c => c.id !== cid), evidence, judgments };
+}
+/** A new option makes earlier "which fits better" judgments incomplete, so they are cleared to be asked again. */
+export function addOption(d: Decision, o: Option): Decision { return { ...d, options: [...d.options, o], judgments: {} }; }
+
+/**
+ * A question for the person to consider, built only from their own judgment calls. It never says which option
+ * is right: it shows where their judgments point, or that they all point one way.
+ */
+export function reflection(d: Decision, a: Analysis): string | null {
+  const picks = a.judgments.filter(j => j.favors && d.options.some(o => o.id === j.favors));
+  if (!picks.length) return null;
+  const byOption = new Map<string, string[]>();
+  for (const j of picks) byOption.set(j.favors!, [...(byOption.get(j.favors!) ?? []), j.criterion.name]);
+  if (byOption.size >= 2) {
+    const [[o1, c1], [o2, c2]] = [...byOption.entries()];
+    return `“${c1[0]}” points to ${name(d, o1)}; “${c2[0]}” points to ${name(d, o2)}. If you could protect only one of those, which would it be?`;
+  }
+  const [only] = byOption.keys();
+  // Money parts that add up to one total are counted once, as “the money”.
+  const moneyAsOne = !!a.money && !a.money.needsHorizon && a.money.totals.every(t => t.complete);
+  const numbersElsewhere = a.results.filter(r => r.decisive && r.leader && r.leader !== only && !(moneyAsOne && r.criterion.kind === 'money')).map(r => `“${r.criterion.name}”`);
+  if (a.money?.decisive && a.money.leader && a.money.leader !== only) numbersElsewhere.unshift('the money');
+  if (numbersElsewhere.length) return `Your judgment calls point to ${name(d, only)}, while your figures favor another option on ${numbersElsewhere.slice(0, 2).join(' and ')}. Which side would you rather give up?`;
+  if (picks.length >= 2) return `Every judgment call you made points to ${name(d, only)}. If that doesn’t feel right, something that matters may be missing from your list.`;
+  return null;
 }
