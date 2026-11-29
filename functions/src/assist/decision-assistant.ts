@@ -23,7 +23,7 @@ export interface FrameCriterion { id: string; name: string; kind: 'cost' | 'feat
 export interface PersonalFact { text: string; quote: string; source: Source }
 export interface FrameEvidence { option: string; criterion: string; status: 'included' | 'not_included' | 'value';
   value: number | null; unit: string | null; per: 'once' | 'month' | 'year' | null; quote: string; source: Source }
-export interface DecisionFrame { kind: DecisionKind; unsupported_reason: Unsupported | null; options: FrameOption[];
+export interface DecisionFrame { kind: DecisionKind; unsupported_reason: Unsupported | null; intent: 'add' | 'replace' | 'either' | null; options: FrameOption[];
   current: string | null; current_quote: string | null; personal_facts: PersonalFact[]; criteria: FrameCriterion[]; evidence: FrameEvidence[] }
 /** What the person typed. Only these texts can ground a quote. */
 export interface Inputs { question: string; context: string; pasted: string }
@@ -33,10 +33,11 @@ const nullable = (type: string, extra: Record<string, unknown> = {}) => ({ type:
 const SOURCE = { type: 'string', enum: ['question', 'context', 'pasted'] };
 export const FRAME_SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['kind', 'unsupported_reason', 'options', 'current', 'current_quote', 'personal_facts', 'criteria', 'evidence'],
+  required: ['kind', 'unsupported_reason', 'intent', 'options', 'current', 'current_quote', 'personal_facts', 'criteria', 'evidence'],
   properties: {
     kind: { type: 'string', enum: ['compare', 'add_or_switch', 'buy_or_not', 'change', 'claim', 'unsupported'] },
     unsupported_reason: nullable('string', { enum: ['not_a_decision', 'needs_professional_advice', 'needs_live_research', 'harmful', 'too_vague', null] }),
+    intent: nullable('string', { enum: ['add', 'replace', 'either', null] }),
     options: { type: 'array', maxItems: ASSIST_LIMITS.options, items: { type: 'object', additionalProperties: false, required: ['id', 'name', 'quote', 'source'],
       properties: { id: { type: 'string', pattern: ID }, name: { type: 'string' }, quote: { type: 'string' }, source: SOURCE } } },
     current: nullable('string'), current_quote: nullable('string'),
@@ -57,6 +58,7 @@ export const FRAME_INSTRUCTIONS = [
   'Return only the JSON object. Use only information in QUESTION, CONTEXT and PASTED, which the person typed or pasted.',
   'kind: compare (choose between options), add_or_switch (they already have one option and consider adding or replacing it with another),',
   'buy_or_not, change (whether to change something), claim (whether a statement is true), or unsupported.',
+  'intent (add_or_switch only): add (keep the current one and add the other), replace (give up the current one), or either; otherwise null.',
   'Use unsupported with a reason for medical, legal or financial advice that needs a professional, harmful requests, non-decisions,',
   'questions too vague to structure, and questions that can only be answered with facts the person has not supplied (needs_live_research).',
   'options: the alternatives named by the person (at most 4). Each needs a short id, the name as the person wrote it, and a verbatim quote containing it.',
@@ -111,7 +113,7 @@ export function validateFrame(value: unknown, inputs: Inputs): Validated | null 
       !Array.isArray(v.personal_facts) || v.personal_facts.length > ASSIST_LIMITS.facts || !Array.isArray(v.evidence) || v.evidence.length > ASSIST_LIMITS.evidence) return null;
   if (v.kind === 'unsupported') {
     if (!['not_a_decision', 'needs_professional_advice', 'needs_live_research', 'harmful', 'too_vague'].includes(v.unsupported_reason as string)) return null;
-    return { frame: { ...v, options: [], current: null, current_quote: null, personal_facts: [], criteria: [], evidence: [] }, dropped: { facts: 0, evidence: 0, criteria: 0 } };
+    return { frame: { ...v, intent: null, options: [], current: null, current_quote: null, personal_facts: [], criteria: [], evidence: [] }, dropped: { facts: 0, evidence: 0, criteria: 0 } };
   }
   if (v.unsupported_reason !== null || v.options.length < 2) return null;
   // Options must be the person's own: unique ids, and the name inside a verbatim quote.
@@ -122,6 +124,7 @@ export function validateFrame(value: unknown, inputs: Inputs): Validated | null 
     optionIds.add(o.id);
   }
   if (v.kind === 'add_or_switch' && v.options.length !== 2) return null;
+  if (![null, 'add', 'replace', 'either'].includes(v.intent) || (v.kind !== 'add_or_switch' && v.intent !== null)) return null;
   let current: string | null = null, currentQuote: string | null = null;
   if (v.current !== null) {
     // An existing option needs the person's own words saying so, otherwise it is not assumed.
@@ -149,7 +152,7 @@ export function validateFrame(value: unknown, inputs: Inputs): Validated | null 
     seen.add(e.option + '|' + e.criterion);
     return true;
   });
-  return { frame: { kind: v.kind, unsupported_reason: null, options: v.options, current, current_quote: currentQuote, personal_facts: facts, criteria, evidence },
+  return { frame: { kind: v.kind, unsupported_reason: null, intent: v.intent, options: v.options, current, current_quote: currentQuote, personal_facts: facts, criteria, evidence },
     dropped: { facts: v.personal_facts.length - facts.length, evidence: v.evidence.length - evidence.length, criteria: v.criteria.length - criteria.length } };
 }
 
@@ -259,10 +262,13 @@ export function analyze(validated: Validated, answers: (Answer | UseAnswer)[] = 
           : `Adding ${name(b)} would cost about ${money(yB)} a year on top of ${name(a)}. It’s worth it only if ${items} ${one ? 'is' : 'are'} worth more than that to you.`);
       }
     }
+    const replaceFirst = frame.intent === 'replace';
+    const lead = conclusion.length;
     if (incremental.switchDifferencePerYear !== null) {
       const d = incremental.switchDifferencePerYear;
       conclusion.push(`Replacing ${name(a)} with ${name(b)} instead would ${d > 0 ? `cost about ${money(d)} a year more` : d < 0 ? `save about ${money(-d)} a year` : 'cost about the same'}${loseIfSwitch.length ? `, and you’d lose ${list(loseIfSwitch.map(lc))}` : ''}.`);
     }
+    if (replaceFirst && conclusion.length > lead) conclusion.unshift(...conclusion.splice(lead));
     for (const r of table.filter(x => x.criterion.kind === 'measure' && x.criterion.better)) {
       const va = r.cells[a], vb = r.cells[b];
       if (va.status === 'value' && vb.status === 'value' && va.value !== vb.value) {
