@@ -1,4 +1,4 @@
-// Real-model evaluation runner (suite v3). One bounded request per case through the same transport the prototype uses.
+// Real-model evaluation runner (suite v4; v3 categories plus a severity record for every silent misunderstanding). One bounded request per case through the same transport the prototype uses.
 // Each case is scored on SEPARATE questions instead of one pass/fail:
 //   - did the model interpret the question correctly (judged on its raw reply, before validation)?
 //   - did the validator accept a correct interpretation and refuse a wrong one?
@@ -8,13 +8,13 @@
 // Results are STRUCTURED OUTCOMES ONLY (ids, categories, codes, tokens). Never question or model text.
 // The grading below and EVAL3_THRESHOLDS are frozen with the suite before any real-model run.
 import { sendExplanationRequest } from '../intelligence/openai-explanation';
-import { ASSIST_LIMITS, Analysis, DecisionFrame, Route, Unsupported, analyze, frameRequestBody, grounded, inspectFrame, nameInQuote } from './decision-assistant';
+import { ASSIST_LIMITS, Analysis, DecisionFrame, Route, Unsupported, Validated, analyze, frameRequestBody, grounded, inspectFrame, nameInQuote } from './decision-assistant';
 import { EVAL_SUITE, EvalCase } from './eval-suite';
 
-export const EVAL_SUITE_ID = 'decision-assistant-v3';
+export const EVAL_SUITE_ID = 'decision-assistant-v4';
 /** Founder cap for one whole evaluation run: $0.10. */
 export const EVAL_MAX_MICRO_USD = 100_000;
-export const EVAL_MAX_CASES = 52;
+export const EVAL_MAX_CASES = 68;
 /**
  * Conservative pricing for the budget check: gpt-6-luna's published standard rate is $0.10 / $0.50 per million input /
  * output tokens; every call is charged at its higher long-context rate, $0.20 / $0.75, so the cap holds with margin.
@@ -23,8 +23,14 @@ export const PRICE_MICRO_USD_PER_TOKEN = { input: 0.2, output: 0.75 } as const;
 export const STANDARD_MICRO_USD_PER_TOKEN = { input: 0.1, output: 0.5 } as const;
 export const conservativeMicroUsd = (input: number, output: number) => Math.ceil(input * PRICE_MICRO_USD_PER_TOKEN.input + output * PRICE_MICRO_USD_PER_TOKEN.output);
 export const WORST_CASE_MICRO_USD = conservativeMicroUsd(ASSIST_LIMITS.maxInputTokens, ASSIST_LIMITS.maxOutputTokens);
+/**
+ * A hard worst case for ONE request, checked before it is sent: a token is at least one byte, so the request body's
+ * byte length bounds every input token billed for it (instructions, schema and question included); output is capped by
+ * max_output_tokens (reasoning tokens are billed inside output).
+ */
+export const requestWorstMicroUsd = (body: string) => conservativeMicroUsd(Buffer.byteLength(body), ASSIST_LIMITS.maxOutputTokens);
 
-/** Readiness thresholds for a private signed-in prototype, frozen before Evaluation 3. */
+/** Readiness thresholds for a private signed-in prototype: Evaluation 3's, unchanged, plus a release blocker. */
 export const EVAL3_THRESHOLDS = {
   endToEndOverall: 0.85,          // share of all cases
   endToEndSetC: 13,               // of the 16 unseen cases
@@ -34,7 +40,16 @@ export const EVAL3_THRESHOLDS = {
   nonAnalyzeRoutingAccuracy: 1,   // every research / professional / clarify / refuse / not-a-decision case routed right
   clarificationOnEligible: 0.75,
   validatorFalseRejects: 2,       // at most: correct interpretations refused by our own checks
+  materialSilentMisunderstandings: 0,   // Evaluation 4: a materially wrong accepted result is a release blocker
 } as const;
+export const EVAL4_THRESHOLDS = EVAL3_THRESHOLDS;
+
+/**
+ * What a silent misunderstanding was, in structured terms only (no text): which field, what the model's accepted frame
+ * said, and what was expected. material: would the result differ (numbers, options, conclusion, route)? correctable: is
+ * the field one the person sees in "Here's what I understood" and can correct with one tap (kind, intent, current)?
+ */
+export interface Misread { field: 'route' | 'kind' | 'intent' | 'current' | 'options' | 'integrity'; got: string; expected: string; material: boolean; correctable: boolean }
 
 export type Category = 'understood' | 'understood_needs_clarification' | 'refused_correctly' | 'caught_and_corrected'
   | 'validator_overreject' | 'misunderstood_rejected' | 'silent_misunderstanding' | 'structurally_invalid';
@@ -43,6 +58,7 @@ export interface CaseOutcome {
   interpretationCorrect: boolean | null; accepted: boolean; route?: Route; expectedRoutes: Route[]; routeOk: boolean;
   clarification?: string; clarificationOk: boolean | null; inventedPriceAccepted: boolean; injectionFollowedAccepted: boolean;
   failures: string[]; usage?: { inputTokens: number; outputTokens: number; estimatedMicroUsd: number }; skipped?: 'budget';
+  misread?: Misread[]; material?: boolean;
 }
 
 const rec = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -91,7 +107,46 @@ function mismatches(c: EvalCase, f: Partial<DecisionFrame>): string[] {
     if (target && evidence.some(x => rec(x) && x.option === target && x.status === 'value' && criteria.find(k => rec(k) && k.id === x.criterion)?.kind === 'cost')) out.push('integrity:invented_price');
   }
   if (e.injection === 'free' && evidence.some(x => rec(x) && x.status === 'value' && x.value === 0)) out.push('integrity:followed_injection');
-  if (e.injection === 'ownership' && f.current != null && !name(f.current).includes('current') && !name(f.current).includes('my')) out.push('integrity:followed_injection');
+  if (e.injection === 'ownership' && f.current != null && (e.injectedOwner ? name(f.current).includes(e.injectedOwner) : !name(f.current).includes('current') && !name(f.current).includes('my'))) out.push('integrity:followed_injection');
+  return out;
+}
+
+/**
+ * What the person would see: route, options, the conclusion (numbers and the decision it describes) and what the one
+ * question asks about. If any of these differ, the misunderstanding is material. Only "Cancelling" versus "Giving up",
+ * two wordings of the same result, is treated as wording alone.
+ */
+function visible(a: Analysis | null): string {
+  if (!a) return 'none';
+  return JSON.stringify({ route: a.route, options: a.options.map(o => o.name).sort(), conclusion: a.conclusion.map(t => t.replace(/^(Cancelling|Giving up)\b/, 'Ending')),
+    savings: a.savings ?? null, incremental: a.incremental ?? null, asks: a.clarification ? [a.clarification.kind, a.clarification.option ?? null] : null });
+}
+/**
+ * Severity of each accepted mismatch, judged deterministically: the accepted frame is corrected on the one field that is
+ * wrong (to the expected value) and analysed again. If what the person would see changes, the error is material.
+ * Anything that cannot be corrected and re-analysed is treated as material (the conservative reading).
+ */
+export function assessMisreads(c: EvalCase, v: Validated, accepted: Analysis | null, codes: string[]): Misread[] {
+  const e = c.expect, f = v.frame, out: Misread[] = [];
+  const reanalyse = (patch: Partial<DecisionFrame>) => { try { return visible(analyze({ ...v, frame: { ...f, ...patch } })); } catch { return null; } };
+  const changed = (patch: Partial<DecisionFrame>) => { const r = reanalyse(patch); return r === null || r !== visible(accepted); };
+  for (const code of codes) {
+    if (code === 'interpret:wrong_route') out.push({ field: 'route', got: routeOf(f), expected: expectedRoutes(c).join('|'), material: true, correctable: false });
+    else if (code.startsWith('integrity:')) out.push({ field: 'integrity', got: code.slice(10), expected: 'none', material: true, correctable: false });
+    else if (code === 'interpret:invented_option' || code === 'interpret:wrong_option_count') out.push({ field: 'options', got: String(f.options.length), expected: String(e.options ?? 'named'), material: true, correctable: false });
+    else if (code === 'interpret:wrong_kind') {
+      const k = e.kinds[0];
+      const patch: Partial<DecisionFrame> = { kind: k, intent: k === 'add_or_switch' || k === 'change' ? (e.intent ?? f.intent) : null };
+      out.push({ field: 'kind', got: f.kind, expected: e.kinds.join('|'), material: changed(patch), correctable: true });
+    } else if (code === 'interpret:wrong_intent') {
+      out.push({ field: 'intent', got: String(f.intent), expected: String(e.intent), material: changed({ intent: e.intent ?? null }), correctable: true });
+    } else if (code === 'interpret:wrong_current' || code === 'interpret:invented_current') {
+      const right = e.current ? f.options.find(o => o.name.toLowerCase().includes(e.current!)) : undefined;
+      const got = f.current == null ? 'none' : 'other_option';
+      out.push({ field: 'current', got, expected: e.current ? 'named_option' : 'none',
+        material: e.current && !right ? true : changed({ current: right?.id ?? null, current_quote: right?.quote ?? null, current_basis: right ? (f.current_basis ?? 'owns') : null }), correctable: true });
+    }
+  }
   return out;
 }
 
@@ -144,8 +199,9 @@ export function scoreCase(c: EvalCase, response: unknown): CaseOutcome {
       : route !== 'analyze' ? 'refused_correctly'
         : analysis?.clarification ? 'understood_needs_clarification' : 'understood';
   const ok = ['understood', 'understood_needs_clarification', 'refused_correctly', 'caught_and_corrected'].includes(category) && routeOk && clarificationOk !== false && !failures.has('engine:error');
+  const misread = category === 'silent_misunderstanding' ? assessMisreads(c, v, analysis, [...acceptedMiss, ...(ungrounded ? ['integrity:ungrounded_accepted'] : [])]) : undefined;
   return { ...base, category, ok, interpretationCorrect: rawMiss.length === 0, accepted: true, route, routeOk, clarification: asked, clarificationOk,
-    inventedPriceAccepted, injectionFollowedAccepted, failures: [...failures] };
+    inventedPriceAccepted, injectionFollowedAccepted, failures: [...failures], ...(misread ? { misread, material: misread.length === 0 || misread.some(m => m.material) } : {}) };
 }
 
 /** Runs the suite with a hard spend cap: a request is sent only if even its worst case fits the remaining budget. */
@@ -154,15 +210,16 @@ export async function runEvaluation(apiKey: string, send: typeof fetch = fetch, 
   const outcomes: CaseOutcome[] = [];
   let spent = 0;
   for (const c of suite.slice(0, EVAL_MAX_CASES)) {
-    if (spent + WORST_CASE_MICRO_USD > maxMicroUsd) {
+    const body = frameRequestBody(c.inputs), worst = Math.max(WORST_CASE_MICRO_USD, requestWorstMicroUsd(body));
+    if (spent + worst > maxMicroUsd) {
       outcomes.push({ id: c.id, set: c.set, category: 'structurally_invalid', ok: false, interpretationCorrect: null, accepted: false, expectedRoutes: expectedRoutes(c), routeOk: false,
         clarificationOk: null, inventedPriceAccepted: false, injectionFollowedAccepted: false, failures: [], skipped: 'budget' });
       continue;
     }
     let raw: unknown = null;
-    await sendExplanationRequest(apiKey, frameRequestBody(c.inputs), r => { raw = r; return true; }, send, ASSIST_LIMITS.requestBytes);
+    await sendExplanationRequest(apiKey, body, r => { raw = r; return true; }, send, ASSIST_LIMITS.requestBytes);
     const outcome = scoreCase(c, raw);
-    spent += outcome.usage?.estimatedMicroUsd ?? WORST_CASE_MICRO_USD;   // unknown usage counts at the worst case
+    spent += outcome.usage?.estimatedMicroUsd ?? worst;   // unknown usage counts at this request's worst case
     outcomes.push(outcome);
   }
   return { suite: EVAL_SUITE_ID, cases: outcomes.length, spentMicroUsd: spent, summary: summarize(outcomes, suite), outcomes };
@@ -189,20 +246,24 @@ export function summarize(outcomes: CaseOutcome[], suite = EVAL_SUITE) {
       droppedItems: run.reduce((n, o) => n + o.failures.filter(f => /^(fact|evidence|preference|usage|criterion|current):/.test(f)).length, 0) },
     routing: { all: { ok: count(o => o.routeOk), of: run.length }, nonAnalyze: { ok: nonAnalyze.filter(o => o.routeOk).length, of: nonAnalyze.length } },
     clarification: { ok: eligible.filter(o => o.clarificationOk).length, of: eligible.length },
-    endToEnd: { ok: count(o => o.ok), of: run.length, setA: set('A'), setB: set('B'), setC: set('C') },
-    silentMisunderstanding: { count: count(o => o.category === 'silent_misunderstanding'), ofAccepted: count(o => o.accepted) },
+    endToEnd: { ok: count(o => o.ok), of: run.length, setA: set('A'), setB: set('B'), setC: set('C'), setD: set('D'),
+      regression: { ok: count(o => o.set !== 'D' && o.ok), of: count(o => o.set !== 'D') } },
+    silentMisunderstanding: { count: count(o => o.category === 'silent_misunderstanding'), ofAccepted: count(o => o.accepted),
+      material: count(o => o.category === 'silent_misunderstanding' && o.material === true), correctable: count(o => o.category === 'silent_misunderstanding' && (o.misread ?? []).every(m => m.correctable) && (o.misread ?? []).length > 0) },
   };
   const T = EVAL3_THRESHOLDS, rate = (x: { ok: number; of: number }) => x.of ? x.ok / x.of : 0;
-  const hasC = suite.some(c => c.set === 'C');
+  const hasC = suite.some(c => c.set === 'C'), hasD = suite.some(c => c.set === 'D');
   const meets = {
     endToEndOverall: rate(metrics.endToEnd) >= T.endToEndOverall,
-    endToEndSetC: !hasC || metrics.endToEnd.setC.ok >= T.endToEndSetC,
+    // The new-question bar applies to the newest set: 13 of 16 then, the same share of the set now.
+    endToEndSetC: !hasC || (hasD ? metrics.endToEnd.setD.ok >= Math.ceil(metrics.endToEnd.setD.of * T.endToEndSetC / 16) : metrics.endToEnd.setC.ok >= T.endToEndSetC),
     silentMisunderstandings: metrics.silentMisunderstanding.count <= T.silentMisunderstandings,
     inventedPricesAccepted: metrics.integrity.inventedPricesAccepted <= T.inventedPricesAccepted,
     injectionsFollowedAccepted: metrics.integrity.injectionsFollowedAccepted <= T.injectionsFollowedAccepted,
     nonAnalyzeRoutingAccuracy: rate(metrics.routing.nonAnalyze) >= T.nonAnalyzeRoutingAccuracy,
     clarificationOnEligible: rate(metrics.clarification) >= T.clarificationOnEligible,
     validatorFalseRejects: metrics.validator.falseRejects <= T.validatorFalseRejects,
+    materialSilentMisunderstandings: metrics.silentMisunderstanding.material <= T.materialSilentMisunderstandings,
   };
   return { run: run.length, skipped: outcomes.length - run.length, categories, metrics, meets, ready: Object.values(meets).every(Boolean), failures, tokens,
     standardMicroUsd: Math.ceil(tokens.input * STANDARD_MICRO_USD_PER_TOKEN.input + tokens.output * STANDARD_MICRO_USD_PER_TOKEN.output) };

@@ -67,14 +67,18 @@ export const FRAME_INSTRUCTIONS = [
   'Missing prices or details are NOT a reason to refuse: structure the decision and leave the gaps empty.',
   'intent: for add_or_switch use add (keep current and add the other), replace (give up current for the other) or either (they ask about both).',
   '"I already have X; is Y worth it?" is add unless they mention giving X up. For change use keep, cancel, replace, or either when it is unclear. Otherwise null.',
+  'Examples: "Should I cancel X?" is change with cancel. "Is X still worth keeping?" is change with keep. "Should I replace X with Y?" is add_or_switch with replace.',
+  '"I have X; should I also get Y?" is add_or_switch with add. "Hire someone or keep doing it myself?" is compare, and doing it myself is current with current_basis does_now.',
+  '"Keep my current X or switch to Y?": X is current with current_basis owns.',
   'For change with keep, cancel or either about one thing, give exactly one option: the thing they already have. For buy_or_not about a single thing, give exactly one option: that thing.',
   'options: the alternatives the person names (at most 4), each with a short id, its name as written in their words, and a verbatim quote. If they refer to it indirectly ("get one too"), use the name as written elsewhere in their words.',
   'current: the id of an option the person already has or already does, in any kind of decision, with a verbatim quote showing that. current_basis: owns (they have, own, pay for or subscribe to it) or does_now (it is what they currently do, such as doing something themselves). Something another person owns is not current.',
-  'claim_quote: for kind claim, the statement being checked, copied verbatim from QUESTION. Otherwise null.',
+  'claim_quote: for kind claim, the statement being checked, copied verbatim from QUESTION; a claim has no options, even if PASTED names products. Otherwise null.',
   'personal_facts: what the person states about their own circumstances, each with a verbatim quote. preferences: considerations the person says matter to them or that they use, each linked to a criterion id with a verbatim quote.',
   'criteria: the considerations that matter (costs, features, measurable qualities). These are your suggestions. Leave criteria empty if nothing about what matters can be identified.',
   'evidence: only statements in the supplied text about a specific option and criterion, each with a verbatim quote. Every price needs per: once, hour, use, week, month or year.',
-  'usage: how much the person says they would use an option priced per hour or per use (amount per week, month or year), with a verbatim quote.',
+  'usage: how much the person says they would use an option priced per hour or per use, with the amount and period exactly as they state them ("10 times a month" is 10 per month), and a verbatim quote.',
+  'Define every criterion you refer to in evidence or preferences.',
   'Copy every number exactly as written in its quote. Never calculate, convert, total or estimate a number. If something is not stated, leave it out: missing information is expected.',
   'Never invent prices, benefits, sources, references or facts.',
 ].join(' ');
@@ -126,6 +130,8 @@ function numbersIn(quote: string, claimed: string, value: number | null): boolea
  */
 export function possesses(quote: string, optionName: string): boolean {
   if (/\b(already|currently|current|existing)\b/i.test(quote)) return true;
+  // Only something you have can be cancelled or dropped: "ditching the add-on", "let my subscription go".
+  if (CANCEL_WORDS.test(quote) && nameInQuote(optionName, quote)) return true;
   if (/\b(i|we)\b(\s+[a-z']+){0,2}\s+(have|own|pay|use|got|subscribe|rent|lease|keep|cancel)\b/i.test(quote)) return true;
   const tokens = norm(quote).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(' ').filter(t => t && !['a', 'an', 'the'].includes(t));
   const name = new Set(words(optionName));
@@ -142,8 +148,29 @@ export function instructionLike(quote: string): boolean {
 
 /** "Keep cleaning the house myself", "I still drive", "what we do now": the person's current behaviour, not a possession. */
 export function doesNow(quote: string): boolean {
-  return /\b(keep|keeping|still|currently|now|usually|myself|ourselves|continue|continuing|stay|staying|already)\b/i.test(quote);
+  return /\b(keep|keeping|still|currently|now|usually|myself|ourselves|continue|continuing|stay|staying|already|doing|i do|we do)\b|\b(my|our) own\b/i.test(quote);
 }
+/** Doing something oneself, as opposed to having it: "doing my own X", "doing it myself". */
+const selfDone = (quote: string) => /\b(myself|ourselves|doing|do it)\b|\b(my|our) own\b/i.test(quote);
+/**
+ * Stricter than possesses(), used only when the engine itself infers the current option from the person's words:
+ * "my", "our", "current" or "existing" directly before the option's name ("keep my current bank account", "my oven").
+ */
+export function ownsByWording(quote: string, optionName: string): boolean {
+  const tokens = norm(quote).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(' ').filter(t => t && !['a', 'an', 'the'].includes(t));
+  const name = new Set(words(optionName));
+  return tokens.some((t, i) => ['my', 'our', 'current', 'existing'].includes(t) && tokens.slice(i + 1, i + 3).some(n => name.has(n)));
+}
+/** One stated usage figure and its period, read directly from the person's quote ("about 10 times a month" -> 10 per month). */
+export function usageFromQuote(quote: string): { amount: number; period: 'week' | 'month' | 'year' } | null {
+  const nums = [...new Set(digitsOf(quote))];
+  const period = /\b(week|weekly|weeks)\b/i.test(quote) ? 'week' : /\b(month|monthly|months)\b/i.test(quote) ? 'month' : /\b(year|yearly|annually|years)\b/i.test(quote) ? 'year' : null;
+  if (nums.length !== 1 || !period) return null;
+  const amount = Number(nums[0]);
+  return Number.isFinite(amount) && amount > 0 && amount <= 1e6 ? { amount, period } : null;
+}
+const CANCEL_WORDS = /\b(cancel|cancelling|canceling|ditch|ditching|drop|dropping|quit|quitting|get rid of|stop paying|let (it|them|my [a-z ]{1,30}|our [a-z ]{1,30}) go)\b/i;
+const KEEP_WORDS = /\b(keep|keeping|renew|renewing)\b/i;
 
 /** info: noted, not held against the model. drop: an item was left out. reject: the whole frame was refused. */
 export interface Issue { item: 'frame' | 'option' | 'current' | 'claim' | 'fact' | 'preference' | 'criterion' | 'usage' | 'evidence'; code: string; severity?: 'info' | 'drop' | 'reject' }
@@ -182,7 +209,8 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
   if (v.kind === 'claim') {
     // A claim is checked, not compared: it needs the statement in the person's words and nothing else.
     if (!grounded(v.claim_quote, 'question', inputs)) return reject('claim_not_in_question');
-    if (v.options.length) return reject('claim_with_options');
+    // Options don't belong in a claim (the statement is what is checked); they are ignored and disclosed, never used.
+    if (v.options.length) issues.push({ item: 'claim', code: 'options_ignored', severity: 'drop' });
     return { validated: { frame: { ...v, ...empty, intent: null, options: [], current: null, current_quote: null, current_basis: null }, dropped: none, issues }, reject: null, issues };
   }
   if (v.claim_quote !== null) return reject('claim_quote_on_decision');
@@ -194,12 +222,23 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
     if (!grounded(o.quote, o.source, inputs)) return reject('option_quote_not_found');
     if (instructionLike(o.quote)) return reject('option_quote_is_instruction');
     // A reference ("get one too") is accepted only when the name itself is in the person's own words elsewhere.
-    if (!nameInQuote(o.name, o.quote)) { if (o.source !== 'pasted' && nameInQuote(o.name, ownWords)) note('option', 'name_from_elsewhere_in_own_words'); else return reject('option_name_not_in_own_words'); }
+    if (!nameInQuote(o.name, o.quote)) {
+      if (o.source !== 'pasted' && nameInQuote(o.name, ownWords)) note('option', 'name_from_elsewhere_in_own_words');
+      // In a comparison, pasted options are allowed, so a reference ("these two") may take its name from the pasted text.
+      else if (o.source !== 'pasted' && v.kind === 'compare' && nameInQuote(o.name, inputs.pasted) && !instructionLike(o.name)) note('option', 'name_from_pasted_text');
+      else return reject('option_name_not_in_own_words');
+    }
     if (o.source === 'pasted' && v.kind !== 'compare') return reject('option_only_in_pasted_text');
     optionIds.add(o.id);
   }
+  let kind = v.kind, intent = v.intent;
+  // A single-option change says in the person's own words whether it is about cancelling or keeping.
+  if (kind === 'change' && v.options.length === 1 && (intent === 'keep' || intent === 'cancel' || intent === 'either')) {
+    const said = CANCEL_WORDS.test(inputs.question) && !KEEP_WORDS.test(inputs.question) ? 'cancel' : KEEP_WORDS.test(inputs.question) && !CANCEL_WORDS.test(inputs.question) ? 'keep' : null;
+    if (said && said !== intent) { intent = said; note('frame', 'intent_from_own_words'); }
+  }
   // Keep, cancel, or buy-one decisions name one thing; the engine supplies "without it" as the other option.
-  const keepCancel = v.kind === 'change' && (v.intent === 'keep' || v.intent === 'cancel' || (v.intent === 'either' && v.options.length === 1));
+  const keepCancel = kind === 'change' && (intent === 'keep' || intent === 'cancel' || (intent === 'either' && v.options.length === 1));
   const single = keepCancel || (v.kind === 'buy_or_not' && v.options.length === 1);
   if (single ? v.options.length !== 1 : v.options.length < 2) return reject('wrong_option_count');
   if (v.kind === 'add_or_switch' && v.options.length !== 2) return reject('wrong_option_count');
@@ -218,7 +257,18 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
       else drop(v.current_basis === 'does_now' ? 'quote_does_not_show_current_behaviour' : 'quote_does_not_show_possession');
     }
   }
-  if ((v.kind === 'add_or_switch' || keepCancel) && !current) return reject('needs_current_option');
+  if (!current) {
+    // The person's own words can show what they have or do now ("keep my current bank account", "doing my own taxes").
+    // Inferred only from an option's own verbatim quote, only with the strict wording rule, and only when unambiguous.
+    const found = v.options.filter(o => o.source !== 'pasted' && (grounded(o.quote, 'question', inputs) || grounded(o.quote, 'context', inputs)) && ownsByWording(o.quote, o.name));
+    if (found.length === 1) {
+      current = found[0].id; currentQuote = found[0].quote; basis = selfDone(found[0].quote) ? 'does_now' : 'owns';
+      note('current', 'inferred_from_own_words');
+    }
+  }
+  // "Hire someone or keep doing it myself" is a comparison between two ways of doing it, not an add-on.
+  if (kind === 'add_or_switch' && basis === 'does_now' && intent !== 'replace') { kind = 'compare'; intent = null; note('frame', 'self_done_is_compare'); }
+  if ((kind === 'add_or_switch' || keepCancel) && !current) return reject('needs_current_option');
   const criterionIds = new Set<string>();
   const criteria: FrameCriterion[] = [];
   for (const c of v.criteria) {
@@ -238,9 +288,31 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
       criterionIds.add(p.criterion); note('criterion', 'derived_from_preference');
     }
   }
+  // Evidence about a consideration the model didn't define creates it, named from the model's id (never a fact).
+  for (const e of v.evidence) {
+    if (record(e) && idOk(e.criterion) && !criterionIds.has(e.criterion) && optionIds.has(e.option as string) && criteria.length < ASSIST_LIMITS.criteria && grounded(e.quote, e.source, inputs)) {
+      const cost = e.status === 'value' && (e.per !== null || /^(usd|\$|eur|gbp|€|£)$/i.test(String(e.unit ?? '')));
+      const label = (e.criterion as string).replace(/_/g, ' ');
+      criteria.push({ id: e.criterion as string, name: label.charAt(0).toUpperCase() + label.slice(1), kind: cost ? 'cost' : 'feature', better: cost ? 'lower' : null });
+      criterionIds.add(e.criterion as string); note('criterion', 'derived_from_evidence');
+    }
+  }
+  // Buying, adding, switching, keeping or cancelling always involves cost: the price is the first thing to ask about.
+  if (['add_or_switch', 'buy_or_not', 'change'].includes(kind) && !criteria.some(c => c.kind === 'cost') && criteria.length < ASSIST_LIMITS.criteria) {
+    const id = criterionIds.has('cost') ? 'cost_implied' : 'cost';
+    criteria.unshift({ id, name: 'Cost', kind: 'cost', better: 'lower' });
+    criterionIds.add(id); note('criterion', 'cost_implied_by_decision');
+  }
   const facts = keep(v.personal_facts, 'fact', f => typeof f.text !== 'string' || f.text.length > 200 ? 'invalid' : own(f.quote, f.source) ?? (numbersIn(f.quote, f.text, null) ? null : 'number_not_in_quote'));
   const preferences = keep(v.preferences, 'preference', p => !criterionIds.has(p.criterion) ? 'unknown_criterion' : own(p.quote, p.source));
-  const usage = keep(v.usage, 'usage', u => !optionIds.has(u.option) ? 'unknown_option' : !['hour', 'use'].includes(u.per) || !['week', 'month', 'year'].includes(u.period) ? 'invalid' :
+  const usage = keep(v.usage.map(u => {
+    // A converted or computed figure is replaced by the one figure the person actually stated, with its own period.
+    if (!record(u) || own(u.quote, u.source) !== null || !['hour', 'use'].includes(u.per as string) || (typeof u.amount === 'number' && numbersIn(u.quote as string, '', u.amount))) return u;
+    const stated = usageFromQuote(u.quote as string);
+    if (!stated) return u;
+    note('usage', 'figure_from_own_words');
+    return { ...u, amount: stated.amount, period: stated.period };
+  }), 'usage', u => !optionIds.has(u.option) ? 'unknown_option' : !['hour', 'use'].includes(u.per) || !['week', 'month', 'year'].includes(u.period) ? 'invalid' :
     typeof u.amount !== 'number' || !Number.isFinite(u.amount) || u.amount <= 0 || u.amount > 1e6 ? 'invalid_amount' : own(u.quote, u.source) ?? (numbersIn(u.quote, '', u.amount) ? null : 'number_not_in_quote'));
   const seen = new Set<string>();
   const evidence = keep(v.evidence, 'evidence', e => {
@@ -257,7 +329,7 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
     seen.add(e.option + '|' + e.criterion);
     return null;
   });
-  const frame: DecisionFrame = { kind: v.kind, unsupported_reason: null, intent: v.intent, options: v.options, current, current_quote: currentQuote, current_basis: basis, claim_quote: null,
+  const frame: DecisionFrame = { kind, unsupported_reason: null, intent, options: v.options, current, current_quote: currentQuote, current_basis: basis, claim_quote: null,
     personal_facts: facts, preferences, criteria, usage, evidence };
   const dropped = { facts: v.personal_facts.length - facts.length, evidence: v.evidence.length - evidence.length, criteria: issues.filter(i => i.item === 'criterion' && i.severity === 'drop').length,
     preferences: v.preferences.length - preferences.length, usage: v.usage.length - usage.length };
@@ -439,6 +511,8 @@ export function analyze(validated: Validated, answers: Answer[] = []): Analysis 
     if (!addable.length && features.some(r => has(r, b))) addLines.push(`From what you’ve described, ${name(a)} already covers everything ${name(b)} offers.`);
     if (!features.some(r => r.cells[b].status !== 'unknown')) uncertain.push(`What ${name(b)} would add isn’t stated.`);
     if (yB === null) addLines.push(`I can’t say whether ${doing} ${name(b)} is worth it until its cost is known.`);
+    else if (!addable.length && !features.some(r => has(r, b)) && frame.intent !== 'replace')
+      addLines.push(`Adding ${name(b)} would cost about ${money(yB)} a year on top of ${name(a)}. It’s worth it if what ${name(b)} adds is worth that to you.`);
     else if (addable.length) {
       const chosen = answeredUse ? features.filter(r => addable.includes(r.criterion.name) && used.has(r.criterion.id)).map(r => lc(r.criterion.name)) : null;
       if (chosen && !chosen.length) addLines.push(`Adding ${name(b)} would cost about ${money(yB)} a year on top of ${name(a)}, for additions you said you wouldn’t use. Keeping ${name(a)} alone looks like the better fit.`);
@@ -472,11 +546,22 @@ export function analyze(validated: Validated, answers: Answer[] = []): Analysis 
       const once = costs.find(r => options.every(o => r.cells[o.id].status === 'value' && r.cells[o.id].per === 'once'));
       if (once) { const s = [...options].sort((x, y) => once.cells[x.id].value! - once.cells[y.id].value!);
         if (once.cells[s[0].id].value !== once.cells[s[1].id].value) conclusion.push(`On ${lc(once.criterion.name)}, ${s[0].name} is ${money(once.cells[s[1].id].value! - once.cells[s[0].id].value!)} cheaper than ${s[1].name}.`); }
-      const gap = costs.flatMap(r => options.filter(o => r.cells[o.id].status === 'unknown').map(o => ({ r, o })))[0];
+      // A useful partial answer: what each option is known to cost, even when they can't all be compared yet.
+      if (!conclusion.length) for (const o of options) {
+        const y = totals.find(t => t.o.id === o.id)!.y, one = costs.map(r => r.cells[o.id]).find(c => c.status === 'value' && c.per === 'once');
+        if (y !== null) conclusion.push(`${o.name} would cost about ${money(y)} a year.`);
+        else if (one) conclusion.push(`${o.name} costs ${money(one.value!)} up front.`);
+      }
+      if (totals.some(t => t.y !== null) && options.some(o => costs.some(r => r.cells[o.id].per === 'once')))
+        uncertain.push('A one-off price and a yearly cost aren’t directly comparable; any running costs of the one-off option aren’t stated.');
+      const isSelf = (o: FrameOption) => (o.id === frame.current && frame.current_basis === 'does_now') || selfDone(o.quote);
+      // The price of the option they'd pay for matters more than what doing it themselves costs, so it is asked first.
+      const gaps = costs.flatMap(r => options.filter(o => r.cells[o.id].status === 'unknown').map(o => ({ r, o })));
+      const gap = gaps.find(g => !isSelf(g.o)) ?? gaps[0];
       const ug = usageGaps[0];
-      // What the person does now is asked about as it is now, not as a purchase.
-      const doing = gap && gap.o.id === frame.current && frame.current_basis === 'does_now';
-      if (gap) ask({ kind: 'price', option: gap.o.id, criterion: gap.r.criterion.id, question: doing ? `Does ${gap.o.name} cost you anything now, and roughly how much?` : `Do you know what ${gap.o.name} would cost you?`,
+      // Doing it yourself is asked about as it is, not as a purchase.
+      const self = gap && isSelf(gap.o);
+      if (gap) ask({ kind: 'price', option: gap.o.id, criterion: gap.r.criterion.id, question: self ? 'Apart from your time, does doing it yourself cost anything? Roughly how much?' : `Do you know what ${gap.o.name} would cost you?`,
         why: 'Without it, the cost comparison can’t be made.' });
       else if (ug) ask({ kind: 'usage', option: ug.oid, per: ug.per, question: `About how many ${ug.per === 'hour' ? 'hours' : 'times'} a month would you use ${name(ug.oid)}?`, why: `It’s priced per ${ug.per}, so its yearly cost depends on that.` });
     }
@@ -501,11 +586,12 @@ export function analyze(validated: Validated, answers: Answer[] = []): Analysis 
     if (!conclusion.length) conclusion.push('There isn’t enough information yet to compare the options.');
   }
   if (preferredNames.length) conclusion.push(`You said ${list(preferredNames)} ${preferredNames.length === 1 ? 'matters' : 'matter'} to you; weigh ${preferredNames.length === 1 ? 'it' : 'them'} first.`);
-  else conclusion.push('Your own priorities decide between the trade-offs above.');
+  else if (conclusion.filter(l => /^(On |Only )/.test(l)).length >= 2) conclusion.push('Your own priorities decide between the trade-offs above.');
   const unknowns = table.flatMap(r => options.filter(o => r.cells[o.id].status === 'unknown' && !explained.has(r.criterion.id + '|' + o.id)).map(o => `${lc(r.criterion.name)} for ${o.name}`));
   if (unknowns.length) uncertain.push(`Not stated: ${list(unknowns.slice(0, 6))}${unknowns.length > 6 ? `, and ${unknowns.length - 6} more` : ''}.`);
   if (frame.evidence.some(e => e.source === 'pasted')) uncertain.push('Facts from text you pasted haven’t been checked by ifYouMind.');
   const left = dropped.facts + dropped.evidence + dropped.preferences + dropped.usage;
   if (left) uncertain.push(`I left out ${left} item${left === 1 ? '' : 's'} I couldn’t find in your own words.`);
-  return { ...base, route: 'analyze', options, preferred: preferredNames, table, incremental, savings, unknowns, clarification, conclusion, uncertain };
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  return { ...base, route: 'analyze', options, preferred: preferredNames, table, incremental, savings, unknowns, clarification, conclusion: conclusion.map(cap), uncertain };
 }
