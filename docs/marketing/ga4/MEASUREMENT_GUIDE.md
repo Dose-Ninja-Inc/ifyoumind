@@ -30,7 +30,7 @@ These take effect only when the matching Hosting release is deployed. Record the
 | Release | Package | Effect on analysis |
 |---|---|---|
 | P0: link and copy fixes (#137), **DEPLOYED 2026-11-29 05:48:00.141 UTC** (version `47d8ca16b48ce72b`). Exclude QA traffic 05:50:11–05:51:19 UTC (marker `ga4b9151c6mx1f6xjw`). | `claude/release-cx-p0-9dcac87e` | **Minor.** The Pricing "$79" jump no longer causes a router navigation to `/`, so a spurious homepage `page_view` per use disappears. Note the time; no definitions change. |
-| P1 / R2: entry, navigation and pricing (#138–#140). **Production-ready, NOT deployed** (2026-11-29). Its pre-period is R1 (from 2026-11-29 05:48:00 UTC). | `claude/release-cx-p1-c9f34528` | **Breakpoint.** Compare pre and post as separate periods. Details below. |
+| P1 / R2: entry, navigation and pricing (#138–#140). **DEPLOYED 2026-11-29 06:13:58.324 UTC** (version `55375f8e46505240`). **Breakpoint at that time.** Pre-period: R1, 05:48:00–06:13:58 UTC. Exclude QA traffic 06:19:20–06:20:27 UTC (marker `ga4b9151c6mx1g8f8g`). | `claude/release-cx-p1-c9f34528` | **Breakpoint.** Compare pre and post as separate periods. Details below. |
 
 **What the P1 breakpoint changes:**
 - **Sign-up path:** signed-out "Start a Free Brief" now reaches `/register` instead of `/login`. Homepage → registration measures a different path.

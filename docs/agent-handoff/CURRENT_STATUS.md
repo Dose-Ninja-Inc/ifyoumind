@@ -1,5 +1,37 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — R2 (consumer P1, #138–#140) DEPLOYED (Hosting only); production verified
+
+**Status: deployed and production-verified.**
+- **Release:** `1795932838324000`, version `55375f8e46505240`, at 2026-11-29T06:13:58.324Z.
+- **Source:** `c9f34528`, frozen archive `3619bfe3…5f73`, 83 files, not rebuilt.
+- **Rollback:** target R1 `47d8ca16b48ce72b`; not needed.
+
+### Pre-deploy
+- **Production:** live was R1, and 82/82 live files matched R1 (social 22/22).
+- **Unchanged:** 35 Functions; enrollment, headers and CSP; rules; `firebase.json`. 0 protected files changed.
+- **Archive:** 83/83 files.
+- **Consent precheck:** 7/7.
+- **GA4 evidence:** the automatic-event replay showed no automatic events.
+
+### Post-deploy
+- **Served files:** 83/83.
+- **Unchanged:** Functions, enrollment, headers, CSP and rules.
+- **Live consumer journeys:** 86/86 at 3 sizes, with statement verdicts identical to R1.
+- **Homepage:** Wow 4.0 unchanged at 8 viewports.
+- **R1 checks:** pass.
+- **Privacy suite:** 21/21. Synthetic window 06:19:20–06:20:27Z.
+- **GA4 tag:** unchanged.
+
+### Analytics
+The GA4 breakpoint is recorded in `MEASUREMENT_GUIDE.md` §0a.
+
+### Standing direction (2026-11-29)
+**Enhanced Measurement OFF is established configuration.** There's no manual confirmation per release. Automated consent and automatic-event checks continue, and only evidence of re-enablement blocks a release.
+
+### Not done
+PRs remain draft and unmerged. No Functions, rules, billing, enrollment, consent or Instagram change.
+
 ## November 29, 2026 — R2 (consumer P1, #138–#140) production-ready against R1; NOT deployed
 
 **Status: production-ready, awaiting founder GO.**
