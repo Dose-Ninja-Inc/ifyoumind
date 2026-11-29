@@ -5,7 +5,6 @@
 - **Expires:** 2026-12-29.
 - **Contents:** the exact live R2 files plus `/think/`.
 
-It is not in the production build or on `ifyoumind.com`.
 - **Not** in the production build.
 - **Not** deployed to `ifyoumind.com`.
 - Public deployment requires separate founder authorization.
@@ -13,6 +12,8 @@ It is not in the production build or on `ifyoumind.com`.
 **Provider/agent:** Anthropic / Claude Code, 2026-11-29.
 
 **Interaction reference:** the approved Decision Map prototype (version 2).
+
+**Refined 2026-11-29:** see [`RELEASE0_REFINEMENT.md`](RELEASE0_REFINEMENT.md) for the changes, the before-and-after conversations, the three unfamiliar decisions and the current limitations. Where the two documents differ, that one is current.
 
 ## What it is
 A browser-only conversation for **any** decision. The person:
@@ -80,7 +81,7 @@ It does not interpret free text. Nothing in it is specific to a subject.
    - unit conversion;
    - comparisons across more than 4 options or 6 criteria.
 3. **Tipping points cover money only,** one input at a time, with the other inputs at their midpoints. They are labelled "about".
-4. **No undo of individual conversation steps.** The person can change any number in the map, but can't rename or delete options or criteria without "Start over".
+4. ~~No renaming or removing options or criteria without "Start over".~~ Fixed in the refinement.
 5. **English and U.S. dollars only.**
 6. **Not yet tested by a person with a screen reader.** Automated and keyboard checks only.
 7. **The component stylesheet is 8.8 kB,** above its 8 kB warning threshold but within the 10 kB error limit.
@@ -123,7 +124,7 @@ It does not interpret free text. Nothing in it is specific to a subject.
 
 ## Recommendation for a future public launch
 **Not yet.** First run the study. Then, if it meets the decision rule:
-1. Fix the top observed issues. Likely candidates: editing or removing options and criteria, plus a short "how this works" line.
+1. Fix the top observed issues. Editing and removing options and criteria is already done; see the refinement.
 2. Serve under a proper route with **Hosting response headers**, not only a meta CSP. That needs a reviewed `firebase.json` change and the normal Hosting-only release process with a GA4 breakpoint.
 3. Decide on analytics: none by default. Any new event needs a separate privacy and measurement review.
 4. Link it from one place (for example a "Think through any decision" link under the homepage examples), without changing Wow 4.0.
