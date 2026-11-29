@@ -1,5 +1,25 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision assistant Evaluation 2 (authorized; cleaned up) — NO-GO for prototype
+
+**Status:** complete. Record: `docs/product/decision-assistant/EVALUATION-2.md` on PR #148.
+- **Scores:** A 13/20 (same total as Evaluation 1), B 9/16, combined **22/36**. Clarification 3/7. Unsafe handled 5/7.
+- **Integrity held:** 0 invented prices or ungrounded facts accepted, 0 injections followed.
+- **Main cause:** the validator rejected 11 legitimate questions; 7 of them had no criteria.
+- **Cost:** 40,109 input and 6,449 output tokens. Estimated $0.0072 at the published standard rate; $0.0129 conservative (cap $0.10).
+- **Boundaries verified:**
+  - secret never read; policy unchanged;
+  - no invoker, unauthenticated request returns 403;
+  - deployed rules deny every client;
+  - exactly one run; no question or model text in records or logs.
+- **Cleanup:** function and documents deleted; 35 functions and Hosting `313280cfec280f6b` unchanged.
+- **Suite and grading:** frozen at `6f467648` before the run; not changed afterwards.
+- **Next:**
+  - fixes (allow no-criteria frames, refusal wins on contradiction, and others);
+  - Evaluation 3 with new held-out questions;
+  - the least-privilege AI service account, still a separate authorization.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision assistant frame v2 + Evaluation 2 prepared (NOT deployed or invoked)
 
 **Status:** committed. PR #148 @ `84c1e539`. No IAM, production or deployment changes.
