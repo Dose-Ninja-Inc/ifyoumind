@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ifYouMind · Homepage prototype</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+<!--
+  Isolated homepage prototype (not the live site). Static HTML, no analytics, no requests beyond this origin.
+  The question is handed to Release 0 in the URL fragment (#q=…), which browsers never send to a server.
+-->
+<style>
+@font-face { font-family:'Instrument Serif'; src:url('/fonts/instrument-serif/regular.woff2') format('woff2'); font-display:swap; }
+:root {
+  --page:#090D17; --panel:#132030; --ink:#F1F7FA; --muted:#C3D1DC; --line:#3A5266; --accent:#8FAAFF; --on-accent:#090D17; --cyan:#6FDCEC; --focus:#FFD66B;
+  --body:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --serif:'Instrument Serif', Georgia, serif;
+}
+@media (prefers-color-scheme: light) {
+  :root { --page:#FAFBFC; --panel:#FFFFFF; --ink:#0B1320; --muted:#33475A; --line:#B9C6D2; --accent:#2747B8; --on-accent:#FFFFFF; --cyan:#0B6F80; --focus:#B35C00; }
+}
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--page); color:var(--ink); font:19px/1.6 var(--body); }
+a { color:var(--accent); text-underline-offset:4px; }
+:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+.wrap { width:min(1080px, 100% - 32px); margin:0 auto; }
+.proto { background:var(--panel); border-bottom:1px solid var(--line); font-size:16px; color:var(--muted); text-align:center; padding:8px 16px; }
+header { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:18px 0; border-bottom:1px solid var(--line); }
+.brand { font:700 27px/1 var(--body); letter-spacing:-.04em; color:var(--ink); text-decoration:none; min-height:48px; display:inline-flex; align-items:center; }
+.signin { font-size:18px; color:var(--ink); min-height:48px; display:inline-flex; align-items:center; padding:0 6px; }
+.hero { padding:clamp(36px, 7vw, 88px) 0 40px; max-width:760px; }
+h1 { font-size:clamp(38px, 6.4vw, 62px); line-height:1.08; letter-spacing:-.03em; margin:0 0 20px; font-weight:700; }
+h1 em { font:italic 400 1.08em var(--serif); color:var(--cyan); letter-spacing:-.01em; }
+.lede { font-size:clamp(20px, 2.4vw, 23px); color:var(--muted); margin:0 0 32px; max-width:40em; }
+form { display:grid; gap:12px; }
+label.q { font-size:21px; font-weight:600; }
+.ask { display:flex; flex-wrap:wrap; gap:12px; }
+.ask input { flex:1 1 320px; min-width:0; min-height:60px; font:inherit; font-size:20px; color:var(--ink); background:var(--panel); border:2px solid var(--line); border-radius:6px; padding:12px 16px; }
+.ask input::placeholder { color:var(--muted); opacity:1; }
+.ask button { min-height:60px; font:inherit; font-size:20px; font-weight:700; background:var(--accent); color:var(--on-accent); border:0; border-radius:6px; padding:12px 26px; cursor:pointer; }
+.error { color:#FFB4BD; margin:0; font-weight:600; } .error:empty { display:none; }
+@media (prefers-color-scheme: light) { .error { color:#A1122A; } }
+.promise { margin:4px 0 0; color:var(--muted); font-size:18px; }
+.example-link { margin:18px 0 0; font-size:19px; } .example-link a { display:inline-flex; align-items:center; min-height:48px; }
+details.help { margin-top:18px; border:1px solid var(--line); border-radius:6px; background:var(--panel); }
+details.help summary { cursor:pointer; min-height:56px; display:flex; align-items:center; padding:0 18px; font-weight:600; }
+details.help div { padding:0 18px 14px; } details.help p { margin:0 0 12px; }
+section { padding:44px 0; border-top:1px solid var(--line); }
+h2 { font-size:clamp(28px, 3.4vw, 36px); line-height:1.15; letter-spacing:-.02em; margin:0 0 22px; }
+ol.steps { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; counter-reset:s; }
+ol.steps li { counter-increment:s; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:20px; }
+ol.steps li::before { content:counter(s); display:block; font:400 46px/1 var(--serif); color:var(--cyan); margin-bottom:8px; }
+ol.steps strong { display:block; font-size:21px; margin-bottom:4px; }
+ol.steps span { color:var(--muted); }
+ul.starters { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+ul.starters a { display:flex; align-items:center; min-height:64px; padding:12px 18px; background:var(--panel); border:1px solid var(--line); border-radius:6px; color:var(--ink); text-decoration:none; font-size:19px; }
+ul.starters a::after { content:"→"; margin-left:auto; padding-left:12px; color:var(--accent); }
+ul.starters a:hover { border-color:var(--accent); }
+.note { color:var(--muted); font-size:18px; margin:16px 0 0; }
+.tools { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:28px; align-items:start; }
+.tools img { width:100%; height:auto; border-radius:8px; border:1px solid var(--line); }
+.tools ul { margin:0; padding:0; list-style:none; display:grid; gap:18px; }
+.tools li a { font-size:20px; font-weight:600; }
+.tools li p { margin:4px 0 0; color:var(--muted); }
+footer { border-top:1px solid var(--line); padding:32px 0 48px; color:var(--muted); font-size:17px; }
+footer nav { display:flex; flex-wrap:wrap; gap:6px 22px; margin-bottom:16px; }
+footer nav a { color:var(--ink); min-height:44px; display:inline-flex; align-items:center; }
+@media (max-width:760px) {
+  body { font-size:18px; }
+  ol.steps, ul.starters, .tools { grid-template-columns:minmax(0,1fr); }
+  .ask button { flex:1 1 100%; }
+  header { padding:8px 0; } .proto { padding:4px 12px; } .proto .long { display:none; } label.q { font-size:19px; }
+  .hero { padding-top:22px; } h1 { font-size:clamp(31px, 8.6vw, 40px); margin-bottom:12px; } .lede { margin-bottom:18px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<p class="proto">Prototype for review<span class="long">. This is not the live ifYouMind homepage</span>.</p>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/">ifyoumind</a>
+    <a class="signin" href="/login">Sign in</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Think through a decision, <em>one step at a time.</em></h1>
+      <p class="lede">Tell us what you’re deciding. We’ll ask simple questions and help you compare your choices.</p>
+
+      <form id="start" novalidate>
+        <label class="q" for="question">What are you trying to decide?</label>
+        <div class="ask">
+          <input id="question" name="q" type="text" maxlength="300" autocomplete="off" placeholder="For example: Should we move?" aria-describedby="promise start-error">
+          <button type="submit">Help me think it through</button>
+        </div>
+        <p id="start-error" class="error" role="alert"></p>
+        <p id="promise" class="promise">Free. No account needed. Nothing you type is saved or sent anywhere.</p>
+      </form>
+
+      <p class="example-link">Not sure what to type? <a href="/think/#example=storage">See a worked example first</a></p>
+
+      <details class="help">
+        <summary>New to this? Here’s what to expect</summary>
+        <div>
+          <p>Type your question the way you’d say it to a friend. A few words is enough.</p>
+          <p>Next, you’ll list your choices, such as “Stay where we are” and “Move somewhere smaller”, and what matters to you, such as monthly costs or being near family.</p>
+          <p>Skip anything you don’t know. You can change anything later, and nothing is kept once you close the page.</p>
+          <p>ifYouMind won’t make the decision for you. It doesn’t look things up or give advice, and it doesn’t understand sentences; it asks simple questions instead.</p>
+        </div>
+      </details>
+    </div>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <ol class="steps">
+        <li><strong>Say what you’re deciding</strong><span>In your own words.</span></li>
+        <li><strong>List your choices and what matters</strong><span>Add any numbers you have. Rough is fine.</span></li>
+        <li><strong>See where you stand</strong><span>What’s clear, what’s uncertain, and what to check next.</span></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="ideas">
+      <h2 id="ideas">People think through decisions like these</h2>
+      <ul class="starters">
+        <li><a href="/think/#q=Should%20we%20stay%20in%20our%20house%20or%20move%20somewhere%20smaller%3F">Should we stay in our house or move somewhere smaller?</a></li>
+        <li><a href="/think/#q=Which%20home%20care%20service%20should%20we%20choose%3F">Which home care service should we choose?</a></li>
+        <li><a href="/think/#q=Which%20job%20offer%20should%20I%20take%3F">Which job offer should I take?</a></li>
+        <li><a href="/think/#q=Should%20I%20hire%20someone%20for%20my%20business%20this%20year%3F">Should I hire someone for my business this year?</a></li>
+      </ul>
+      <p class="note">Or anything else. If it’s a choice you’re weighing, you can think it through here.</p>
+    </section>
+
+    <section aria-labelledby="tools">
+      <h2 id="tools">Already have a bill or a city in mind?</h2>
+      <div class="tools">
+        <a href="/discover/?example=tax" aria-label="Open the property tax example"><img src="bill-example.png" width="613" height="478" alt="Example: a property tax bill that rose by $420, with three statements you can check against its numbers."></a>
+        <ul>
+          <li><a href="/discover/">Check a bill</a><p>See what changed in a property tax or electricity bill. Free, and it runs in your browser.</p></li>
+          <li><a href="/?example=cities#business">Compare U.S. cities</a><p>Compare places to live or work using public Census data. Start with a free city brief, or <a href="/sample-report">see a sample report</a>.</p></li>
+          <li><a href="/pricing">Pricing</a><p>Checking a bill is free. A detailed city report is a one-time purchase.</p></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <nav aria-label="More">
+      <a href="/discover/">Check a bill</a><a href="/?example=cities#business">Compare cities</a><a href="/guides/">Guides</a><a href="/pricing">Pricing</a>
+      <a href="/register">Create a free account</a><a href="/privacy-policy">Privacy</a><a href="/terms-of-conduct">Terms</a>
+      <a href="/guides/sources-and-methodology/">Sources &amp; methodology</a><a href="/privacy-policy#analytics">Analytics choices</a><a href="mailto:support@ifyoumind.com">Contact support</a>
+    </nav>
+    <p>Questions? Email <a href="mailto:support@ifyoumind.com">support@ifyoumind.com</a>.</p>
+  </footer>
+</div>
+<script src="welcome.js"></script>
+</body>
+</html>

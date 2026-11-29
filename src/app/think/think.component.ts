@@ -55,6 +55,15 @@ export class ThinkComponent {
   copied = '';
   private seq = 0;
 
+  constructor() {
+    try {
+      const h = new URLSearchParams(location.hash.slice(1)); const q = h.get('q'), ex = h.get('example');
+      if (q !== null || ex !== null) history.replaceState(null, '', location.pathname + location.search);
+      if (ex && this.examples.some(e => e.id === ex)) this.openExample(ex);
+      else if (q && q.trim()) this.startOwn(q.slice(0, 300));
+    } catch { /* no handoff: start at the welcome screen */ }
+  }
+
   get a(): Analysis { return analyze(this.d); }
   get started(): boolean { return this.step.k !== 'question'; }
   get crit(): Criterion | undefined { const s = this.step as { cid?: string }; return this.d.criteria.find(c => c.id === s.cid); }
@@ -143,7 +152,7 @@ export class ThinkComponent {
         const hint = c?.kind === 'money' && c.frequency !== 'once' ? ` (per ${c?.frequency})` : c?.unit ? ` (in ${c.unit})` : '';
         return firstForCriterion ? `“${c?.name}” for ${o?.name}: what’s your figure${hint}?` : `And for ${o?.name}?`;
       }
-      case 'horizon': return 'Over how long are you comparing? Recurring amounts add up differently over 1 year than over 5.';
+      case 'horizon': return 'Over how many years or months are you comparing? Monthly and yearly costs add up differently over 1 year than over 5.';
       case 'judgment': return `“${c?.name}” is yours to judge. Which option fits it better?`;
       default: return '';
     }
@@ -200,7 +209,7 @@ export class ThinkComponent {
   }
   setKind(kind: 'money' | 'number' | 'judgment'): void {
     const c = this.crit!;
-    this.answer(kind === 'money' ? 'Yes, it’s an amount of money' : kind === 'number' ? 'Yes, another kind of number' : 'No, it’s a judgment call');
+    this.answer(kind === 'money' ? 'Yes, it’s an amount of money' : kind === 'number' ? 'Yes, another number (like minutes or miles)' : 'No, it’s a judgment call');
     c.kind = kind;
     if (kind === 'money') this.go({ k: 'money', cid: c.id });
     else if (kind === 'number') this.go({ k: 'unit', cid: c.id });
@@ -249,7 +258,7 @@ export class ThinkComponent {
     const e = unknown ? { type: 'unknown' as const } : this.readEvidence(); if (!e) return;
     this.answer(unknown ? 'I don’t know' : describe(e, c));
     (this.d.evidence[c.id] ??= {})[o.id] = e;
-    if (e.type === 'conflict' && this.first('conflict')) this.say('', { idea: 'Which source is more recent, or closer to your own situation? You can pick one later in your map.' });
+    if (e.type === 'conflict' && this.first('conflict')) this.say('', { idea: 'Which source is more recent, or closer to your own situation? You can pick one later under “Your decision so far”.' });
     if (e.type === 'unknown' && this.first('unknown')) this.say('', { idea: 'Could you decide without it? If not, finding it out is your next step. It’s on your list.' });
     // Immediate feedback once every option has an answer for this criterion.
     if (this.d.options.every(x => x.id in (this.d.evidence[c.id] ?? {}))) this.reactTo(c);
@@ -371,7 +380,7 @@ export class ThinkComponent {
     // Examples leave judgment calls open on purpose; mark them as considered so a correction doesn't re-ask them.
     for (const c of this.judgmentCriteria) this.d.judgments[c.id] ??= 'unsure';
     this.seq = 100; this.horizonAsked = true; this.you(this.d.question);
-    this.say(`An example with made-up figures. Options: ${this.d.options.map(o => o.name).join(' or ')}. What matters: ${this.d.criteria.map(c => `“${c.name}”`).join(', ')}.`, { note: 'Change any figure, rename or remove things, or pick between disagreeing sources in your map. The answer updates as you go.' });
+    this.say(`An example with made-up figures. Options: ${this.d.options.map(o => o.name).join(' or ')}. What matters: ${this.d.criteria.map(c => `“${c.name}”`).join(', ')}.`, { note: 'Change any figure, rename or remove things, or pick between disagreeing sources under “Your decision so far”. The answer updates as you go.' });
     this.go({ k: 'done' });
   }
   reset(clearAll = true): void {

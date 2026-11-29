@@ -8,7 +8,7 @@
   @if (!started) {
     <section class="welcome" aria-labelledby="welcome-title">
       <h1 id="welcome-title">Think it <em>through</em>.</h1>
-      <p class="lede">Bring any decision. I’ll ask a few short questions, compare what can be compared, and keep what’s uncertain, and what only you can weigh, clearly in view.</p>
+      <p class="lede">Bring any decision. I’ll ask a few simple questions, compare what can be compared, and show what’s still uncertain and what only you can weigh.</p>
       <div class="ask">
         <label for="question" class="sr">What are you trying to decide?</label>
         <input id="question" type="text" maxlength="300" placeholder="What are you trying to decide?" autocomplete="off"
@@ -62,7 +62,7 @@
                 <button class="primary" type="button" (click)="addCriterion()">Add</button></div> }
               @case ('kind') { <div class="row">
                 <button class="chip" type="button" (click)="setKind('money')">Yes, it’s an amount of money</button>
-                <button class="chip" type="button" (click)="setKind('number')">Yes, another kind of number</button>
+                <button class="chip" type="button" (click)="setKind('number')">Yes, another number (like minutes or miles)</button>
                 <button class="chip" type="button" (click)="setKind('judgment')">No, it’s a judgment call</button></div> }
               @case ('money') {
                 <fieldset class="row"><legend class="sr">Money you pay</legend><span class="lbl">Money I pay:</span>
@@ -137,8 +137,8 @@
         <p class="sr" aria-live="polite">{{ live }}</p>
       </section>
 
-      <aside class="map" aria-label="Your decision map">
-        <div class="maph"><h2>Your map</h2><span class="small muted">Updates as we go</span></div>
+      <aside class="map" aria-label="Your decision so far">
+        <div class="maph"><h2>Your decision so far</h2><span class="small muted">Updates as we go</span></div>
         @if (d.options.length >= 2 && numeric.length) { <div class="standing"><p class="k">Where things stand</p><p>{{ a.headline }}</p></div> }
 
         <div class="group"><div class="gh"><h3>Options</h3>@if (canRestructure) { <button class="link" type="button" [attr.aria-expanded]="restructure === 'options'" (click)="toggleRestructure('options')">{{ restructure === 'options' ? 'Done' : 'Edit' }}</button> }</div>

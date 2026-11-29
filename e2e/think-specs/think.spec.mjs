@@ -29,7 +29,7 @@ test('a brand-new decision, typed from scratch, reaches a computed, honest landi
   await click(page, 'That’s all');
   await page.locator('#crit').fill('Monthly fee'); await click(page, 'Add'); await click(page, 'Yes, it’s an amount of money'); await page.locator('fieldset').first().getByRole('button', { name: 'Every month' }).click();
   await page.locator('#more').fill('Upfront cost'); await click(page, 'Add'); await click(page, 'Yes, it’s an amount of money'); await page.locator('fieldset').first().getByRole('button', { name: 'One time' }).click();
-  await page.locator('#more').fill('Travel time'); await click(page, 'Add'); await click(page, 'Yes, another kind of number'); await page.locator('#unit').fill('minutes'); await click(page, 'Lower is better');
+  await page.locator('#more').fill('Travel time'); await click(page, 'Add'); await click(page, 'Yes, another number (like minutes or miles)'); await page.locator('#unit').fill('minutes'); await click(page, 'Lower is better');
   await page.locator('#more').fill('Motivation'); await click(page, 'Add'); await click(page, 'No, it’s a judgment call');
   const thread = page.locator('.thread');
   await expect(thread).toContainText('“Motivation” goes on your “only you can weigh” list');
@@ -75,7 +75,7 @@ test('“whether” decisions, ranges, disagreeing sources and unknowns stay vis
   await expect(page.locator('.map .tags')).toContainText('Keep things as they are');
   await page.locator('#crit').fill('Electricity bill'); await click(page, 'Add'); await click(page, 'Yes, it’s an amount of money'); await page.locator('fieldset').first().getByRole('button', { name: 'Every month' }).click();
   await page.locator('#more').fill('Installation cost'); await click(page, 'Add'); await click(page, 'Yes, it’s an amount of money'); await page.locator('fieldset').first().getByRole('button', { name: 'One time' }).click();
-  await page.locator('#more').fill('Roof condition'); await click(page, 'Add'); await click(page, 'Yes, another kind of number'); await page.locator('#unit').fill('years left'); await click(page, 'Higher is better');
+  await page.locator('#more').fill('Roof condition'); await click(page, 'Add'); await click(page, 'Yes, another number (like minutes or miles)'); await page.locator('#unit').fill('years left'); await click(page, 'Higher is better');
   await click(page, 'That’s everything');
   await click(page, 'A range'); await page.locator('#n1').fill('20'); await page.locator('#n2').fill('60'); await click(page, 'Next');
   await number(page, '160');
@@ -145,7 +145,7 @@ test('keyboard only, summary copy, and reload clears everything', async ({ page,
   await page.keyboard.type('Train'); await page.keyboard.press('Enter'); await page.keyboard.type('Drive'); await page.keyboard.press('Enter');
   await click(page, 'That’s all');
   await page.keyboard.type('Commute time'); await page.keyboard.press('Enter');
-  await click(page, 'Yes, another kind of number'); await page.keyboard.type('minutes'); await click(page, 'Lower is better');
+  await click(page, 'Yes, another number (like minutes or miles)'); await page.keyboard.type('minutes'); await click(page, 'Lower is better');
   await click(page, 'That’s everything');
   await page.keyboard.type('55'); await page.keyboard.press('Enter'); await page.keyboard.type('35'); await page.keyboard.press('Enter');
   await expect(page.locator('.landing h2')).toHaveText('On everything you could put a number on, Drive comes out ahead.');
@@ -193,7 +193,7 @@ test('corrections without restarting: rename, add and remove options and what ma
   await map.getByRole('button', { name: 'Remove Monthly fee' }).click();
   await expect(h).toHaveText('Little Oaks Center comes out ahead on distance from home. “Infants per adult” can’t be compared yet.');
   await map.getByLabel('Something else that matters').fill('Outdoor space'); await map.getByRole('button', { name: 'Add', exact: true }).click();
-  await click(page, 'Yes, another kind of number'); await page.locator('#unit').fill('sq ft'); await click(page, 'Higher is better');
+  await click(page, 'Yes, another number (like minutes or miles)'); await page.locator('#unit').fill('sq ft'); await click(page, 'Higher is better');
   await number(page, '400'); await number(page, '1500');
   await expect(h).toHaveText('It’s a trade-off: Little Oaks Center on distance from home, Brightside on outdoor space.');
   await expect(map).toContainText('Distance from home for Brightside: 4.8 miles');
