@@ -1,5 +1,26 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision assistant Evaluation 3 preparation (committed; not deployed)
+
+**Status:** committed on PR #148 (`71993d65`); not merged, not deployed, no model calls, no IAM change. Record: `docs/product/decision-assistant/EVALUATION-3-PLAN.md`.
+- **Validation:**
+  - criteria are optional (partial analysis plus "what matters");
+  - a refusal reason wins over a contradictory kind;
+  - `either` on change;
+  - references accepted only when the name is in the person's own words;
+  - preference-derived considerations;
+  - `current_basis` (owns or does now).
+- **New guard:** instruction-like quotes are never evidence (a gap found in testing).
+- **Routing and clarification:** routes cover analyze, research, professional, clarify, refuse and not a decision. Clarifications are ranked by impact.
+- **Suite v3:** 52 cases (A and B regression, 16 unseen in set C); 8 outcome categories; separated metrics; frozen thresholds.
+  - Frozen sha256 prefixes: suite `f031df4a4ec7fabd`, evaluation `8cb53d7c5caa8418`, engine `e64af893e0852a0e`.
+- **Cost:** worst case $0.0936, under the $0.10 cap.
+- **Tests:** Functions 123/123, lint clean.
+- **Next (needs authorization):**
+  - Evaluation 3, the gate for a private prototype;
+  - the optional least-privilege AI service account (review checklist added).
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision assistant Evaluation 2 (authorized; cleaned up) — NO-GO for prototype
 
 **Status:** complete. Record: `docs/product/decision-assistant/EVALUATION-2.md` on PR #148.
