@@ -1,0 +1,100 @@
+{
+ "smoke": [
+  {
+   "w": 1280,
+   "h": 800,
+   "s": "dark",
+   "h1": "Think it through · ifYouMind",
+   "header": [
+    "ifyoumind",
+    "Sign in"
+   ],
+   "bg": "rgb(9, 13, 23)",
+   "overflow": 0,
+   "buttonAboveBanner": true,
+   "axeHome": [],
+   "landing": "On the money, Sell it comes out ahead.",
+   "axeThink": [],
+   "thinkStorageUnchanged": true,
+   "questionInRequests": 0,
+   "analyticsBeforeConsent": 0,
+   "errors": []
+  },
+  {
+   "w": 390,
+   "h": 844,
+   "s": "light",
+   "h1": "Think it through · ifYouMind",
+   "header": [
+    "ifyoumind",
+    "Sign in"
+   ],
+   "bg": "rgb(250, 251, 252)",
+   "overflow": 0,
+   "buttonAboveBanner": true,
+   "axeHome": [],
+   "landing": "On the money, Sell it comes out ahead.",
+   "axeThink": [],
+   "thinkStorageUnchanged": true,
+   "questionInRequests": 0,
+   "analyticsBeforeConsent": 0,
+   "errors": []
+  },
+  {
+   "w": 375,
+   "h": 667,
+   "s": "dark",
+   "h1": "Think it through · ifYouMind",
+   "header": [
+    "ifyoumind",
+    "Sign in"
+   ],
+   "bg": "rgb(9, 13, 23)",
+   "overflow": 0,
+   "buttonAboveBanner": true,
+   "axeHome": [],
+   "landing": "On the money, Sell it comes out ahead.",
+   "axeThink": [],
+   "thinkStorageUnchanged": true,
+   "questionInRequests": 0,
+   "analyticsBeforeConsent": 0,
+   "errors": []
+  },
+  {
+   "w": 320,
+   "h": 568,
+   "s": "light",
+   "h1": "Think it through · ifYouMind",
+   "header": [
+    "ifyoumind",
+    "Sign in"
+   ],
+   "bg": "rgb(250, 251, 252)",
+   "overflow": 0,
+   "buttonAboveBanner": true,
+   "axeHome": [],
+   "landing": "On the money, Sell it comes out ahead.",
+   "axeThink": [],
+   "thinkStorageUnchanged": true,
+   "questionInRequests": 0,
+   "analyticsBeforeConsent": 0,
+   "errors": []
+  }
+ ],
+ "pages": [
+  "/?example=tax=ok",
+  "/?example=cities#business=ok",
+  "/discover/=ok",
+  "/discover/?example=tax=ok",
+  "/sample-report=ok",
+  "/pricing=ok",
+  "/register=ok",
+  "/login=ok",
+  "/guides/=ok",
+  "/privacy-policy=ok",
+  "/think/=ok"
+ ],
+ "wow40": true,
+ "linksChecked": 20,
+ "badLinks": []
+}

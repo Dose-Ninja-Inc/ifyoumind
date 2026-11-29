@@ -1,6 +1,6 @@
 # Consumer-first launch: Hosting-only release candidate
 
-**Status: ready, NOT deployed.** Deploying needs separate, explicit founder GO. Nothing is merged to `master`.
+**Status: DEPLOYED to production 2026-11-29T16:59:01Z** — Hosting only, version `313280cfec280f6b` (release `1795971541599000`). Verified; see `DEPLOYMENT_RECORD.json`. Not merged to `master`; `firebase-production.yml` disabled pending reconciliation.
 **Provider/agent:** Anthropic / Claude Code, 2026-11-29. Standing directive: issue #143 (launch-first; user studies are not a gate).
 
 ## Exact refs

@@ -1,0 +1,49 @@
+{
+ "release": "Consumer-First Launch RC1",
+ "authorized": "Founder GO 2026-11-29 (Hosting only; no master merge)",
+ "provider_agent": "Anthropic / Claude Code",
+ "source_commit": "5ab80a31",
+ "release_branch_commit": "f5402f4f",
+ "archive_sha256": "d8ecdc7221c01edfa9d4d60660b51dc6ad2aafe2ceff02c1f6868c01752c635b",
+ "archive_files": 87,
+ "firebase_json_sha256": "aafbd10b7c0a66c0867b9e6cbf4e127a0ea2553559f0b09ec413cdf1ef93beb3",
+ "command": "firebase deploy --only hosting --project ifyoumind-473fe (clean worktree, .firebase cache removed, 87/87 manifest OK before deploy)",
+ "deploy_started_utc": "2026-11-29T16:58:58Z",
+ "release_time_utc": "2026-11-29T16:59:01.599Z",
+ "live_release": "1795971541599000",
+ "live_version": "313280cfec280f6b",
+ "previous_live": {
+  "version": "55375f8e46505240",
+  "release": "1795932838324000",
+  "source": "c9f34528",
+  "name": "R2"
+ },
+ "rollback": "firebase hosting:clone ifyoumind-473fe:@55375f8e46505240 ifyoumind-473fe:live (fallback R1 47d8ca16b48ce72b)",
+ "pre_deploy_safety": {
+  "firebase_production_workflow": "disabled_manually 2026-11-29T16:58:16Z (id 374057520); workflow_dispatch refused HTTP 422; no new runs",
+  "master": "6dcffca4, not merged, reconciliation is a separate controlled operation"
+ },
+ "verification": {
+  "version_file_list_identical_to_verified_preview_e1c5e9981a8804e1": true,
+  "files_with_stale_R2_hash": 0,
+  "served_bytes_vs_manifest": "87/87",
+  "preflight": "LIVE 313280cfec280f6b PASS; FUNCTIONS 35 changed [] PASS; ENROLLMENT PASS; HEADERS / /pricing /discover/ PASS; DISCOVERY_CSP ee8df606908ccf85",
+  "think_headers": "CSP connect-src 'none', Referrer-Policy no-referrer, X-Robots-Tag noindex,nofollow, Cache-Control no-store; /think -> 301 /think/",
+  "browser_smoke": "1280 dark, 390 light, 375x667 dark, 320x568 light: header only Sign in; button above consent banner; 0 overflow; axe 0 on home and /think/; question-to-result journey; /think/ storage unchanged; question in 0 requests; 0 analytics requests before consent; 0 console errors",
+  "commercial_paths": "/?example=tax, /?example=cities#business, /discover/, /discover/?example=tax, /sample-report, /pricing, /register, /login, /guides/, /privacy-policy, /think/ all render; Wow 4.0 statement check correct; 20 homepage links 200"
+ },
+ "hosted_ci": "run 46283315449 on 5ab80a31: all suites pass EXCEPT 14 pre-existing visual-journeys screenshot failures (also failing on production abb82dd0 and R2) - explicit exception, CI is not fully green",
+ "not_changed": [
+  "Functions",
+  "Firestore",
+  "Storage",
+  "Stripe",
+  "billing",
+  "subscription enrollment",
+  "IAM",
+  "secrets",
+  "analytics configuration",
+  "master"
+ ],
+ "ga4_breakpoint_utc": "2026-11-29T16:59:01Z"
+}
