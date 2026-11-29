@@ -1,5 +1,26 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Consumer-first launch DEPLOYED (Hosting only) and production verified
+
+**Status:** production verified. Live version `313280cfec280f6b` (release `1795971541599000`), 2026-11-29T16:59:01Z, from source `5ab80a31`.
+- **Artifact:** archive `d8ecdc72…635b`, 87 files.
+- **Record:** `claude/release-consumer-launch-5ab80a31` @ `3cb0191f`, `release-artifacts/consumer-launch-5ab80a31/DEPLOYMENT_RECORD.json`.
+- **Pre-deploy safety:** `firebase-production.yml` disabled (`disabled_manually`; a dispatch is refused with HTTP 422). Re-enable only as part of the controlled master reconciliation.
+- **Verification:**
+  - the version's file list is identical to the verified preview, with 0 stale R2 hashes;
+  - served bytes match 87/87;
+  - LIVE, FUNCTIONS 35 unchanged, ENROLLMENT and HEADERS all PASS; discovery CSP unchanged; `/think/` headers live;
+  - browser smoke at 4 sizes in dark and light: 0 axe violations, button above the consent banner, no analytics before consent, question in 0 requests, `/think/` storage unchanged;
+  - all commercial paths render.
+- **CI exception:** the 14 pre-existing `visual-journeys` screenshot failures (CI is not fully green).
+- **GA4 breakpoint:** 2026-11-29T16:59:01Z. Wow 4.0 moved below the hero; don't read before/after homepage interaction counts causally.
+- **Not changed:** Functions, Firestore, Storage, Stripe, billing, enrollment, IAM, secrets, analytics configuration. `master` (`6dcffca4`) is not merged.
+- **Rollback:** `firebase hosting:clone ifyoumind-473fe:@55375f8e46505240 ifyoumind-473fe:live`.
+- **Follow-ups:**
+  - Reconcile `master` (separate authorization): commit `LIVE_SOURCE=5ab80a31` with `[skip actions]`, fast-forward `master`, then re-enable the workflow.
+  - The repository tracks stale `.firebase/*.cache` files; remove them and ignore `.firebase/`.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Consumer-first launch candidate ready (NOT deployed, NOT merged)
 
 **Status:** committed. Release candidate frozen; production unchanged (R2 `55375f8e46505240`).

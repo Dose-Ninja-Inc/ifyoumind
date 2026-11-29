@@ -19,6 +19,8 @@ Hosting version `68aa040cad8b4294` (release `1795794838704000`) replaced the "Re
 
 ## 0a. Planned breakpoints: consumer-experience releases (NOT yet deployed)
 
+**Consumer-first launch breakpoint: 2026-11-29T16:59:01Z (Hosting version `313280cfec280f6b`).** The homepage now opens with a question box. Its first action, "Help me think it through", opens browser-only `/think/` and sends **no** event. Wow 4.0 moved below the hero. Homepage example and evidence events will likely fall for layout reasons. Compare periods only on either side of this breakpoint, and don't describe changes as caused by visitors.
+
 These take effect only when the matching Hosting release is deployed. Record the exact release time here when it is.
 
 **Unchanged in both releases:**
