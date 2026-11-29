@@ -1,5 +1,29 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision assistant feasibility review and prototype (draft PR #148; NOT deployed)
+
+**Status:** committed. `claude/decision-assistant-prototype` @ `a5d32559`, draft PR #148. Not exported from `functions/src/index.ts`, so no endpoint is deployed. No live AI calls were made: no OpenAI key is authorized in this environment, and every model reply is **simulated**.
+
+- **Reuse:**
+  - the bounded OpenAI transport;
+  - the report-explanation consent, quota and enrollment pattern;
+  - Release 0's evidence vocabulary;
+  - the `engine/evidence.ts` separation.
+- **Gaps:**
+  - natural-language understanding requires sending the person's text to the provider (new consent wording);
+  - no research connector;
+  - no assistant UI;
+  - real-model quality is unproven.
+- **Prototype:**
+  - the model proposes a schema-strict decision frame;
+  - the server keeps only items grounded in verbatim quotes (numbers must be in the quote; dropped items are disclosed);
+  - a deterministic engine does the comparison, add-or-switch incremental value, one material clarification and template conclusions;
+  - access is off by default and limited to a named-uid allowlist, with a $1-a-month quota; the prototype is stateless.
+- **Tests:** 13 new; Functions 114/114.
+- **Demo:** private page https://claude.ai/artifact/3FxHGUytW82PNv2LnmqWhu; doc `docs/product/decision-assistant/PROTOTYPE.md`.
+- **Next (needs authorization):** a bounded live evaluation (founder uid only, about $0.05); the claim checker over conclusions; a minimal signed-in UI.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Release automation restored safely (#145, PR #146) — no live deployment
 
 **Status:** merged (`master` `58511b4c`).
