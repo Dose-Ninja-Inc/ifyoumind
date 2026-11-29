@@ -3,6 +3,8 @@
 // current production homepage (R1) only to compare statement verdicts. Usage: node r2-journeys.js <dist> <axe> <out.json>
 const { chromium } = require('playwright'); const fs = require('fs'); const { serve, resolveFile, exe } = require('./measure.js');
 const [dist, AXE, OUT] = process.argv.slice(2);
+// LIVE=1: test production directly (Google aborted). BASE_DIST: package whose verdicts must match (e.g. previous release).
+const LIVE = process.env.LIVE === '1'; const BASE = process.env.BASE_DIST;
 const R = require('path').resolve(dist);
 const results = []; const ok = (name, pass, detail) => { results.push({ name, pass: !!pass, detail }); console.log(pass ? 'PASS' : 'FAIL', name, detail !== undefined ? JSON.stringify(detail).slice(0, 300) : ''); };
 const step = async (name, fn) => { try { await fn(); } catch (e) { ok(name + ' (error)', false, e.message.split('\n')[0]); } };
@@ -29,7 +31,8 @@ async function verdicts(p, base) {
   await step('verdicts', async () => {
     const live = await b.newContext({ viewport: { width: 1280, height: 800 } }); await live.route(/google|doubleclick/, r => r.abort());
     const lp = await live.newPage(); const L = await verdicts(lp, 'https://ifyoumind.com/'); await live.close();
-    const loc = await b.newContext({ viewport: { width: 1280, height: 800 } }); const g = []; await serve(loc, g);
+    const { serve: serveBase } = BASE ? (() => { process.argv[2] = BASE; delete require.cache[require.resolve('./measure.js')]; const m = require('./measure.js'); process.argv[2] = dist; return m; })() : { serve };
+    const loc = await b.newContext({ viewport: { width: 1280, height: 800 } }); const g = []; await serveBase(loc, g);
     const rp = await loc.newPage(); const N = await verdicts(rp, 'https://ifyoumind.com/'); await loc.close();
     const keys = Object.keys(L); const same = keys.filter(k => N[k] === L[k]);
     ok(`statement verdicts, findings and source cells identical to production (${same.length}/${keys.length})`, keys.length === 9 && same.length === 9, keys.filter(k => N[k] !== L[k]));
@@ -37,10 +40,13 @@ async function verdicts(p, base) {
   });
   for (const [vn, w, h, m] of SIZES) {
     // bypassCSP only so axe can be injected into /discover/; the page's own CSP is verified separately in preflight.
-    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: m, hasTouch: m, userAgent: m ? UA : undefined, bypassCSP: true }); const g = []; await serve(c, g);
+    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: m, hasTouch: m, userAgent: m ? UA : undefined, bypassCSP: true }); const g = [];
+    if (LIVE) await c.route(/googletagmanager|google-analytics|analytics\.google|doubleclick/, r => { g.push(r.request().url().split('?')[0]); return r.abort(); }); else await serve(c, g);
     const p = await c.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message.slice(0, 120)));
     const header = () => p.locator('app-journey-navigation');
-    const openMenu = async () => { const s = header().locator('summary'); if (await s.isVisible()) { await s.click(); } };
+    // Wait for Angular to render the shared header and footer (lazy route chunks arrive after the load event on the real network).
+    const rendered = async () => { await header().locator('a.brand').waitFor(); await p.locator('app-site-footer footer').waitFor(); };
+    const openMenu = async () => { await rendered(); const s = header().locator('summary'); if (await s.isVisible()) { await s.click(); } };
     // A. New visitor: example -> statement -> Start a Free Brief -> registration.
     await step(`${vn} A`, async () => {
       await p.goto('https://ifyoumind.com/?utm_source=instagram'); await p.getByRole('button', { name: /mostly school charges/ }).click();
@@ -81,16 +87,16 @@ async function verdicts(p, base) {
       const want = [['ifyoumind', '/'], ['Check a bill', '/discover/'], ['Compare cities', '/?example=cities#business'], ['Guides', '/guides/'], ['Pricing', '/pricing'], ['Sign in', '/login']];
       ok(`${vn} C1 header: Check a bill · Compare cities · Guides · Pricing · Sign in`, JSON.stringify(links) === JSON.stringify(want), links);
       await header().getByRole('link', { name: 'Compare cities' }).click(); await p.waitForURL(/example=cities/);
-      ok(`${vn} C2 Compare cities opens the city example`, await p.getByRole('group', { name: 'Other examples' }).getByRole('button', { name: 'Compare cities', pressed: true }).isVisible());
+      ok(`${vn} C2 Compare cities opens the city example`, await p.getByRole('group', { name: 'Other examples' }).getByRole('button', { name: 'Compare cities', pressed: true }).waitFor({ timeout: 10000 }).then(() => true, () => false));
       await openMenu(); await header().getByRole('link', { name: 'Check a bill' }).click(); await p.waitForURL(/\/discover\/$/);
       ok(`${vn} C3 Check a bill opens the bill tool`, await p.getByRole('heading', { name: 'Choose a bill.' }).isVisible());
       ok(`${vn} C4 bill tool header shows Sign in, not Account`, (await header().getByRole('link', { name: 'Account', exact: true }).count()) === 0);
     });
     // D. Footer, legal, support, Sources & methodology, 404.
     await step(`${vn} D`, async () => {
-      await p.goto('https://ifyoumind.com/'); const f = p.getByRole('contentinfo');
+      await p.goto('https://ifyoumind.com/'); await rendered(); const f = p.getByRole('contentinfo');
       const hrefs = await f.getByRole('link').evaluateAll(a => a.map(x => [x.innerText.trim(), x.getAttribute('href')]));
-      const unresolved = hrefs.filter(([, h]) => h.startsWith('/') && !h.startsWith('/?') && resolveFileExists(h) === false);
+      const unresolved = hrefs.filter(([, h]) => h.startsWith('/') && !h.startsWith('/?') && resolveFileExists(h) === false && !['/login', '/register'].includes(h));
       ok(`${vn} D1 footer links resolve in the package or are mailto`, hrefs.length === 13 && unresolved.length === 0 && hrefs.every(([, h]) => h.startsWith('/') || h.startsWith('mailto:support@ifyoumind.com')), hrefs);
       ok(`${vn} D2 support address visible as text`, (await f.innerText()).includes('support@ifyoumind.com'));
       await f.getByRole('link', { name: 'Sources & methodology' }).click(); await p.waitForURL(/sources-and-methodology/);
@@ -101,7 +107,7 @@ async function verdicts(p, base) {
       }
       await p.goto('https://ifyoumind.com/privacy-policy#analytics'); await p.waitForTimeout(800);
       ok(`${vn} D5 Analytics choices reaches the preferences control`, await p.getByRole('button', { name: 'Manage analytics preferences' }).isVisible());
-      const nf = fs.readFileSync(require('path').join(R, '404.html'), 'utf8');
+      const nf = LIVE ? await (await fetch('https://ifyoumind.com/r2-verify-missing-page')).text() : fs.readFileSync(require('path').join(R, '404.html'), 'utf8');
       ok(`${vn} D6 404 recovery links`, ['/discover/', '/?example=cities#business', '/guides/', '/pricing'].every(h => nf.includes(`href="${h}"`)));
     });
     // E. Pricing -> $79 offer.

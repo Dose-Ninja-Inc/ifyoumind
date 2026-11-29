@@ -1,0 +1,49 @@
+{
+ "status": "DEPLOYED_VERIFIED",
+ "release": "1795932838324000",
+ "version": "55375f8e46505240",
+ "releaseTime": "2026-11-29T06:13:58.324Z",
+ "previousVersion": "47d8ca16b48ce72b",
+ "rollbackTarget": "47d8ca16b48ce72b",
+ "rollbackExecuted": false,
+ "source": "c9f345285b2b77b76957e8dde697fc50a993b5bb",
+ "prs": [
+  138,
+  139,
+  140
+ ],
+ "includesR1": true,
+ "archiveSha256": "3619bfe349fc3ae973efdf5bfb519fe52266650ca537064db37bf6e1145f5f73",
+ "files": 83,
+ "rebuilt": false,
+ "scope": "hosting only",
+ "preDeploy": {
+  "at": "2026-11-29T06:12:45Z",
+  "live": "47d8ca16b48ce72b, no later release",
+  "liveVsR1Manifest": "82/82, social 22/22",
+  "functions": "35, 0 changed",
+  "enrollment": "PASS",
+  "headers": "PASS",
+  "discoveryCsp": "ee8df606908ccf85",
+  "rules": "firestore 647dc780 / storage 0dc0cbcb, unchanged since 2026-11-17, identical to source",
+  "firebaseJson": "49d17f6d unchanged",
+  "protectedFilesVsR1": 0,
+  "archiveAndManifest": "83/83",
+  "consentPrecheck": "7/7",
+  "enhancedMeasurement": "established OFF (founder direction 2026-11-29); automated evidence: live-tag replay shows only page_view and evidence_revealed"
+ },
+ "postDeploy": {
+  "servedFiles": "83/83 match MANIFEST (social 22/22, publishing manifest included)",
+  "functions": "35, 0 changed",
+  "enrollment": "PASS",
+  "headers": "PASS",
+  "discoveryCsp": "ee8df606908ccf85",
+  "rules": "unchanged",
+  "consumerJourneysLive": "86/86 at 1280x800, 390x844, 320x568 (qa-live-consumer-journeys.json); statement verdicts/findings/cells 9/9 identical to R1",
+  "homepage": "Wow 4.0 B+ unchanged at 8 viewports: clearance 59-245 px, targets >=44 px, tap/keyboard/reduced motion, axe 0, 0 Google requests",
+  "r1Checks": "$79 jump (click/keyboard/context) at 3 sizes, legal, account wording: pass (brief-wording matcher flagged an escaped apostrophe; served text verified correct)",
+  "privacySuite": "21/21 (marker ga4b9151c6mx1g8f8g, synthetic window 2026-11-29T06:19:20Z-06:20:27Z, exclude from analysis)",
+  "ga4Evidence": "live tag unchanged (590e79d3); replay: page_view, evidence_revealed only"
+ },
+ "harnessNotes": "First live journey run read header/footer before Angular rendered (70-136 ms after load); confirmed correct directly, waits added, rerun 86/86."
+}
