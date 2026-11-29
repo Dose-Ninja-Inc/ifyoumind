@@ -35,3 +35,37 @@ test('configuration hashing is independent of key order',()=>{assert.equal(canon
 test('synthetic fresh-live snapshot produces a guarded, non-authorized package',async t=>{const root=fixture(t);approve(root);promote(root,'property-tax');const b=await baseline(root),out=path.join(root,'test-results/fresh-live-rehearsal');const result=await prepare(root,'property-tax',{baseline:b,out,source,liveSnapshot:{versionStatus:'FINALIZED',sourceManifestHash:sha256(fs.readFileSync(path.join(b,'manifest.json'))),observedAt:new Date().toISOString(),allBaselineFilesMatch:true,configMatches:true}});assert.equal(result.status,'PREPARED_NOT_DEPLOYED');assert.equal(result.requiresSeparateFounderAuthorization,true);assert.equal(json(path.join(out,'manifest.json')).releaseAuthorized,false);});
 test('symlink baseline and output paths fail before packaging',async t=>{const root=fixture(t);approve(root);promote(root,'property-tax');const b=await baseline(root);fs.symlinkSync(b,path.join(root,'test-results/linked'));await assert.rejects(prepare(root,'property-tax',{baseline:path.join(root,'test-results/linked'),out:path.join(root,'test-results/out'),source,offline:true}),/Symlink/);fs.symlinkSync(b,path.join(root,'test-results/output-link'));await assert.rejects(prepare(root,'property-tax',{baseline:b,out:path.join(root,'test-results/output-link/out'),source,offline:true}),/Symlink/);});
 test('archiving retains hosted/publication evidence and never reuses an old version',t=>{const root=fixture(t),r=readRegistry(root);r.assets[0].state='archived';for(const a of tax(r))a.state='archived';save(root,r);assert.equal(validateRegistry(root).status,'PASS');assert.equal(r.assets[0].deployment.publicUrl,'https://ifyoumind.com/assets/marketing/social/instagram/posts/ifyoumind-launch-01.jpg');assert.equal(r.assets[0].socialPublication.postId,'17924317206450814');assert.equal(renderVersion(root,'property-tax'),3);});
+
+
+function delegated(root){
+  const r=approve(root);
+  const proof={authority:'delegated-organic',directiveReference:'https://github.com/alwat83/ifyoumind/issues/143#issuecomment-7259852769',reference:'https://github.com/alwat83/ifyoumind/issues/131#issuecomment-123456789',reviewer:'Synthetic test reviewer',reviewedAt:'2026-11-29T00:00:00Z',policyReview:'PASS'};
+  for(const a of tax(r)){Object.assign(a.approval,proof);Object.assign(a.captionApproval,proof);}
+  save(root,r);return r;
+}
+test('delegated approval accepts exact reviewed assets and captions without personal founder approval',t=>{
+  const root=fixture(t),r=delegated(root);
+  assert.equal(selectedApproved(root,r,'property-tax').length,5);
+  assert.equal(validateRegistry(root,r).status,'PASS');
+});
+test('delegated approval rejects incomplete or mismatched authority evidence',t=>{
+  for(const kind of ['directive','receipt','reviewer','policy','caption','mixed','asset','render']){
+    const root=fixture(t),r=delegated(root),a=tax(r)[0];
+    if(kind==='directive')a.approval.directiveReference='https://example.com';
+    if(kind==='receipt')a.approval.reference=a.approval.directiveReference;
+    if(kind==='reviewer')a.approval.reviewer='';
+    if(kind==='policy')a.approval.policyReview='FAIL';
+    if(kind==='caption')a.captionApproval.reference='https://github.com/alwat83/ifyoumind/issues/131#issuecomment-987654321';
+    if(kind==='mixed')delete a.captionApproval.authority;
+    if(kind==='asset')a.approval.sha256='0'.repeat(64);
+    if(kind==='render')delete a.renderReceiptPath;
+    save(root,r);
+    assert.throws(()=>selectedApproved(root,r,'property-tax'),/BLOCKED/);
+  }
+});
+test('standing directive URL alone is not a legacy or personal approval receipt',t=>{
+  const root=fixture(t),r=approve(root);
+  tax(r)[0].approval.reference='https://github.com/alwat83/ifyoumind/issues/143#issuecomment-7259852769';
+  save(root,r);
+  assert.throws(()=>selectedApproved(root,r,'property-tax'),/BLOCKED/);
+});
