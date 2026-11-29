@@ -1,5 +1,22 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision Map Release 0 experience refinement (preview only, NOT production)
+
+**Status:** committed (`claude/think-release0` `3b887cf6`, draft PR #141). The isolated preview channel `think-release0` was redeployed with the exact R2 files plus the refined `/think/`. Live is still `55375f8e46505240`, with 35 Functions unchanged and enrollment PASS.
+
+- **Conversation:** questions are kept in the thread; filler messages and the what-if step are gone.
+- **Thinking prompts:** labelled, built from structure only, plus a judgment-mirroring reflection.
+- **Interim view:** "Where do things stand so far?"
+- **Headline:** no premature "on everything" claim.
+- **Corrections:** rename, add and remove from the map with no restart.
+- **Evidence labels:** unverified-figure labels.
+- **Disclosure:** "What this can't do yet".
+- **Unfamiliar decisions:** interpersonal partly supported, group partial, claim-checking unsupported (disclosed). No new analytical systems were added.
+- **Tests:** engine 16/16; e2e 21/21 locally and on the preview; unit 210/210; discovery 48/48. Production build is byte-identical to R2.
+- **Release-check note:** Angular inlines Google Fonts CSS at build time, and Google occasionally returns an alternate response. An HTML-only diff confined to `@font-face` is environmental; rebuild before concluding there's a regression. Record: `docs/product/decision-map/RELEASE0_REFINEMENT.md` on the branch.
+- **Next:** the 5–8 participant study. A public launch needs separate authorization.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision Map Release 0 built; isolated preview deployed (NOT production)
 
 **Status:** committed (draft PR #141, `claude/think-release0`, head `eee1a1d3`). An isolated Hosting **preview channel** was deployed. Live `ifyoumind.com` is unchanged.
