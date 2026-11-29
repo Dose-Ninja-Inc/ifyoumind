@@ -8,5 +8,7 @@ export default defineConfig({ testDir: './think-specs', timeout: 45000, expect: 
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
     { name: 'narrow', use: { ...devices['Desktop Chrome'], viewport: { width: 320, height: 568 }, hasTouch: true } },
+    { name: 'desktop-light', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 }, colorScheme: 'light' } },
+    { name: 'narrow-light', use: { ...devices['Desktop Chrome'], viewport: { width: 320, height: 568 }, hasTouch: true, colorScheme: 'light' } },
   ],
   webServer: process.env.THINK_ORIGIN ? undefined : { command: 'node e2e/support/think-server.mjs 4317', cwd: '..', url: 'http://127.0.0.1:4317/think/', reuseExistingServer: !process.env.CI, timeout: 60000 } });

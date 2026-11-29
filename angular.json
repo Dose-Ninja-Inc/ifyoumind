@@ -194,7 +194,9 @@
               },
               "tsConfig": "tsconfig.think.json",
               "outputPath": "dist/ifyoumind-think",
-              "styles": [],
+              "styles": [
+                "src/think-theme.css"
+              ],
               "optimization": true,
               "budgets": [
                 {

@@ -162,3 +162,19 @@ test('a question nobody anticipated, with no figures known yet', async ({ page }
   await expect(page.locator('.landing')).toContainText('Find “Upfront costs” for Adopt now.');
   await axeClean(page); await noOverflow(page);
 });
+
+test('the homepage and Release 0 share one theme, so moving between them is seamless', async ({ page }) => {
+  const home = await page.evaluate(() => { const b = getComputedStyle(document.body), btn = getComputedStyle(document.querySelector('.ask button')); return [b.backgroundColor, b.color, btn.backgroundColor, btn.color]; });
+  await page.getByLabel('What are you trying to decide?').fill('Should I repaint the kitchen or replace the cabinets?');
+  await page.getByRole('button', { name: 'Help me think it through' }).click();
+  await expect(page.locator('.qbar')).toBeVisible();
+  const think = await page.evaluate(() => { const h = getComputedStyle(document.querySelector('app-think')); return [h.backgroundColor, h.color]; });
+  expect(think).toEqual(home.slice(0, 2));
+  await click(page, 'Choosing between options'); await page.locator('#opt').fill('Repaint'); await click(page, 'Add');
+  await page.mouse.move(0, 0);                         // measure the resting colour, not the hover colour
+  const primary = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.primary')); return [s.backgroundColor, s.color]; });
+  expect(primary).toEqual(home.slice(2));
+  // The wordmark returns to the homepage of this candidate.
+  await expect(page.getByRole('link', { name: 'ifYouMind home' })).toHaveAttribute('href', '/welcome/');
+  await axeClean(page);
+});

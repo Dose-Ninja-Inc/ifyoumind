@@ -1,0 +1,17 @@
+/* Release 0 themes, shared with the homepage prototype (prototypes/welcome/index.html uses the same values;
+   e2e/think-specs/welcome.spec.mjs checks they match). Only the `think` build includes this file.
+   `:root app-think` (0,1,1) outranks the component's `:host` tokens (0,1,0), so no !important is needed. */
+:root app-think {
+  --iy-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --iy-muted: #C3D1DC; --iy-accent: #8FAAFF; --iy-periwinkle: #6FDCEC; --iy-focus: #FFD66B;
+}
+@media (prefers-color-scheme: light) {
+  html { color-scheme: light; background: #FAFBFC; color: #0B1320; }
+  body { background: #FAFBFC; }
+  :root app-think {
+    --iy-page: #FAFBFC; --iy-panel: #FFFFFF; --iy-paper: #F1F4F7; --iy-studio: #EAF0F5; --iy-olive: #E2F6F8;
+    --iy-ink: #0B1320; --iy-muted: #33475A; --iy-line: #B9C6D2; --iy-control: #6B7F92;
+    --iy-accent: #2747B8; --iy-on-accent: #FFFFFF; --iy-hover: #1E3A9A; --iy-periwinkle: #0B6F80; --iy-focus: #B35C00;
+    --iy-good: #0F6B4F; --iy-good-bg: #E3F5EE; --iy-warn: #7A5200; --iy-warn-bg: #FFF4DE; --iy-error: #A1122A; --iy-error-bg: #FDE8EC;
+  }
+}
