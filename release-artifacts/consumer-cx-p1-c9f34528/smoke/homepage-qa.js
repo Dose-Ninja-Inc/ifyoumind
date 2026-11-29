@@ -1,7 +1,11 @@
 // B+ app QA: built dist served as https://ifyoumind.com with the real pending consent banner (no stored consent).
 // Geometry/hit-testing of every primary control, tap flow, keyboard/focus, reduced motion, axe (serious+critical, WCAG 2.1 AA).
-// Usage: node bplus-app-qa.js <distDir> <outDir> <axe.min.js>
-const { chromium } = require('playwright'); const fs = require('fs'); const { serve, exe } = require('./measure.js');
+// Usage: node bplus-app-qa.js <distDir|LIVE> <outDir> <axe.min.js>
+const { chromium } = require('playwright'); const fs = require('fs'); const os = require('os');
+const LIVE = process.argv[2] === 'LIVE';
+// LIVE: real https://ifyoumind.com, consent never granted, every Google request aborted (no analytics can be sent).
+const { serve: serveDist, exe } = LIVE ? { exe: `${os.homedir()}/Library/Caches/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-mac-arm64/chrome-headless-shell` } : require('./measure.js');
+const serve = LIVE ? (ctx, google) => ctx.route(/googletagmanager|google-analytics|analytics\.google|doubleclick/, r => { google.push(r.request().url()); return r.abort(); }) : serveDist;
 const [, outDir, axePath] = process.argv.slice(2); fs.mkdirSync(outDir, { recursive: true });
 const VIEWS = [[1280, 800], [390, 844], [414, 715], [390, 664], [375, 667], [375, 553], [360, 640], [320, 568]];
 const CONTROLS = '.question-option, .statement';

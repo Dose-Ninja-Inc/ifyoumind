@@ -1,6 +1,6 @@
 # Consumer P1 entry, navigation and pricing clarity: Hosting-only release candidate
 
-**Status: prepared, NOT deployed.** Production deployment needs separate, explicit founder GO. Nothing has been merged to `master`.
+**Status: production-ready, NOT deployed.** The final verification against R1 production was done 2026-11-29. Deployment needs separate, explicit founder GO. Nothing has been merged to `master`.
 **Provider/agent:** Anthropic / Claude Code, local session. Prepared 2026-11-28.
 
 ## Exact refs
@@ -8,7 +8,7 @@
 |---|---|
 | Source | #137, #138, #139 and #140 (cumulative), head `c9f34528` |
 | Release branch | `claude/release-cx-p1-c9f34528`: the source plus this folder only |
-| Production baseline | Hosting `68aa040cad8b4294` (release `1795794838704000`, Wow 4.0 B+, source `62d92c6d`) |
+| Production baseline | **R1** Hosting `47d8ca16b48ce72b` (release `1795931280141000`, source `9dcac87e`, deployed 2026-11-29T05:48:00Z) |
 | Unchanged from production | `firebase.json` `49d17f6d…` (headers and CSP), `package.json`, `package-lock.json`, `angular.json`, rules, `functions/`, `src/app/services/` (GA4 and consent), `public/assets/` (social) |
 
 ## Artifact
@@ -16,19 +16,20 @@
 |---|---|
 | `hosting-browser.tar.gz` (83 files, 5,158,929 bytes) | `3619bfe349fc3ae973efdf5bfb519fe52266650ca537064db37bf6e1145f5f73` |
 | `MANIFEST.sha256` | `f3f98cca6be5d203…` |
-| `live-68aa040c.sha256` | the live mirror, for rollback verification |
+| `live-47d8ca16.sha256` | the R1 manifest; live matches it 82/82 (verified 2026-11-29T06:00Z). Used to verify a rollback. |
+| `live-68aa040c.sha256` | the B+ manifest (historical) |
 
-**Against live `68aa040c`** (normalized for esbuild hashed file names):
-- **Byte-identical to live:** 55 of 83 files, including the global CSS, polyfills, fonts, images and all 22 social files.
+**Against R1 production `47d8ca16`:**
+- **Byte-identical:** 55 of 83 files, including the global CSS, polyfills, fonts, images and **all 22 social files and the publishing manifest**.
 - **Content changes:**
-  - `main-*.js` and 10 lazy chunks: the shared header and footer, pricing, landing, registration, the report and the bill tool's host pages;
-  - `discover/main-*.js`: typed bills and the shared header and footer;
+  - `main-*.js` and 10 lazy chunks;
+  - `discover/main-*.js`;
   - `404.html`;
-  - `guides/guide.css` and the 5 guide pages (shared navigation);
-  - `sitemap.xml` (the new guide).
+  - `guides/guide.css` and 5 guide pages;
+  - `sitemap.xml`.
 - **New:** `guides/sources-and-methodology/index.html`.
-- **Reference-only changes:** `index.html`, `app-shell.html`, `discover/index.html` and the prerendered `pricing.html`, `sample-report.html`, `privacy-policy.html` and `terms-of-conduct.html` differ only by hashed bundle names.
-- **Removed:** nothing.
+- **Reference-only changes:** `index.html`, `app-shell.html`, `discover/index.html` and the prerendered `pricing.html`, `sample-report.html`, `privacy-policy.html` and `terms-of-conduct.html` differ only by hashed bundle names. Normalized for those names, they're identical to R1.
+- **Removed:** only R1's superseded hashed chunks (10 `chunk-*`, `main-*`, `discover/main-*`). No content file disappears.
 
 ## What visitors see
 | Area | Change |
@@ -40,15 +41,17 @@
 | Pricing | Free and the $79 report come first. Starter and Plus stay listed, secondary and disabled as "Currently unavailable". Prices, checkout and enrollment are unchanged. |
 | Copy | Free-vs-paid lines on Pricing and the homepage report section; "Current Census data" replaces "Live data". |
 
-## Verification
+## Verification (final readiness, 2026-11-29, against R1 production)
 | Check | Result |
 |---|---|
-| Hosted QA, head `64fb9882` (code-identical to `c9f34528`), [run 46066089136](https://github.com/alwat83/ifyoumind/actions/runs/46066089136) | Discovery 48/48, electricity 27/27, unified 36/36, Hosting 108/108. Signed-in suite 258 passed, 14 failed: only the stale `visual-journeys` snapshots, identical on production `abb82dd0`. |
-| **Hosted QA, exact head `c9f34528`**, [run 46164247999](https://github.com/alwat83/ifyoumind/actions/runs/46164247999) | Discovery 48/48, electricity 27/27, unified 36/36, Hosting 108/108. **Signed-in suite 258 passed, 14 failed: only the stale `visual-journeys` snapshots (baseline).** Intermediate heads: #138 `06b62426` 255 passed / 15 failed (baseline plus the `session.spec` flake); #139 `e7541a9f` 256 passed / 14 failed. |
-| Local, exact code | Unit tests 194/194. Hosting 108/108. Full emulator suite 258/258. GA4 transport replay 9/9. Discovery isolation 3/3. Unified 36/36, discovery 48/48, electricity 27/27 (one earlier run timed out twice under machine load; the rerun passed). |
-| Homepage QA, 8 viewports, real banner | Identical to live B+: statement clearance 59–245 px, ≥44 px targets, hit-tested, axe 0, 0 Google requests |
-| Reproducibility | Two pristine builds are byte-identical. A fresh build at `c9f34528` gives the same archive. |
-| Read-only production preflight (2026-11-27T21:26:07Z) | LIVE `68aa040cad8b4294` PASS. 35 Functions, 0 changed. Enrollment PASS. Headers PASS. CSP `ee8df606908ccf85`. |
+| Frozen package | Branch head `f271267b`. No files differ from `c9f34528` outside `release-artifacts/`. PR #140 head is `c9f34528`. Archive `3619bfe3…5f73`, manifest `f3f98cca…`. **83/83 files verify**, with no extras and no absolute or `..` paths. Two pristine builds and a fresh build at the exact head are byte-identical. |
+| Protected files vs R1 source | `functions/`, `firebase.json`, Firestore and Storage rules, `package*.json`, `angular.json`, `src/app/services/` (GA4 and consent), `public/assets/` (social): **0 changes** |
+| Hosted QA, exact head `c9f34528` ([run 46164247999](https://github.com/alwat83/ifyoumind/actions/runs/46164247999)) | Discovery 48/48, electricity 27/27, unified 36/36, Hosting 108/108. **Signed-in suite 258 passed, 14 failed: only the stale `visual-journeys` snapshots** (same on production `abb82dd0`). |
+| Signed-in suite, local, exact `c9f34528` (2026-11-29) | **258/258**: registration, return URLs, sessions, saved decisions, Account, Pricing, reports, accessibility, GA4 consent |
+| Consumer journeys on the **frozen package** (`smoke/consumer-journeys.js`, 1280×800, 390×844, 320×568; consent never granted) | **86/86** (`qa-consumer-journeys.json`). This includes the 9/9 statement verdicts, findings and source cells, **identical to current production**. The footer-link check initially counted `/login` and `/register` as unresolved: a harness error, since they are served by the unchanged `firebase.json` rewrite to `app-shell.html`, and `/register` rendering is verified in the same run. |
+| Wow 4.0 homepage, 8 viewports, real banner (`qa-homepage-8-viewports.log`) | Identical to production: statement clearance 59–245 px, targets ≥44 px, hit-tested, tap → verdict, keyboard, reduced motion, axe 0, 0 Google requests |
+| GA4 | Transport replay with the current live tag: 9/9. Automatic-event replay: only `page_view` and `evidence_revealed`; no scroll, outbound-click or history events. |
+| Production preflight (2026-11-29T06:00:30Z) | LIVE `47d8ca16b48ce72b` PASS, with no later release. 35 Functions, 0 changed. Enrollment PASS. Headers PASS. CSP `ee8df606908ccf85`. Deployed Firestore and Storage rules byte-identical to source. Live 82/82 matches the R1 manifest, social 22/22. Consent precheck 7/7. |
 
 ## Analytics (GA4)
 - **What doesn't change:** event names, parameters, page titles and consent behaviour are all identical. The GA4 transport replay with the captured public tag passes 9/9.
@@ -65,7 +68,7 @@
 ## Deploy instructions (only after founder GO)
 Use an isolated worktree of `claude/release-cx-p1-c9f34528`, never `codex/fred-economic-indicators`. Run everything once, with no rebuild.
 ```bash
-bash release-artifacts/consumer-cx-p1-c9f34528/smoke/preflight.sh 68aa040cad8b4294 /tmp/pre   # expect LIVE 68aa040cad8b4294 PASS, FUNCTIONS 35 changed [] PASS, ENROLLMENT PASS, HEADERS PASS, CSP ee8df606908ccf85
+bash release-artifacts/consumer-cx-p1-c9f34528/smoke/preflight.sh 47d8ca16b48ce72b /tmp/pre   # expect LIVE 47d8ca16b48ce72b PASS, FUNCTIONS 35 changed [] PASS, ENROLLMENT PASS, HEADERS PASS, CSP ee8df606908ccf85
 shasum -a 256 firebase.json                    # 49d17f6d0f9671f2509586d22beaf4e1fffd9905089cbbd0b7522ff90de9002f (unchanged)
 shasum -a 256 release-artifacts/consumer-cx-p1-c9f34528/hosting-browser.tar.gz       # 3619bfe349fc3ae973efdf5bfb519fe52266650ca537064db37bf6e1145f5f73
 rm -rf dist/ifyoumind-deploy/browser && mkdir -p dist/ifyoumind-deploy/browser
@@ -87,17 +90,16 @@ firebase deploy --only hosting --project ifyoumind-473fe
    - `/discover/?example=tax&input=type` focuses the first field with no requests.
    - Pricing order is pay-once, then monthly, with Starter and Plus disabled.
 
-## Rollback
+## Rollback (target: R1)
 - **Trigger:** any integrity, privacy, consent, layout, accessibility, analytics or purchase-path regression.
-- **Action:** restore the previous version `68aa040cad8b4294`:
-  - `firebase hosting:clone ifyoumind-473fe:@68aa040cad8b4294 ifyoumind-473fe:live`, or
-  - Hosting REST `sites/ifyoumind-473fe/channels/live/releases` create with version `68aa040cad8b4294`.
-  - Hosting only; no Functions, rules or config are involved.
+- **Action:** restore R1 `47d8ca16b48ce72b`:
+  - `firebase hosting:clone ifyoumind-473fe:@47d8ca16b48ce72b ifyoumind-473fe:live`, or
+  - Hosting REST `sites/ifyoumind-473fe/channels/live/releases` create with version `47d8ca16b48ce72b`.
+  - Hosting only.
 - **Verify the rollback:**
-  - the live version is `68aa040cad8b4294`;
-  - all served files match `live-68aa040c.sha256`;
-  - headers pass and the Discovery CSP is `ee8df606908ccf85`.
-- **Code:** revert the PR commits; every change is in Hosting source and specs.
-- **Note:** visitors with an old tab open may fail to lazy-load a removed chunk until they reload. This is the same as every previous release.
-
-**If P0 ships first:** the rollback target becomes the P0 version. Record it in that release's deployment record, and verify against the P0 `MANIFEST.sha256`.
+  - the live version is `47d8ca16b48ce72b`;
+  - all served files match `live-47d8ca16.sha256` (82/82, including the 22 social files);
+  - headers pass and the CSP is `ee8df606908ccf85`;
+  - the R1 $79 jump check passes.
+- **Code:** revert the #138–#140 commits. R1 (#137) stays live.
+- **Note:** visitors with an old tab open may fail to lazy-load a removed chunk until they reload.

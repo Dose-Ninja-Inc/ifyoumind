@@ -1,0 +1,618 @@
+{
+ "at": "2026-11-29T06:04:10.650Z",
+ "pass": false,
+ "total": 86,
+ "passed": 83,
+ "results": [
+  {
+   "name": "statement verdicts, findings and source cells identical to production (9/9)",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "verdicts: 0 Google requests",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "desktop A1 statement shows verdict",
+   "pass": true
+  },
+  {
+   "name": "desktop A2 signed-out brief CTA goes to registration with return path",
+   "pass": true
+  },
+  {
+   "name": "desktop A3 registration says what it is",
+   "pass": true
+  },
+  {
+   "name": "desktop A4 sign-in link keeps return path",
+   "pass": true,
+   "detail": "/login?returnUrl=%2Fdecide%3Ftype%3Dbusiness"
+  },
+  {
+   "name": "desktop A5 registration axe",
+   "pass": true
+  },
+  {
+   "name": "desktop B1 first field focused",
+   "pass": true
+  },
+  {
+   "name": "desktop B2 typed tax bills give 3 findings, total +$420.00",
+   "pass": true
+  },
+  {
+   "name": "desktop B3 typed result axe",
+   "pass": true
+  },
+  {
+   "name": "desktop B4 typed electricity bills give findings without a guessed split",
+   "pass": true
+  },
+  {
+   "name": "desktop B5 nothing stored in the browser",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "desktop C1 header: Check a bill · Compare cities · Guides · Pricing · Sign in",
+   "pass": true,
+   "detail": [
+    [
+     "ifyoumind",
+     "/"
+    ],
+    [
+     "Check a bill",
+     "/discover/"
+    ],
+    [
+     "Compare cities",
+     "/?example=cities#business"
+    ],
+    [
+     "Guides",
+     "/guides/"
+    ],
+    [
+     "Pricing",
+     "/pricing"
+    ],
+    [
+     "Sign in",
+     "/login"
+    ]
+   ]
+  },
+  {
+   "name": "desktop C2 Compare cities opens the city example",
+   "pass": true
+  },
+  {
+   "name": "desktop C3 Check a bill opens the bill tool",
+   "pass": true
+  },
+  {
+   "name": "desktop C4 bill tool header shows Sign in, not Account",
+   "pass": true
+  },
+  {
+   "name": "desktop D1 footer links resolve in the package or are mailto",
+   "pass": false,
+   "detail": [
+    [
+     "ifyoumind",
+     "/"
+    ],
+    [
+     "Check a bill",
+     "/discover/"
+    ],
+    [
+     "Compare cities",
+     "/?example=cities#business"
+    ],
+    [
+     "Guides",
+     "/guides/"
+    ],
+    [
+     "Pricing",
+     "/pricing"
+    ],
+    [
+     "Sign in",
+     "/login"
+    ],
+    [
+     "Create a free account",
+     "/register"
+    ],
+    [
+     "Privacy",
+     "/privacy-policy"
+    ],
+    [
+     "Terms",
+     "/terms-of-conduct"
+    ],
+    [
+     "Sources & methodology",
+     "/guides/sources-and-methodology/"
+    ],
+    [
+     "Analytics choices",
+     "/privacy-policy#analytics"
+    ],
+    [
+     "Contact support",
+     "mailto:support@ifyoumind.com"
+    ],
+    [
+     "email us",
+     "mailto:support@ifyoumind.com?subject=Organization%20inquiry"
+    ]
+   ]
+  },
+  {
+   "name": "desktop D2 support address visible as text",
+   "pass": true
+  },
+  {
+   "name": "desktop D3 Sources & methodology page",
+   "pass": true
+  },
+  {
+   "name": "desktop D4 /privacy-policy shared header and footer, axe 0",
+   "pass": true
+  },
+  {
+   "name": "desktop D4 /terms-of-conduct shared header and footer, axe 0",
+   "pass": true
+  },
+  {
+   "name": "desktop D5 Analytics choices reaches the preferences control",
+   "pass": true
+  },
+  {
+   "name": "desktop D6 404 recovery links",
+   "pass": true
+  },
+  {
+   "name": "desktop E1 pay-once offers lead; monthly listed after",
+   "pass": true
+  },
+  {
+   "name": "desktop E2 Starter and Plus disabled and labelled",
+   "pass": true
+  },
+  {
+   "name": "desktop E3 $79 jump stays on Pricing and focuses the offer",
+   "pass": true
+  },
+  {
+   "name": "desktop E4 pricing axe",
+   "pass": true
+  },
+  {
+   "name": "desktop F1 saved decisions and account require sign-in",
+   "pass": true
+  },
+  {
+   "name": "desktop 0 Google requests with consent pending",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "desktop no page errors",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "mobile A1 statement shows verdict",
+   "pass": true
+  },
+  {
+   "name": "mobile A2 signed-out brief CTA goes to registration with return path",
+   "pass": true
+  },
+  {
+   "name": "mobile A3 registration says what it is",
+   "pass": true
+  },
+  {
+   "name": "mobile A4 sign-in link keeps return path",
+   "pass": true,
+   "detail": "/login?returnUrl=%2Fdecide%3Ftype%3Dbusiness"
+  },
+  {
+   "name": "mobile A5 registration axe",
+   "pass": true
+  },
+  {
+   "name": "mobile B1 first field focused",
+   "pass": true
+  },
+  {
+   "name": "mobile B2 typed tax bills give 3 findings, total +$420.00",
+   "pass": true
+  },
+  {
+   "name": "mobile B3 typed result axe",
+   "pass": true
+  },
+  {
+   "name": "mobile B4 typed electricity bills give findings without a guessed split",
+   "pass": true
+  },
+  {
+   "name": "mobile B5 nothing stored in the browser",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "mobile C1 header: Check a bill · Compare cities · Guides · Pricing · Sign in",
+   "pass": true,
+   "detail": [
+    [
+     "ifyoumind",
+     "/"
+    ],
+    [
+     "Check a bill",
+     "/discover/"
+    ],
+    [
+     "Compare cities",
+     "/?example=cities#business"
+    ],
+    [
+     "Guides",
+     "/guides/"
+    ],
+    [
+     "Pricing",
+     "/pricing"
+    ],
+    [
+     "Sign in",
+     "/login"
+    ]
+   ]
+  },
+  {
+   "name": "mobile C2 Compare cities opens the city example",
+   "pass": true
+  },
+  {
+   "name": "mobile C3 Check a bill opens the bill tool",
+   "pass": true
+  },
+  {
+   "name": "mobile C4 bill tool header shows Sign in, not Account",
+   "pass": true
+  },
+  {
+   "name": "mobile D1 footer links resolve in the package or are mailto",
+   "pass": false,
+   "detail": [
+    [
+     "ifyoumind",
+     "/"
+    ],
+    [
+     "Check a bill",
+     "/discover/"
+    ],
+    [
+     "Compare cities",
+     "/?example=cities#business"
+    ],
+    [
+     "Guides",
+     "/guides/"
+    ],
+    [
+     "Pricing",
+     "/pricing"
+    ],
+    [
+     "Sign in",
+     "/login"
+    ],
+    [
+     "Create a free account",
+     "/register"
+    ],
+    [
+     "Privacy",
+     "/privacy-policy"
+    ],
+    [
+     "Terms",
+     "/terms-of-conduct"
+    ],
+    [
+     "Sources & methodology",
+     "/guides/sources-and-methodology/"
+    ],
+    [
+     "Analytics choices",
+     "/privacy-policy#analytics"
+    ],
+    [
+     "Contact support",
+     "mailto:support@ifyoumind.com"
+    ],
+    [
+     "email us",
+     "mailto:support@ifyoumind.com?subject=Organization%20inquiry"
+    ]
+   ]
+  },
+  {
+   "name": "mobile D2 support address visible as text",
+   "pass": true
+  },
+  {
+   "name": "mobile D3 Sources & methodology page",
+   "pass": true
+  },
+  {
+   "name": "mobile D4 /privacy-policy shared header and footer, axe 0",
+   "pass": true
+  },
+  {
+   "name": "mobile D4 /terms-of-conduct shared header and footer, axe 0",
+   "pass": true
+  },
+  {
+   "name": "mobile D5 Analytics choices reaches the preferences control",
+   "pass": true
+  },
+  {
+   "name": "mobile D6 404 recovery links",
+   "pass": true
+  },
+  {
+   "name": "mobile E1 pay-once offers lead; monthly listed after",
+   "pass": true
+  },
+  {
+   "name": "mobile E2 Starter and Plus disabled and labelled",
+   "pass": true
+  },
+  {
+   "name": "mobile E3 $79 jump stays on Pricing and focuses the offer",
+   "pass": true
+  },
+  {
+   "name": "mobile E4 pricing axe",
+   "pass": true
+  },
+  {
+   "name": "mobile F1 saved decisions and account require sign-in",
+   "pass": true
+  },
+  {
+   "name": "mobile 0 Google requests with consent pending",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "mobile no page errors",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "narrow A1 statement shows verdict",
+   "pass": true
+  },
+  {
+   "name": "narrow A2 signed-out brief CTA goes to registration with return path",
+   "pass": true
+  },
+  {
+   "name": "narrow A3 registration says what it is",
+   "pass": true
+  },
+  {
+   "name": "narrow A4 sign-in link keeps return path",
+   "pass": true,
+   "detail": "/login?returnUrl=%2Fdecide%3Ftype%3Dbusiness"
+  },
+  {
+   "name": "narrow A5 registration axe",
+   "pass": true
+  },
+  {
+   "name": "narrow B1 first field focused",
+   "pass": true
+  },
+  {
+   "name": "narrow B2 typed tax bills give 3 findings, total +$420.00",
+   "pass": true
+  },
+  {
+   "name": "narrow B3 typed result axe",
+   "pass": true
+  },
+  {
+   "name": "narrow B4 typed electricity bills give findings without a guessed split",
+   "pass": true
+  },
+  {
+   "name": "narrow B5 nothing stored in the browser",
+   "pass": true,
+   "detail": [
+    0,
+    0,
+    ""
+   ]
+  },
+  {
+   "name": "narrow C1 header: Check a bill · Compare cities · Guides · Pricing · Sign in",
+   "pass": true,
+   "detail": [
+    [
+     "ifyoumind",
+     "/"
+    ],
+    [
+     "Check a bill",
+     "/discover/"
+    ],
+    [
+     "Compare cities",
+     "/?example=cities#business"
+    ],
+    [
+     "Guides",
+     "/guides/"
+    ],
+    [
+     "Pricing",
+     "/pricing"
+    ],
+    [
+     "Sign in",
+     "/login"
+    ]
+   ]
+  },
+  {
+   "name": "narrow C2 Compare cities opens the city example",
+   "pass": true
+  },
+  {
+   "name": "narrow C3 Check a bill opens the bill tool",
+   "pass": true
+  },
+  {
+   "name": "narrow C4 bill tool header shows Sign in, not Account",
+   "pass": true
+  },
+  {
+   "name": "narrow D1 footer links resolve in the package or are mailto",
+   "pass": false,
+   "detail": [
+    [
+     "ifyoumind",
+     "/"
+    ],
+    [
+     "Check a bill",
+     "/discover/"
+    ],
+    [
+     "Compare cities",
+     "/?example=cities#business"
+    ],
+    [
+     "Guides",
+     "/guides/"
+    ],
+    [
+     "Pricing",
+     "/pricing"
+    ],
+    [
+     "Sign in",
+     "/login"
+    ],
+    [
+     "Create a free account",
+     "/register"
+    ],
+    [
+     "Privacy",
+     "/privacy-policy"
+    ],
+    [
+     "Terms",
+     "/terms-of-conduct"
+    ],
+    [
+     "Sources & methodology",
+     "/guides/sources-and-methodology/"
+    ],
+    [
+     "Analytics choices",
+     "/privacy-policy#analytics"
+    ],
+    [
+     "Contact support",
+     "mailto:support@ifyoumind.com"
+    ],
+    [
+     "email us",
+     "mailto:support@ifyoumind.com?subject=Organization%20inquiry"
+    ]
+   ]
+  },
+  {
+   "name": "narrow D2 support address visible as text",
+   "pass": true
+  },
+  {
+   "name": "narrow D3 Sources & methodology page",
+   "pass": true
+  },
+  {
+   "name": "narrow D4 /privacy-policy shared header and footer, axe 0",
+   "pass": true
+  },
+  {
+   "name": "narrow D4 /terms-of-conduct shared header and footer, axe 0",
+   "pass": true
+  },
+  {
+   "name": "narrow D5 Analytics choices reaches the preferences control",
+   "pass": true
+  },
+  {
+   "name": "narrow D6 404 recovery links",
+   "pass": true
+  },
+  {
+   "name": "narrow E1 pay-once offers lead; monthly listed after",
+   "pass": true
+  },
+  {
+   "name": "narrow E2 Starter and Plus disabled and labelled",
+   "pass": true
+  },
+  {
+   "name": "narrow E3 $79 jump stays on Pricing and focuses the offer",
+   "pass": true
+  },
+  {
+   "name": "narrow E4 pricing axe",
+   "pass": true
+  },
+  {
+   "name": "narrow F1 saved decisions and account require sign-in",
+   "pass": true
+  },
+  {
+   "name": "narrow 0 Google requests with consent pending",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "narrow no page errors",
+   "pass": true,
+   "detail": []
+  }
+ ]
+}
