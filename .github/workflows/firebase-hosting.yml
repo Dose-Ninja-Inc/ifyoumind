@@ -1,0 +1,125 @@
+name: Deploy Hosting (automatic, Hosting only)
+
+# Routine releases: on a push to master that changes the site, build once, verify, deploy Hosting ONLY, then check
+# that the live site serves every built file. Firestore, Storage and Functions are never deployed here; they use the
+# separate, manually authorized firebase-production.yml. Pull requests run the same checks without deploying.
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/**'
+      - '.gitignore'
+      - '.firebase/**'
+      - 'e2e/**'
+      - 'test/**'
+      - 'release-artifacts/**'
+      - 'functions/**'
+      - 'firestore.rules'
+      - 'firestore.indexes.json'
+      - 'storage.rules'
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Release guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release-guard.sh
+
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install app dependencies
+        run: npm ci
+
+      - name: Build Hosting package (includes style preflight)
+        run: npm run build
+
+      - name: Check public boundaries (/discover/ and /think/ islands)
+        run: node scripts/check-discovery-isolation.mjs --production
+
+      - name: Record the built files
+        run: |
+          (cd dist/ifyoumind-deploy/browser && find . -type f ! -name '.*' | LC_ALL=C sort | xargs sha256sum) > hosting-manifest.sha256
+          echo "Files: $(wc -l < hosting-manifest.sha256)"
+
+      - name: Keep the verified build for deployment
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosting-${{ github.sha }}
+          path: |
+            dist/ifyoumind-deploy/browser
+            hosting-manifest.sha256
+          include-hidden-files: false
+          retention-days: 14
+
+  deploy:
+    needs: verify
+    # Only master, and only on a push or a deliberate manual run. Never from pull requests or other branches.
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out source (firebase.json and guards)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Release guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release-guard.sh
+
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Restore exactly the verified build
+        uses: actions/download-artifact@v4
+        with:
+          name: hosting-${{ github.sha }}
+          path: release
+
+      - name: Verify the build is unchanged and clear the Firebase CLI cache
+        run: |
+          rm -rf dist .firebase
+          mkdir -p dist/ifyoumind-deploy
+          mv release/dist/ifyoumind-deploy/browser dist/ifyoumind-deploy/browser
+          (cd dist/ifyoumind-deploy/browser && sha256sum -c --quiet ../../../release/hosting-manifest.sha256)
+          echo "Verified $(wc -l < release/hosting-manifest.sha256) files"
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_IFYOUMIND }}
+
+      - name: Deploy Hosting only
+        run: |
+          npx firebase-tools@13.35.1 deploy --only hosting --project ifyoumind-473fe --non-interactive \
+            --message "source:${GITHUB_SHA} run:${GITHUB_RUN_ID}"
+
+      - name: Verify the live site serves every built file
+        run: node .github/scripts/verify-live-hosting.mjs dist/ifyoumind-deploy/browser https://ifyoumind.com "${GITHUB_SHA::12}"
