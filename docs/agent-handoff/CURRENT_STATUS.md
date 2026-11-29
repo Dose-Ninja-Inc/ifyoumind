@@ -1,5 +1,23 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Validation candidate study-v1 ready (preview only, NOT production)
+
+**Status:** committed (`claude/welcome-prototype` `da40ba56` code; kit in a later commit; PR #142 stacked on #141). Deployed to the frozen preview channel `study-v1`: https://ifyoumind-473fe--study-v1-38suzusv.web.app/welcome/ (expires 2026-12-29). Live is still `55375f8e46505240`, with 35 Functions unchanged and enrollment PASS. The production build is byte-identical to R2.
+
+- **Founder decisions applied:**
+  - Sign in is the only header action.
+  - Release 0 has light and dark themes shared with the homepage (`src/think-theme.css`, think build only).
+  - Examples are optional.
+  - Limits and privacy wording are kept.
+- **Tests:** 75/75 locally and on the candidate. That's 15 tests in five setups (desktop, phone and 320 px in dark; desktop and 320 px in light), including five personas, theme consistency, axe and privacy. Served files match the build hashes, and every link resolves.
+- **Study kit:** `docs/product/validation/STUDY_V1.md` covers:
+  - 5–8 participants, at least two aged 70 or over;
+  - an uncoached five-second test, the session script and the observation sheet;
+  - data handling, with deletion after 90 days;
+  - the decision rule: both 70+ participants must pass the five-second test.
+- **Next:** recruit and run the sessions. A merge or production deploy needs separate authorization.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Consumer-first homepage prototype (preview only, NOT production)
 
 **Status:** committed (`claude/welcome-prototype`, stacked on #141). The homepage prototype was deployed to preview channel `think-release0` at `/welcome/`. The channel's `/think/` now reflects this branch, with larger text and plain wording. Live is still `55375f8e46505240`, with 35 Functions unchanged and enrollment PASS. `npm run build` is byte-identical to R2.
