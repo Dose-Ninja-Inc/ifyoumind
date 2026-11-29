@@ -70,3 +70,16 @@ test('the run stops before the budget can be exceeded, and results never contain
   calls = 0; const full = await E.runEvaluation('simulated', send);
   assert.equal(calls, 20); assert.ok(full.spentMicroUsd <= E.EVAL_MAX_MICRO_USD);
 });
+
+test('exactly one authorized run: duplicates, retries, second runs and over-budget requests never reach the model', () => {
+  const { claimDecision } = require('../lib/assist/evaluation-trigger');
+  const ok = { suite: 'decision-assistant-v1', requestedBy: 'founder-authorized', maxMicroUsd: 100_000 };
+  assert.deepEqual(claimDecision(ok, undefined), { action: 'claim', ledger: { reservedMicroUsd: 100_000, runs: 1 } });
+  assert.equal(claimDecision({ ...ok, state: 'running' }, undefined).action, 'skip');                 // duplicate delivery
+  assert.equal(claimDecision({ ...ok, state: 'complete' }, undefined).action, 'skip');
+  assert.deepEqual(claimDecision(ok, { reservedMicroUsd: 100_000, runs: 1 }), { action: 'refuse', reason: 'already-run' });   // a second document
+  assert.deepEqual(claimDecision({ ...ok, maxMicroUsd: 100_001 }, undefined), { action: 'refuse', reason: 'shape' });
+  assert.deepEqual(claimDecision({ ...ok, maxMicroUsd: 60_000 }, { reservedMicroUsd: 50_000, runs: 0 }), { action: 'refuse', reason: 'budget' });
+  assert.deepEqual(claimDecision({ ...ok, question: 'free text' }, undefined), { action: 'refuse', reason: 'shape' });   // no user input accepted
+  assert.equal(claimDecision(undefined, undefined).action, 'skip');
+});

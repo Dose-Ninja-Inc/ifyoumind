@@ -1,32 +1,54 @@
 // Founder-authorized, one-off evaluation trigger. NOT exported from functions/src/index.ts. When authorized, it is
 // exported temporarily, deployed alone, run once and deleted. It has no HTTP endpoint: it runs only when a document is
-// created in internalDecisionAssistantEval/, which security rules deny to every browser (no rule matches the path),
-// so only the project owner's or the server's credentials can start it. It takes no user input: the questions are the
-// fixed synthetic suite. It writes back structured outcomes only. The OpenAI key stays in Secret Manager.
+// created in internalDecisionAssistantEval/, which security rules deny to every client (no rule matches the path), so
+// only the project owner's or the server's credentials can start it. It takes no user input: the questions are the
+// fixed synthetic suite. It writes back structured outcomes only and logs nothing. The OpenAI key stays in Secret Manager.
 import { defineSecret } from 'firebase-functions/params';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { EVAL_MAX_MICRO_USD, runEvaluation } from './evaluation';
 
 const apiKey = defineSecret('OPENAI_API_KEY');
+export const LEDGER = 'internalDecisionAssistantEvalLedger/global';
+
+type Decision = { action: 'skip' } | { action: 'refuse'; reason: 'shape' | 'budget' | 'already-run' } | { action: 'claim'; ledger: { reservedMicroUsd: number; runs: number } };
+/**
+ * Exactly one authorized run, ever, within the founder cap. A run document that already has a state (a duplicate
+ * or retried delivery) is skipped. The whole budget is reserved in the ledger before any model call, so parallel or
+ * repeated starts can never spend more than the cap in total.
+ */
+export function claimDecision(run: Record<string, unknown> | undefined, ledger: Record<string, unknown> | undefined, cap = EVAL_MAX_MICRO_USD): Decision {
+  if (!run || 'state' in run) return { action: 'skip' };
+  if (Object.keys(run).sort().join(',') !== 'maxMicroUsd,requestedBy,suite' || run.suite !== 'decision-assistant-v1' || run.requestedBy !== 'founder-authorized' ||
+      typeof run.maxMicroUsd !== 'number' || !Number.isSafeInteger(run.maxMicroUsd) || run.maxMicroUsd <= 0 || run.maxMicroUsd > cap) return { action: 'refuse', reason: 'shape' };
+  const reserved = typeof ledger?.reservedMicroUsd === 'number' ? ledger.reservedMicroUsd : 0;
+  const runs = typeof ledger?.runs === 'number' ? ledger.runs : 0;
+  if (runs >= 1) return { action: 'refuse', reason: 'already-run' };
+  if (reserved + run.maxMicroUsd > cap) return { action: 'refuse', reason: 'budget' };
+  return { action: 'claim', ledger: { reservedMicroUsd: reserved + run.maxMicroUsd, runs: runs + 1 } };
+}
 
 export const evaluateDecisionAssistantRun = onDocumentCreated(
   { document: 'internalDecisionAssistantEval/{runId}', secrets: [apiKey], maxInstances: 1, concurrency: 1, timeoutSeconds: 540, retry: false },
   async event => {
-    const doc = event.data;
-    const d = doc?.data();
-    // Exact request shape only; anything else is ignored without a provider call.
-    if (!doc || !d || Object.keys(d).sort().join(',') !== 'maxMicroUsd,requestedBy,suite' || d.suite !== 'decision-assistant-v1' ||
-        d.requestedBy !== 'founder-authorized' || typeof d.maxMicroUsd !== 'number' || d.maxMicroUsd <= 0 || d.maxMicroUsd > EVAL_MAX_MICRO_USD) {
-      if (doc) await doc.ref.update({ state: 'refused', finishedAt: FieldValue.serverTimestamp() });
-      return;
-    }
-    await doc.ref.update({ state: 'running', startedAt: FieldValue.serverTimestamp() });
+    const ref = event.data?.ref;
+    if (!ref) return;
+    const db = getFirestore(), ledgerRef = db.doc(LEDGER);
+    const decision = await db.runTransaction(async tx => {
+      const [run, ledger] = await tx.getAll(ref, ledgerRef);
+      const d = claimDecision(run.data(), ledger.data());
+      if (d.action === 'claim') { tx.update(ref, { state: 'running', startedAt: FieldValue.serverTimestamp() }); tx.set(ledgerRef, d.ledger); }
+      else if (d.action === 'refuse') tx.update(ref, { state: 'refused', reason: d.reason, finishedAt: FieldValue.serverTimestamp() });
+      return d;
+    });
+    if (decision.action !== 'claim') return;
+    const max = (await ref.get()).data()?.maxMicroUsd as number;
     try {
-      const result = await runEvaluation(apiKey.value().trim(), fetch, d.maxMicroUsd);
-      await doc.ref.update({ state: 'complete', result, finishedAt: FieldValue.serverTimestamp() });
+      const result = await runEvaluation(apiKey.value().trim(), fetch, max);
+      await ref.update({ state: 'complete', result, finishedAt: FieldValue.serverTimestamp() });
+      await ledgerRef.update({ spentMicroUsd: result.spentMicroUsd });
     } catch {
-      await doc.ref.update({ state: 'failed', finishedAt: FieldValue.serverTimestamp() });   // no provider or key details
+      await ref.update({ state: 'failed', finishedAt: FieldValue.serverTimestamp() });   // no provider, key or content details
     }
   },
 );
