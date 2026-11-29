@@ -1,5 +1,23 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision assistant real-model evaluation 1 (founder-authorized; cleaned up)
+
+**Status:** complete. Record: `docs/product/decision-assistant/EVALUATION-1.md` on PR #148.
+- **Run:** a temporary Firestore-triggered `evaluateDecisionAssistantRun` (18:48–18:50Z), run once and then deleted.
+  - Uses the existing Secret Manager binding; the secret was never read.
+  - No public invoker; an unauthenticated request returns 403.
+  - The deployed rules deny every client type.
+  - Exactly one run (transactional claim plus ledger); $0.10 cap enforced before calls.
+- **Results:** 13/20 passed. Refusals 5/5. No invented price accepted. Injection ignored.
+  - Failures: strict option grounding (2 rejects), claim shape (1), add-vs-replace (1), current possession (1), hourly price (1), one unclassified drop.
+  - Clarification chooser: 2/4.
+- **Usage:** 15,745 input and 3,906 output tokens, an estimated $0.0035.
+- **Cleanup verified:** function gone (35 unchanged), documents return 404, logs hold no question or model text, live Hosting `313280cfec280f6b` unchanged.
+- **Next:**
+  - engine corrections, then a repeat evaluation (a new one-off authorization), before the signed-in UI;
+  - a dedicated least-privilege AI service account before any permanent deployment.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision assistant feasibility review and prototype (draft PR #148; NOT deployed)
 
 **Status:** committed. `claude/decision-assistant-prototype` @ `a5d32559`, draft PR #148. Not exported from `functions/src/index.ts`, so no endpoint is deployed. No live AI calls were made: no OpenAI key is authorized in this environment, and every model reply is **simulated**.
