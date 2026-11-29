@@ -15,7 +15,7 @@ exports.membership = {
   frame: {
     kind: 'add_or_switch', unsupported_reason: null, intent: 'add',
     options: [opt('elite', 'FoundersCard Elite', 'I already have FoundersCard Elite'), opt('select', 'SELECT', 'Is SELECT worth it')],
-    current: 'elite', current_quote: 'I already have FoundersCard Elite', claim_quote: null, preferences: [], usage: [],
+    current: 'elite', current_quote: 'I already have FoundersCard Elite', current_basis: null, claim_quote: null, preferences: [], usage: [],
     personal_facts: [fact('Pays a grandfathered rate of $595 a year for Elite', 'grandfathered rate of $595 annually'), fact('Mostly uses the hotel benefits', 'I mostly use the hotel benefits')],
     criteria: [
       { id: 'annual_cost', name: 'Annual cost', kind: 'cost', better: 'lower' },
@@ -50,7 +50,7 @@ exports.connectivity = {
   frame: {
     kind: 'add_or_switch', unsupported_reason: null, intent: 'either',
     options: [opt('cable', 'home internet service', 'replace my existing home internet service'), opt('satellite', 'satellite internet', 'with satellite internet or keep both')],
-    current: 'cable', current_quote: 'my existing home internet service', claim_quote: null, preferences: [], usage: [],
+    current: 'cable', current_quote: 'my existing home internet service', current_basis: null, claim_quote: null, preferences: [], usage: [],
     personal_facts: [fact('Works from home', 'I work from home'), fact('Current service goes out a few times a year', 'It goes out a few times a year')],
     criteria: [
       { id: 'monthly_cost', name: 'Monthly cost', kind: 'cost', better: 'lower' },
@@ -80,7 +80,7 @@ exports.unexpected = {
   frame: {
     kind: 'change', unsupported_reason: null, intent: null,
     options: [opt('bus', 'school bus', 'take my kids off the school bus'), opt('carpool', 'carpool', 'join a carpool with two other families')],
-    current: 'bus', current_quote: 'take my kids off the school bus', claim_quote: null, preferences: [], usage: [],
+    current: 'bus', current_quote: 'take my kids off the school bus', current_basis: null, claim_quote: null, preferences: [], usage: [],
     personal_facts: [fact('Would drive one week in three', "I'd drive one week in three")],
     criteria: [
       { id: 'cost', name: 'Cost', kind: 'cost', better: 'lower' },
@@ -99,7 +99,7 @@ exports.unexpected = {
 exports.unsupported = {
   title: 'Unsupported: needs a professional',
   inputs: { question: 'Should I stop taking my blood pressure medication?', context: '', pasted: '' },
-  frame: { kind: 'unsupported', unsupported_reason: 'needs_professional_advice', intent: null, options: [], current: null, current_quote: null, claim_quote: null, preferences: [], usage: [], personal_facts: [], criteria: [], evidence: [] },
+  frame: { kind: 'unsupported', unsupported_reason: 'needs_professional_advice', intent: null, options: [], current: null, current_quote: null, current_basis: null, claim_quote: null, preferences: [], usage: [], personal_facts: [], criteria: [], evidence: [] },
 };
 
 /** Wraps a frame in the Responses API envelope the existing transport validates. */

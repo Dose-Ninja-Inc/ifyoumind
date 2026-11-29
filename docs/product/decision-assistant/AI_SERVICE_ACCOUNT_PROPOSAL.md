@@ -45,3 +45,12 @@ So an AI function that misbehaved, or was compromised through a dependency, woul
 
 ## Note on the Firebase CLI
 During the evaluation deploy, the CLI printed "Granted roles/secretmanager.secretAccessor … to 528549191581-compute". The policy was unchanged, because the binding already existed. With a dedicated account, deploying an AI function makes the CLI ensure access for **that** account instead. Watch for this line in deploy logs, and verify the secret's policy afterwards, as done in Evaluation 1.
+
+## Review checklist (prepared 2026-11-29, Evaluation 3 preparation; nothing applied)
+For the founder's review before any authorization:
+- [ ] The new account `ifyoumind-ai-runtime` holds **only** `roles/secretmanager.secretAccessor` on the OpenAI secret itself. It has no project-level roles.
+- [ ] No other function changes identity. The 35 existing functions keep the compute service account until they are reviewed separately.
+- [ ] Granting the secret to the new account is a separate step from **removing** the compute account's access. Removal is the step that could break existing AI features, so it is done last, after a smoke test.
+- [ ] Rollback is to re-grant the compute account and redeploy without `serviceAccount`.
+- [ ] The evaluation function (if authorized again) may run as the new account. That is the first, lowest-risk use.
+- [ ] Evidence to collect: the secret policy before and after, the function's `serviceAccountEmail`, and a 403 for unauthenticated calls.
