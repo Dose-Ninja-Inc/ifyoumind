@@ -1,5 +1,28 @@
 # ifYouMind — Current development status
 
+## November 29, 2026 — Decision assistant Evaluation 4 preparation and static preview (committed; not deployed)
+
+**Status:** committed on PR #148 (`0b82eba0`); not merged, not deployed, no model calls, no IAM change. Record: `docs/product/decision-assistant/EVALUATION-4-PLAN.md`.
+- **Engine:**
+  - status quo and intent taken from the person's own words;
+  - strict ownership inference;
+  - references to options named in pasted text (comparisons only);
+  - price asked first;
+  - considerations derived from evidence;
+  - stated usage preserved;
+  - claim options ignored;
+  - partial cost answers.
+- **Scoring:** severity record for every silent misunderstanding (material by re-analysis, correctable or not). Material ones are a release blocker (0 allowed); other thresholds unchanged.
+- **Suite v4:** 68 cases (A, B and C as regression, 16 unseen in set D).
+  - Fingerprints: suite `bc00cd77ef3612f1`, evaluation `4bc3e928a62ae044`, engine `11e51522dcffc79a`.
+- **Cost:** per-request byte-bounded worst case (at most $0.0024) checked before each call; expected about $0.015.
+- **Preview:** `docs/product/decision-assistant/preview/index.html` (illustrative, no backend), also published as a private page.
+- **Tests:** Functions 125/125; lint clean.
+- **Next (needs authorization):**
+  - Evaluation 4;
+  - the least-privilege AI service account, separately.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision assistant Evaluation 3 (authorized; cleaned up) — not ready
 
 **Status:** complete. Record: `docs/product/decision-assistant/EVALUATION-3.md` on PR #148.
