@@ -1,4 +1,6 @@
 # ifYouMind — Codex / Claude seamless handoff
+> **STANDING CODEX EFFICIENCY DIRECTIVE (2026-11-30):** Apply the [Codex Efficiency Protocol](CODEX_EFFICIENCY_PROTOCOL.md) to every ifYouMind engineering session: one scoped deliverable, targeted checks during development, a single exact-source release gate, baseline-first failure analysis, concise checkpoints and safe near-limit resumption. **Never waive security, factual correctness or approved deployment gates to save usage.**
+
 > **Founder operating decision (2026-11-30): CODEX-ONLY FOR FUTURE ifYouMind DEVELOPMENT.** The Claude-to-Codex handoff is a **one-time migration**, not an instruction to alternate agents. OpenAI Codex is the sole designated engineering agent for new ifYouMind implementation, tests, debugging, and release preparation. ChatGPT coordinates product strategy, prioritization, reviews and founder decisions. Preserve and correctly attribute all historical Claude Code work; do not solicit or initiate further Claude development without an explicit new founder instruction. Continue maintaining GitHub and the Notion hub. Existing founder security, privacy, cost and deployment approval gates remain unchanged.
 
 **Checkpoint:** 2026-11-30 (America/Los_Angeles) · **Intended next agent:** OpenAI Codex · **Status:** documentation only; NOT a release authorization
