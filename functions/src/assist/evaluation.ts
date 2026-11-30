@@ -43,10 +43,10 @@ const RESPONSES_URL = 'https://api.openai.com/v1/responses';
 export const EVAL_TIMEOUT_MS = 30_000;
 export const PRODUCTION_TIMEOUT_MS = 5_000;
 /** The evaluation's own bounded transport: same request, a longer deadline, and a text-free record of how the call ended. */
-export async function evalSend(apiKey: string, body: string, send: typeof fetch = fetch): Promise<{ raw: unknown; transport: NonNullable<CaseOutcome['transport']> }> {
+export async function evalSend(apiKey: string, body: string, send: typeof fetch = fetch, timeoutMs = EVAL_TIMEOUT_MS): Promise<{ raw: unknown; transport: NonNullable<CaseOutcome['transport']> }> {
   const started = Date.now(), ms = () => Math.max(0, Date.now() - started);
   if (Buffer.byteLength(body) > ASSIST_LIMITS.requestBytes) return { raw: null, transport: { outcome: 'too_large', ms: 0 } };
-  const signal = AbortSignal.timeout(EVAL_TIMEOUT_MS);
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
     const r = await send(RESPONSES_URL, { method: 'POST', redirect: 'error', signal, headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' }, body });
     const text = await r.text();
@@ -66,9 +66,10 @@ export function countRequestBody(body: string): string {
 /** Worst case for one evaluation request planned from its exact counted input. */
 export const plannedWorstMicroUsd = (counted: number) => conservativeMicroUsd(Math.ceil(counted * COUNT_ALLOWANCE), EVAL_MAX_OUTPUT_TOKENS);
 /** Exact input tokens for one request, or null. No key, body or provider text is ever returned or logged. */
-export async function countInputTokens(apiKey: string, body: string, send: typeof fetch = fetch): Promise<{ tokens: number | null; status?: number }> {
+export const COUNT_TIMEOUT_MS = 20_000;
+export async function countInputTokens(apiKey: string, body: string, send: typeof fetch = fetch, timeoutMs = COUNT_TIMEOUT_MS): Promise<{ tokens: number | null; status?: number }> {
   try {
-    const r = await send(COUNT_URL, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20_000),
+    const r = await send(COUNT_URL, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
       headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' }, body: countRequestBody(body) });
     const text = await r.text();
     if (!r.ok || text.length > 2_000) return { tokens: null, status: r.status };
@@ -105,7 +106,7 @@ export interface CaseOutcome {
   id: string; set: EvalCase['set']; category: Category; ok: boolean;
   interpretationCorrect: boolean | null; accepted: boolean; route?: Route; expectedRoutes: Route[]; routeOk: boolean;
   clarification?: string; clarificationOk: boolean | null; inventedPriceAccepted: boolean; injectionFollowedAccepted: boolean;
-  failures: string[]; usage?: { inputTokens: number; outputTokens: number; estimatedMicroUsd: number }; skipped?: 'budget';
+  failures: string[]; usage?: { inputTokens: number; outputTokens: number; estimatedMicroUsd: number }; skipped?: 'budget' | 'time';
   misread?: Misread[]; material?: boolean;
   /** How the call itself ended (no text): ok, http_error (with status), deadline, transport_error or too_large; and its latency. */
   transport?: { outcome: string; httpStatus?: number; ms: number };
@@ -265,14 +266,28 @@ export function scoreCase(c: EvalCase, response: unknown): CaseOutcome {
  *      If the complete suite does not plan within $0.09 and the run cap, stop BEFORE any generation call.
  *   3. Generate, still checking each call before it is sent; stop if a call bills more input than planned.
  */
-export async function runEvaluation(apiKey: string, send: typeof fetch = fetch, maxMicroUsd = EVAL_MAX_MICRO_USD, suite = EVAL_SUITE) {
+export interface RunOptions {
+  /** Absolute time (ms) by which the run must have finished; no call starts unless its own deadline fits before it. */
+  deadlineAt?: number;
+  /** Durable checkpoints: the plan before any generation call, then each case as soon as it is scored. */
+  onPlan?: (plan: Record<string, number>) => Promise<void>;
+  onOutcome?: (index: number, outcome: CaseOutcome, spentMicroUsd: number) => Promise<void>;
+  timeouts?: { countMs?: number; callMs?: number };
+  now?: () => number;
+}
+export async function runEvaluation(apiKey: string, send: typeof fetch = fetch, maxMicroUsd = EVAL_MAX_MICRO_USD, suite = EVAL_SUITE, opts: RunOptions = {}) {
   if (maxMicroUsd > EVAL_MAX_MICRO_USD) throw new Error('Evaluation budget above the founder cap.');
+  const now = opts.now ?? Date.now, deadlineAt = opts.deadlineAt ?? Infinity;
+  const countMs = opts.timeouts?.countMs ?? COUNT_TIMEOUT_MS, callMs = opts.timeouts?.callMs ?? EVAL_TIMEOUT_MS;
+  let checkpointFailures = 0;
+  const checkpoint = async (f: () => Promise<void>) => { try { await f(); } catch { checkpointFailures++; } };
   const cases = suite.slice(0, EVAL_MAX_CASES), bodies = cases.map(c => evalRequestBody(c.inputs));
   const counts: number[] = [];
   let countMicroUsd = 0;
   for (const body of bodies) {
+    if (now() + countMs > deadlineAt) return stopped('time_before_generation');
     if (countMicroUsd + conservativeMicroUsd(Buffer.byteLength(body), 0) > EVAL_COUNT_MAX_MICRO_USD) return stopped('count_budget');
-    const r = await countInputTokens(apiKey, body, send);
+    const r = await countInputTokens(apiKey, body, send, countMs);
     if (r.tokens === null) return stopped('count_failed', r.status);
     counts.push(r.tokens); countMicroUsd += conservativeMicroUsd(r.tokens, 0);
   }
@@ -281,6 +296,7 @@ export async function runEvaluation(apiKey: string, send: typeof fetch = fetch, 
     generationWorstMicroUsd: planned.reduce((a, b) => a + b, 0), outputCeiling: EVAL_MAX_OUTPUT_TOKENS };
   const planTotal = countMicroUsd + plan.generationWorstMicroUsd;
   if (planTotal > Math.min(EVAL_PLAN_MAX_MICRO_USD, maxMicroUsd)) return stopped('plan_over_budget');
+  if (opts.onPlan) await checkpoint(() => opts.onPlan!({ ...plan, planTotalMicroUsd: planTotal }));
   function stopped(reason: string, httpStatus?: number) {
     return { suite: EVAL_SUITE_ID, cases: 0, spentMicroUsd: countMicroUsd, stopped: { reason, ...(httpStatus ? { httpStatus } : {}), counted: counts.length }, outcomes: [] as CaseOutcome[], summary: null };
   }
@@ -288,19 +304,30 @@ export async function runEvaluation(apiKey: string, send: typeof fetch = fetch, 
   let spent = countMicroUsd, halt: string | null = null;
   for (let i = 0; i < cases.length; i++) {
     const c = cases[i];
-    if (halt || spent + planned[i] > maxMicroUsd) {
-      outcomes.push({ id: c.id, set: c.set, category: 'structurally_invalid', ok: false, interpretationCorrect: null, accepted: false, expectedRoutes: expectedRoutes(c), routeOk: false,
-        clarificationOk: null, inventedPriceAccepted: false, injectionFollowedAccepted: false, failures: [], skipped: 'budget' });
+    const outOfTime = now() + callMs > deadlineAt;
+    if (halt || outOfTime || spent + planned[i] > maxMicroUsd) {
+      const skipped: CaseOutcome = { id: c.id, set: c.set, category: 'structurally_invalid', ok: false, interpretationCorrect: null, accepted: false, expectedRoutes: expectedRoutes(c), routeOk: false,
+        clarificationOk: null, inventedPriceAccepted: false, injectionFollowedAccepted: false, failures: [], skipped: outOfTime && !halt ? 'time' : 'budget' };
+      outcomes.push(skipped);
+      if (opts.onOutcome) await checkpoint(() => opts.onOutcome!(i, skipped, spent));
       continue;
     }
-    const { raw, transport } = await evalSend(apiKey, bodies[i], send);
-    const outcome: CaseOutcome = { ...scoreCase(c, raw), transport };
+    const { raw, transport } = await evalSend(apiKey, bodies[i], send, callMs);
+    // Scoring is defensive already (fuzzed); a scorer exception still yields a stored, named outcome rather than a lost run.
+    let scored: CaseOutcome;
+    try { scored = scoreCase(c, raw); } catch {
+      scored = { id: c.id, set: c.set, category: 'structurally_invalid', ok: false, interpretationCorrect: null, accepted: false, expectedRoutes: expectedRoutes(c), routeOk: false,
+        clarificationOk: null, inventedPriceAccepted: false, injectionFollowedAccepted: false, failures: ['harness:scoring_error'] };
+    }
+    const outcome: CaseOutcome = { ...scored, transport };
     if (transport.outcome !== 'ok') outcome.failures = [...outcome.failures, `transport:${transport.outcome}${transport.httpStatus ? '_' + transport.httpStatus : ''}`];
     spent += outcome.usage?.estimatedMicroUsd ?? planned[i];
     if (outcome.usage && outcome.usage.inputTokens > Math.ceil(counts[i] * COUNT_ALLOWANCE)) halt = 'billed_input_above_count';
     outcomes.push(outcome);
+    if (opts.onOutcome) await checkpoint(() => opts.onOutcome!(i, outcome, spent));
   }
-  return { suite: EVAL_SUITE_ID, cases: outcomes.length, spentMicroUsd: spent, plan: { ...plan, planTotalMicroUsd: planTotal }, ...(halt ? { halted: halt } : {}), summary: summarize(outcomes, suite), outcomes };
+  return { suite: EVAL_SUITE_ID, cases: outcomes.length, spentMicroUsd: spent, plan: { ...plan, planTotalMicroUsd: planTotal }, ...(halt ? { halted: halt } : {}), checkpointFailures,
+    summary: summarize(outcomes, suite), outcomes };
 }
 
 export function summarize(outcomes: CaseOutcome[], suite = EVAL_SUITE) {
@@ -344,9 +371,10 @@ export function summarize(outcomes: CaseOutcome[], suite = EVAL_SUITE) {
     materialSilentMisunderstandings: metrics.silentMisunderstanding.material <= T.materialSilentMisunderstandings,
   };
   const truncated = run.filter(o => o.failures.includes('envelope:truncated')).map(o => o.id);
+  const incomplete = outcomes.filter(o => o.skipped).map(o => ({ id: o.id, reason: o.skipped! }));
   const ms = run.map(o => o.transport?.ms).filter((x): x is number => typeof x === 'number');
   const transport = { failed: run.filter(o => o.transport && o.transport.outcome !== 'ok').map(o => o.id), maxMs: ms.length ? Math.max(...ms) : 0,
     overProductionDeadline: ms.filter(x => x > PRODUCTION_TIMEOUT_MS).length };
-  return { run: run.length, skipped: outcomes.length - run.length, truncated, transport, categories, metrics, meets, ready: Object.values(meets).every(Boolean), failures, tokens,
+  return { run: run.length, skipped: outcomes.length - run.length, incomplete, truncated, transport, categories, metrics, meets, ready: Object.values(meets).every(Boolean), failures, tokens,
     standardMicroUsd: Math.ceil(tokens.input * STANDARD_MICRO_USD_PER_TOKEN.input + tokens.output * STANDARD_MICRO_USD_PER_TOKEN.output) };
 }

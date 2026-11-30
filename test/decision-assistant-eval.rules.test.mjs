@@ -2,13 +2,13 @@
 import { before, after, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, deleteDoc, getDocs, collection, collectionGroup } from 'firebase/firestore';
 const RULES = process.env.RULES_FILE || 'firestore.rules';
 let env;
 before(async () => {
   env = await initializeTestEnvironment({ projectId: 'demo-ifyoumind', firestore: {
     host: '127.0.0.1', port: Number(process.env.FIRESTORE_EMULATOR_HOST?.split(':').at(-1) || 8080), rules: await readFile(RULES, 'utf8') } });
-  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'internalDecisionAssistantEval/existing'), { state: 'complete' }); });
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'internalDecisionAssistantEval/existing'), { state: 'complete' }); await setDoc(doc(c.firestore(), 'internalDecisionAssistantEval/existing/outcomes/00'), { id: 'x' }); });
 });
 after(async () => { await env?.cleanup(); });
 const request = { suite: 'decision-assistant-v1', requestedBy: 'founder-authorized', maxMicroUsd: 100000 };
@@ -22,12 +22,17 @@ const clients = () => [
 test('no client can create, read, update or delete evaluation runs or the budget ledger', async () => {
   for (const [who, ctx] of clients()) {
     const db = ctx.firestore();
-    for (const path of ['internalDecisionAssistantEval/new-run', 'internalDecisionAssistantEvalLedger/global']) {
+    for (const path of ['internalDecisionAssistantEval/new-run', 'internalDecisionAssistantEvalLedger/global', 'internalDecisionAssistantEval/existing/outcomes/00']) {
       await assertFails(setDoc(doc(db, path), request)).catch(e => { throw new Error(who + ' could write ' + path + ': ' + e.message); });
       await assertFails(getDoc(doc(db, path)));
     }
     await assertFails(setDoc(doc(db, 'internalDecisionAssistantEval/existing'), { state: 'x' }));
     await assertFails(deleteDoc(doc(db, 'internalDecisionAssistantEval/existing')));
     await assertFails(getDoc(doc(db, 'internalDecisionAssistantEval/existing')));
+    // Per-case checkpoints: no client can read one, list them, or query them across runs.
+    await assertFails(getDoc(doc(db, 'internalDecisionAssistantEval/existing/outcomes/00')));
+    await assertFails(getDocs(collection(db, 'internalDecisionAssistantEval/existing/outcomes')));
+    await assertFails(getDocs(collectionGroup(db, 'outcomes')));
+    await assertFails(getDocs(collection(db, 'internalDecisionAssistantEval')));
   }
 });

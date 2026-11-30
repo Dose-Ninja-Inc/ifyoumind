@@ -29,11 +29,15 @@ export function claimDecision(run: Record<string, unknown> | undefined, ledger: 
   return { action: 'claim', ledger: { reservedMicroUsd: reserved + run.maxMicroUsd, runs: runs + 1 } };
 }
 
+/** The function may run for 540 s; no evaluation call starts unless it can finish (30 s) before 480 s, leaving time to store. */
+export const FUNCTION_TIMEOUT_S = 540;
+export const RUN_DEADLINE_MS = 480_000;
+
 /** Firestore refuses undefined values: the structured result is normalised to plain JSON before it is stored. */
 export function storable<T>(value: T): T { return JSON.parse(JSON.stringify(value)); }
 
 export const evaluateDecisionAssistantRun = onDocumentCreated(
-  { document: 'internalDecisionAssistantEval/{runId}', secrets: [apiKey], maxInstances: 1, concurrency: 1, timeoutSeconds: 540, retry: false },
+  { document: 'internalDecisionAssistantEval/{runId}', secrets: [apiKey], maxInstances: 1, concurrency: 1, timeoutSeconds: FUNCTION_TIMEOUT_S, retry: false },
   async event => {
     const ref = event.data?.ref;
     if (!ref) return;
@@ -49,7 +53,14 @@ export const evaluateDecisionAssistantRun = onDocumentCreated(
     const max = (await ref.get()).data()?.maxMicroUsd as number;
     let stage = 'run';
     try {
-      const result = storable(await runEvaluation(apiKey.value().trim(), fetch, max));
+      // Checkpoints: the plan, then every case the moment it is scored, each its own document under the run, so a later
+      // failure cannot lose earlier results. Ids, codes and numbers only (the same structured outcome as the result).
+      const startedAt = Date.now();
+      const result = storable(await runEvaluation(apiKey.value().trim(), fetch, max, undefined, {
+        deadlineAt: startedAt + RUN_DEADLINE_MS,
+        onPlan: async plan => { await ref.update({ plan: storable(plan) }); },
+        onOutcome: async (i, outcome, spent) => { await ref.collection('outcomes').doc(String(i).padStart(2, '0')).set(storable({ ...outcome, spentMicroUsd: spent })); },
+      }));
       stage = 'store';
       await ref.update({ state: 'complete', result, finishedAt: FieldValue.serverTimestamp() });
       stage = 'ledger';

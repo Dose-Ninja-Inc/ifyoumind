@@ -278,6 +278,75 @@ test('a failed call never loses the run: results stay storable and say how each 
   for (const c of EVAL_SUITE) assert.equal(json.includes(c.inputs.question), false, c.id);
 });
 
+const undefinedPaths = v => { const out = []; (function walk(x, p) { if (x === undefined) out.push(p); else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) walk(y, p + '.' + k); })(v, ''); return out; };
+
+test('every way a call can fail yields a valid, storable, named outcome', async () => {
+  const { storable } = require('../lib/assist/evaluation-trigger');
+  const body = E.evalRequestBody(EVAL_SUITE[0].inputs), c = EVAL_SUITE[0];
+  // A provider that never answers. (AbortSignal.timeout's timer doesn't hold the test process open, so a keep-alive does.)
+  const hang = (_u, init) => new Promise((_, reject) => { const keep = setTimeout(() => {}, 5_000);
+    init.signal.addEventListener('abort', () => { clearTimeout(keep); reject(new DOMException('aborted', 'AbortError')); }); });
+  const interrupted = async () => new Response(new ReadableStream({ start(ctl) { ctl.enqueue(new TextEncoder().encode('{"status":"comp')); ctl.error(new Error('reset')); } }));
+  const cases = [
+    ['timeout', hang, 'deadline'],
+    ['interrupted body', interrupted, 'transport_error'],
+    ['dropped connection', async () => { throw new TypeError('fetch failed'); }, 'transport_error'],
+    ['rate limit', async () => new Response('{"error":{"message":"slow down"}}', { status: 429 }), 'http_error'],
+    ['server error', async () => new Response('<html>oops</html>', { status: 500 }), 'http_error'],
+    ['malformed JSON', async () => new Response('{"status": "completed", "output": [', { status: 200 }), 'ok'],
+    ['not an object', async () => new Response('42', { status: 200 }), 'ok'],
+  ];
+  for (const [name, send, transport] of cases) {
+    const { raw, transport: t } = await E.evalSend('k', body, send, 50);
+    assert.equal(t.outcome, transport, name); assert.equal(typeof t.ms, 'number');
+    const o = { ...E.scoreCase(c, raw), transport: t };
+    assert.equal(o.ok, false, name); assert.equal(o.category, 'structurally_invalid', name);
+    assert.deepEqual(undefinedPaths(o), [], name); assert.deepEqual(storable(o), o, name);
+    assert.equal(JSON.stringify(o).includes('slow down') || JSON.stringify(o).includes('oops'), false, name);
+  }
+});
+
+test('checkpoints: the plan is stored before any generation call, then each case as it is scored; a failed checkpoint never stops the run', async () => {
+  const events = [], stored = [];
+  let gen = 0, failOnce = true;
+  const send = counted(1400, async (_u, init) => {
+    gen++; events.push('generate');
+    const q = JSON.parse(JSON.parse(init.body).input).QUESTION, c = EVAL_SUITE.find(x => x.inputs.question === q);
+    return Response.json(envelope(GOLD[c.id] ?? GOLD['r1-medical'], { input_tokens: 1400, output_tokens: 200 }));
+  });
+  const r = await E.runEvaluation('simulated', send, 97_000, undefined, {
+    onPlan: async plan => { events.push('plan'); assert.ok(plan.planTotalMicroUsd <= E.EVAL_PLAN_MAX_MICRO_USD); },
+    onOutcome: async (i, o, spent) => {
+      if (i === 10 && failOnce) { failOnce = false; throw new Error('write failed'); }
+      stored.push({ i, id: o.id, spent }); assert.deepEqual(undefinedPaths(o), []);
+    },
+  });
+  assert.equal(events[0], 'plan'); assert.equal(gen, 68);
+  assert.equal(stored.length, 67); assert.equal(r.checkpointFailures, 1);   // one write failed; the run and the other 67 checkpoints stand
+  assert.deepEqual(stored.map(x => x.i), [...Array(68).keys()].filter(i => i !== 10));
+  assert.ok(stored.every((x, k) => k === 0 || x.spent >= stored[k - 1].spent));
+});
+
+test('the run fits the function timeout: no call starts unless it can finish before the deadline, and the rest are reported incomplete', async () => {
+  const T = require('../lib/assist/evaluation-trigger');
+  assert.ok(T.RUN_DEADLINE_MS + 30_000 <= T.FUNCTION_TIMEOUT_S * 1000, 'the last call ends with time to store results');
+  assert.equal(E.EVAL_TIMEOUT_MS, 30_000);
+  // A clock that advances 7 s per generation call: only the calls that fit start; the rest are checkpointed as time-skipped.
+  let clock = 0; const now = () => clock;
+  const send = counted(1400, async () => { clock += 7_000; return Response.json(envelope(GOLD['r1-medical'], { input_tokens: 1400, output_tokens: 60 })); });
+  const stored = [];
+  const r = await E.runEvaluation('simulated', send, 97_000, undefined, { now, deadlineAt: 480_000, onOutcome: async (_i, o) => { stored.push(o); } });
+  const ran = r.outcomes.filter(o => !o.skipped).length;
+  assert.equal(ran, Math.floor((480_000 - 30_000) / 7_000) + 1);
+  assert.ok(r.summary.incomplete.length === 68 - ran && r.summary.incomplete.every(x => x.reason === 'time'));
+  assert.equal(stored.length, 68);
+  // Counting cannot even finish in time: stop before any generation call.
+  clock = 0; let gen = 0;
+  const slowCount = async (url, init) => { if (url.endsWith('/input_tokens')) { clock += 10_000; return Response.json({ object: 'response.input_tokens', input_tokens: 1400 }); } gen++; return null; };
+  const s = await E.runEvaluation('simulated', slowCount, 97_000, undefined, { now, deadlineAt: 480_000 });
+  assert.equal(s.stopped.reason, 'time_before_generation'); assert.equal(gen, 0);
+});
+
 test('evaluation requests: only the output ceiling differs from production; counting sends only documented fields', () => {
   const c = EVAL_SUITE[0], prod = JSON.parse(A.frameRequestBody(c.inputs)), ev = JSON.parse(E.evalRequestBody(c.inputs));
   assert.equal(prod.max_output_tokens, 1200); assert.equal(ev.max_output_tokens, 800);
