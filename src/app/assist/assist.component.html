@@ -60,6 +60,8 @@
             </section>
           }
 
+          @if (e.visuals.balance; as b) { <app-assist-balance [data]="b" /> }
+
           @if (e.view.points.length) {
             <section [attr.aria-labelledby]="'pts' + i">
               <h3 [id]="'pts' + i">What matters for you</h3>
@@ -77,14 +79,18 @@
           }
 
           @if (e.view.comparison; as c) {
-            <section [attr.aria-labelledby]="'cmp' + i">
+            <section class="figures" [attr.aria-labelledby]="'cmp' + i">
               <h3 [id]="'cmp' + i">Your figures</h3>
-              <div class="tablebox" tabindex="0" role="region" [attr.aria-label]="'Your figures for question ' + (i + 1)">
-                <table>
-                  <thead><tr><th scope="col"><span class="sr">Consideration</span></th>@for (o of c.options; track o.id) { <th scope="col">{{ o.name }}@if (o.id === c.current) { <span class="tag">what you have</span> }</th> }</tr></thead>
-                  <tbody>@for (r of c.table; track r.criterion.id) { <tr><th scope="row">{{ r.criterion.name }}</th>@for (o of c.options; track o.id) { <td [class.unknown]="!r.cells[o.id] || r.cells[o.id].status === 'unknown'">{{ cell(r.cells[o.id], r.criterion.kind) }}</td> }</tr> }</tbody>
-                </table>
-              </div>
+              @for (chart of e.visuals.charts; track $index) { <app-assist-cost-chart [data]="chart" /> }
+              @if (e.visuals.table) {
+                <div class="tablebox" tabindex="0" role="region" [attr.aria-label]="'Your figures for question ' + (i + 1)">
+                  <table>
+                    <thead><tr><th scope="col"><span class="sr">Consideration</span></th>@for (o of c.options; track o.id) { <th scope="col">{{ o.name }}@if (o.id === c.current) { <span class="tag">what you have</span> }</th> }</tr></thead>
+                    <tbody>@for (r of c.table; track r.criterion.id) { <tr><th scope="row">{{ r.criterion.name }}</th>@for (o of c.options; track o.id) { <td [class.unknown]="!r.cells[o.id] || r.cells[o.id].status === 'unknown'">{{ cell(r.cells[o.id], r.criterion.kind) }}</td> }</tr> }</tbody>
+                  </table>
+                </div>
+              }
+              @for (l of e.visuals.lines; track $index) { <p><strong>{{ l.name }}:</strong> {{ l.facts }}</p> }
               @for (l of c.conclusion; track $index) { <p>{{ l }}</p> }
               <p class="muted small">Worked out only from figures you gave.</p>
             </section>
