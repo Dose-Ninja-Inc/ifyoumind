@@ -126,7 +126,7 @@ Also added: an instruction to keep replies under about 600 words, to reduce the 
 
 **Unchanged:** founder-only access, verified sign-in, consent, quotas, the $1 monthly cap, output limits, accounts and databases. No new service.
 
-**Verification (local):** assistant engine tests 32/32 including the reported dialogue and direction rules; history selection 2/2 (`node --test test/assist-history.test.mjs`, not in CI); foundation suite 159/159; quota emulator 4/4; full browser suite 285 passed, 15 skipped (includes the reported dialogue on desktop and mobile with axe); production build and lint of assistant files pass. The dialogue is reconstructed from issue #157; the model is simulated.
+**Verification (local):** assistant engine tests 32/32 including the reported dialogue and direction rules; history selection 2/2 (`test/assist-history.test.mjs`, part of the CI fast web tests); foundation suite 159/159; quota emulator 4/4; full browser suite 285 passed, 15 skipped (includes the reported dialogue on desktop and mobile with axe); production build and lint of assistant files pass. The dialogue is reconstructed from issue #157; the model is simulated.
 
 **Release, if authorized:** deploy `assistDecision` (RELEASE.md §11, after this is merged into the PR #148 branch), then the page. The function alone stops the question being offered as a button; the answer box needs the page. Either old/new pairing keeps working, except that the old function rejects a one-character answer.
 
