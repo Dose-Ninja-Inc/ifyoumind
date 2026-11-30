@@ -1,0 +1,154 @@
+# Founder-only decision assistant: release proposal and runbook
+
+**Status:** prepared and tested; **nothing applied**.
+- No IAM change, no new database, no function deployed, no Hosting change.
+- PR #148 and the frontend branch are not merged.
+
+**Founder decisions (2026-11-30):**
+- dedicated least-privilege runtime account (Option A);
+- founder-only, verified, default-deny allowlist;
+- explicit consent;
+- 6 a day and $1 a month;
+- not discoverable;
+- nothing else changes.
+
+**Provider/agent:** Anthropic / Claude Code.
+
+## 1. Frozen candidate
+| Part | Source | Evidence |
+|---|---|---|
+| Backend (`assistDecision`) | PR #148 branch `claude/decision-assistant-prototype` at **`dca4423c`** | Functions unit tests; emulator integration; firebase-functions loader discovery |
+| Frontend | branch `claude/assist-founder-frontend` at **`48b9f3b3`** = `origin/master` (`58511b4c`) + 7 files, byte-identical to `dca4423c` | Production build: 89 files, manifest sha256 `294b267c2f1e8eaf…` |
+| Quota database rules | `firestore.ai-assistant.rules` (deny all clients), deployed only via `firebase.assist-release.json` | Emulator rules test |
+
+**Frontend against the live site** (version `313280cfec280f6b`, built from `5ab80a31`, whose frontend equals master's):
+- 58 files are identical, including the global stylesheet `styles-YP7HHEPP.css`;
+- 6 HTML pages change only in their bundle references (checked after normalising bundle hashes);
+- 25 new hashed JS bundles; nothing removed.
+
+### Tests on the frozen candidate (2026-11-30)
+| Suite | Result |
+|---|---|
+| Full authenticated Playwright suite (`npm run test:e2e`, desktop and mobile, emulators) | **283 passed, 0 failed** (15 skipped by the suite's own conditions), including the assistant journey with axe at each step |
+| Foundation (`npm run test:foundation`: Functions unit tests, intelligence rules, organisations integration) | **Functions 138/138**, rules 9/9, organisations 5/5 |
+| Assistant emulator integration (`npm run test:assist-prototype`) | **3/3** |
+| Evaluation and quota rules, including `ai-assistant` deny-all, plus quota-database persistence (emulator) | **6/6** |
+| Production frontend build (frontend candidate) | Success; compared with live as above |
+| Lint (assistant code and page) | Clean |
+| Secret scan (source, scripts, docs) | No secrets |
+| `verify.mjs before` (read-only, live project) | All checks pass: the function is not deployed, the account and database don't exist, no new bindings, `OPENAI_API_KEY` accessor is compute only, 35 functions, Hosting `313280cfec280f6b` |
+| Angular unit tests (`ng test`, Karma) | **Pre-existing failure on master**, unrelated to this work: `profile-flow.spec.ts` imports a removed `profile.component`, plus two spec type errors |
+
+## 2. Exact production changes
+| # | Change | Why it is least privilege |
+|---|---|---|
+| 1 | **Create Firestore database `ai-assistant`** (Native, `nam5`), holding only the assistant's quota counters | `roles/datastore.user` grants create, read, update, delete and list on every document in any database it covers. Read-only role inspection on 2026-11-30 confirmed `datastore.entities.*` on the bound database. Binding it to `(default)` would expose all product and customer data, so the counters move to their own database. |
+| 2 | **Deploy deny-all rules** to `ai-assistant` | Browser clients get nothing; only the Admin SDK (IAM) can write. |
+| 3 | **Create service account `ifyoumind-ai-runtime`** | Its own identity, with no keys. |
+| 4 | **Secret binding:** `roles/secretmanager.secretAccessor` on `OPENAI_API_KEY` **only** | The role holds `secretmanager.versions.access` plus project metadata read (inspected), bound on one secret, not the project. |
+| 5 | **Project binding:** `roles/datastore.user` **with IAM condition** `resource.name == "projects/ifyoumind-473fe/databases/ai-assistant"` | Firestore supports per-database IAM conditions; without one, a binding covers every database. The console ignores these conditions, so they're verified as the account itself (step 6), not by role name. |
+| 6 | **Deploy `assistDecision`** only, running as `ifyoumind-ai-runtime`, with only the OpenAI secret, 1 instance and a 20 s timeout | The function is exported only when the full release environment is present (fail-closed, tested). |
+| 7 | **Hosting:** publish the `/assist` page (frontend branch) | No navigation link; `noindex,nofollow`; the server enforces the allowlist. |
+
+**Not changed:**
+- the compute account's existing access (`explainDecisionReport` uses it; a later, separate change);
+- the `(default)` database rules;
+- the other 35 functions, Stripe, billing and customer data;
+- the production workflow, which deploys an explicit function list and never writes the assistant's keys.
+
+## 3. Runbook (run in order, only on release authorization)
+Run from a clean worktree of PR #148 at `dca4423c`, logged in as the founder (`firebase login`, `gcloud auth login`; project Owner). Set `P=ifyoumind-473fe` and `SA=ifyoumind-ai-runtime@$P.iam.gserviceaccount.com`.
+
+**0. Pre-flight (read-only):**
+```
+node scripts/assist-release/verify.mjs before        # must print "All checks passed"
+```
+
+**1–2. Quota database and deny-all rules:**
+```
+gcloud firestore databases create --database=ai-assistant --location=nam5 --type=firestore-native --project=$P
+rm -rf .firebase && npx firebase-tools@13.35.1 deploy --config firebase.assist-release.json --only firestore --project $P --non-interactive
+```
+- `firebase.assist-release.json` lists only `ai-assistant`, so the `(default)` rules are not redeployed.
+- **If the CLI rejects the per-database config:** create the ruleset from `firestore.ai-assistant.rules` and release it as `cloud.firestore/ai-assistant` through the Firebase Rules API. `verify.mjs after` checks the result either way.
+
+**3–5. Identity and the two bindings:**
+```
+gcloud iam service-accounts create ifyoumind-ai-runtime --project=$P --display-name="ifYouMind AI runtime (OpenAI + assistant quota only)"
+gcloud secrets add-iam-policy-binding OPENAI_API_KEY --project=$P --member=serviceAccount:$SA --role=roles/secretmanager.secretAccessor
+gcloud projects add-iam-policy-binding $P --member=serviceAccount:$SA --role=roles/datastore.user \
+  --condition='expression=resource.name == "projects/ifyoumind-473fe/databases/ai-assistant",title=ai-assistant-only,description=Decision assistant quota database only'
+```
+
+**6. Prove least privilege as the account itself** (temporary grant, removed straight after):
+```
+gcloud iam service-accounts add-iam-policy-binding $SA --project=$P --member=user:<founder-login-email> --role=roles/iam.serviceAccountTokenCreator
+node scripts/assist-release/least-privilege-check.mjs
+gcloud iam service-accounts remove-iam-policy-binding $SA --project=$P --member=user:<founder-login-email> --role=roles/iam.serviceAccountTokenCreator
+```
+As the runtime account, it confirms:
+- it can read `ai-assistant`;
+- it is refused (403) on `(default)` for reading organisations, users, ideas and evaluation collections, and for writing;
+- `testIamPermissions` on every secret shows only `versions.access` on `OPENAI_API_KEY`, and it can't list secrets;
+- no sensitive project permissions (`setIamPolicy`, `actAs`, token or key creation, function, Cloud Run or Hosting updates, Auth users, storage);
+- no storage access on any bucket.
+
+It never reads a secret value. **Any FAIL means roll back.**
+
+**7. Deploy the function** (environment file written only for this command, then deleted):
+```
+cat > functions/.env.ifyoumind-473fe <<EOF
+ENABLE_DECISION_ASSISTANT=true
+DECISION_ASSISTANT_ENROLLMENT=<founder Firebase Auth uid>
+ASSIST_QUOTA_DATABASE=ai-assistant
+ASSIST_AI_RUNTIME_SERVICE_ACCOUNT=ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com
+EOF
+rm -rf .firebase && npx firebase-tools@13.35.1 deploy --only functions:assistDecision --project $P --non-interactive
+rm functions/.env.ifyoumind-473fe
+node scripts/assist-release/verify.mjs after --hosting-version 313280cfec280f6b
+```
+`verify.mjs after` checks:
+- the account exists; its **only** grants are the conditional Firestore role and the one secret;
+- no keys, and no token-creator grant left over;
+- `ai-assistant` rules deny all;
+- the function runs as the account, binds only `OPENAI_API_KEY`, with 1 instance and 20 s;
+- the full environment is present, with exactly one person enrolled;
+- an unauthenticated call returns 401 `UNAUTHENTICATED`;
+- the 35 existing functions and Hosting are unchanged.
+
+**8. Publish the page.** Recommended: merge `claude/assist-founder-frontend` to master. The existing Hosting workflow builds, manifests, deploys Hosting only and verifies every live file. Then run `verify.mjs after --hosting-version <new id>`.
+
+The alternative is a CLI Hosting-only deploy of the verified build. It is not recommended, because the next master Hosting deploy would replace it.
+
+**9. Founder smoke test:**
+- Sign in, open `/assist`, tick consent, ask a real question, make one correction, answer the question, and read the result.
+- A different verified test account sees "isn't open to this account yet".
+- Function logs (`assistdecision` service) contain only platform request lines: no question, context or pasted text.
+- The `ai-assistant` counters show `dayCount` 1 and a hashed user document. The `(default)` database has no `internalDecisionAssistant` documents.
+
+## 4. Founder-only access, quotas and privacy (as deployed)
+- **Access:** verified Firebase sign-in on the page and the server; the server allowlist `DECISION_ASSISTANT_ENROLLMENT` holds exactly the founder's uid (at most 10; empty means off); explicit versioned consent on every call; the page is unlisted and `noindex`.
+- **Spend:** a transactional reservation before any model call, capped at 6 a day per person, 50 a day overall, 600 a month and $1 a month (1,600 µ$ reserved per call). Answers and corrections never call the model. Expected cost is about $0.0002–0.0003 per question.
+- **Privacy:**
+  - **OpenAI request:** `store: false`, no tools, bounded tokens.
+  - **ifYouMind storage:** no question, context or pasted text stored; counters are kept under a SHA-256 of the uid, in a database no client can read.
+  - **Logs:** no request content.
+
+## 5. Rollback (fastest first; each step independent)
+1. **Kill switch:** `npx firebase-tools@13.35.1 functions:delete assistDecision --region us-central1 --project $P --force`. The page then shows "unavailable"; nothing else is affected.
+2. **Page:** revert the frontend merge on master (the workflow redeploys), or roll back to Hosting version `313280cfec280f6b` with `firebase hosting:clone ifyoumind-473fe:313280cfec280f6b ifyoumind-473fe:live`.
+3. **IAM:**
+   - `gcloud projects remove-iam-policy-binding $P --member=serviceAccount:$SA --role=roles/datastore.user --condition=...`
+   - `gcloud secrets remove-iam-policy-binding OPENAI_API_KEY --member=serviceAccount:$SA --role=roles/secretmanager.secretAccessor`
+   - `gcloud iam service-accounts delete $SA`
+4. **Database** (counters only): `gcloud firestore databases delete --database=ai-assistant --project=$P`.
+5. `node scripts/assist-release/verify.mjs before` passes again.
+
+## 6. Open items for the release decision
+1. **Founder uid:** needed for the allowlist (Firebase console → Authentication). It's not recorded in the repository.
+2. **Founder login email:** needed for the temporary token-creator grant in step 6, unless the founder prefers to skip the as-the-account check. Not recommended, since it's the only proof beyond role names.
+3. **Logging permission:** the account gets no `roles/logging.logWriter`. Cloud Run should still collect its standard output; if function logs don't appear after step 7, add `roles/logging.logWriter`, which grants only `logging.logEntries.create` and `.route` (inspected).
+4. **Per-database rules deploy syntax:** if CLI 13.35.1 rejects it, use the Rules API fallback in step 1–2.
+5. **Compute account:** it keeps its existing access to `OPENAI_API_KEY`, which `explainDecisionReport` uses. Moving that function to the runtime account is a separate, later change.
+6. **Callable invocation:** Firebase callables are invocable over HTTPS by design; access is enforced in the function (sign-in, verification, allowlist, consent). App Check is not enforced and is optional for later.
+7. **Unmeasured fixes:** the three post-Evaluation 4 fixes haven't been checked by a real-model run; founder use is their first real test.
