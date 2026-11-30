@@ -258,7 +258,7 @@ node scripts/assist-release/verify.mjs after --hosting-version 9298f522ade9d413 
 
 # 2. Page. Merging deploys Hosting only, through the existing workflow, which verifies every live file.
 gh pr ready 154 && gh pr merge 154 --merge --match-head-commit e87262ee462d244599aeba4dea50fb502613ff65
-gh run watch "$(gh run list --workflow firebase-hosting.yml --branch master --limit 1 --json databaseId --jq '.[0].databaseId')" --exit-status
+gh run watch "$(gh run list --workflow firebase-hosting.yml --branch master --limit 1 --json databaseId --jq '.[0].databaseId')" --exit-status   # check first that this run's headSha is the merge commit
 
 # 3. Final check with the new Hosting version id from the release.
 node scripts/assist-release/verify.mjs after --hosting-version <new id> --timeout 60 --others-sha $OTHERS
@@ -272,6 +272,7 @@ Roll back **both** halves together.
 4. No IAM, database or data change to undo.
 
 ### 8.6 Founder smoke test (6 questions a day; the day resets at 00:00 UTC, 4 pm Pacific)
+**Timing:** the 2026-11-30 UTC day already had at least 4 questions counted from the earlier smoke test (§7), so start after 4 pm Pacific on 2026-11-30.
 1. "Why should I upgrade my MacBook Air M2?"
 2. Follow-up: "I mainly use it for software development, and it has 16 GB of memory."
 3. "Is SELECT worth adding if I already have FoundersCard Elite at $595 per year?"
