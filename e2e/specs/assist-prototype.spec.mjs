@@ -57,7 +57,9 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     const add = page.getByRole('article').first();
     await expect(add.getByRole('heading', { level: 2 })).toContainText('already have FoundersCard Elite');
     await expect(add.getByText('From what you told me: “grandfathered rate of $595 a year”')).toBeVisible();
-    await expect(add.getByRole('region', { name: 'Your figures for question 1' })).toContainText('$595 a year');
+    await expect(add).toContainText('FoundersCard Elite: annual fee $595 a year');   // one figure is a sentence, not a table
+    await expect(add.getByRole('table')).toHaveCount(0);
+    await expect(add.getByRole('figure')).toHaveCount(0);
     await page.screenshot({ path: `test-results/assist-prototype/personal-${info.project.name}.png`, fullPage: true });
     await expectAccessible(page);
 
