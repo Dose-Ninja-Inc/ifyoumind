@@ -102,7 +102,7 @@ Also added: an instruction to keep replies under about 600 words, to reduce the 
 **Known limits:** no research; only the last 4 turns are carried; an amount the assistant derives itself (for example a monthly equivalent) is removed, along with its sentence.
 
 ## 7. Conversation direction (issue #157), 2026-11-30
-**Provider/agent:** Anthropic / Claude Code (Sonnet 5.5). Branch `claude/assist-direction-fix`. **Not deployed.**
+**Provider/agent:** Anthropic / Claude Code (Sonnet 5.5). Branch `claude/assist-direction-fix`. **Deployed 2026-11-30** (RELEASE.md §12); founder verification pending.
 
 **Founder-observed defect:** with Elite held at a grandfathered $595 a year and SELECT being considered, "What Select price were you quoted?" was sent as the person's own message, and the reply said no price had been given.
 

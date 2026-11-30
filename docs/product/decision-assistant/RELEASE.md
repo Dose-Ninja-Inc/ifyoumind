@@ -394,7 +394,7 @@ node scripts/assist-release/verify.mjs after --hosting-version 2306dbb49121ddf2 
 **Source note:** the live function is built from `be19c4e8` on `claude/assist-founder-limit` (PR #155, not merged). Until it is merged into PR #148's branch, deploying from that branch would return the founder to 6.
 
 ## 11. Standing deploy procedure for `assistDecision` (current from 2026-11-30)
-**Needs the founder's authorization for each deploy.** Live now: revision `assistdecision-00005-wug`, built from `be19c4e8`.
+**Needs the founder's authorization for each deploy.** Live now: revision `assistdecision-00006-vaw`, built from `aec188b9` (§12).
 
 **Source:** `claude/decision-assistant-prototype` at or after merge `1482a5428d8b82d89070dc149fb8f6c8a539c773` (PR #155). Before deploying, `functions/src/assist/assist-request.ts` must contain `userDayLimit` and `founderDay: 20`.
 
@@ -405,7 +405,7 @@ P=ifyoumind-473fe
 # From a clean worktree of the commit being released, after npm ci in the root and in functions/.
 npm --prefix functions test
 grep -q 'founderDay: 20' functions/src/assist/assist-request.ts || echo "STOP: no founder allowance in this source"
-HOSTING=<current live Hosting version>     # 2306dbb49121ddf2 as of 2026-11-30
+HOSTING=<current live Hosting version>     # ec1cf353a993ff78 as of 2026-11-30 (§12)
 node scripts/assist-release/verify.mjs after --hosting-version $HOSTING --founder-allowance   # --timeout defaults to 60
 
 ENROLL=$(gcloud functions describe assistDecision --gen2 --region us-central1 --project $P --format='value(serviceConfig.environmentVariables.DECISION_ASSISTANT_ENROLLMENT)')
@@ -419,3 +419,25 @@ node scripts/assist-release/verify.mjs after --hosting-version $HOSTING --founde
 - Add `--others-sha <fingerprint>` (printed by the first run) to the second run to prove no other function changed.
 - Enrolling anyone else needs a revised procedure: this one assumes exactly one person.
 - **Removing the allowance** is a deliberate act: deploy without the `DECISION_ASSISTANT_FOUNDER` line and verify without the flag (§10 rollback).
+
+## 12. Conversation-direction release (issue #157), 2026-11-30
+**Authorization:** founder "Issue #157 Founder-Only Release Authorization". **Provider/agent:** Anthropic / Claude Code (Sonnet 5.5). **Status:** deployed; **not yet verified in a signed-in conversation.**
+
+| Item | Value |
+|---|---|
+| Reviewed change | PR #158 head `d82d8d89`; merged into this branch as `aec188b9` (merged tree identical to the reviewed one) |
+| Function | `assistDecision` revision `assistdecision-00006-vaw` from `aec188b9`, 2026-11-30 18:47 UTC; only function deployed |
+| Page | PR #159 (head `1a3dd393`, five files identical to `aec188b9`); `master` `7dc77b6f`; Hosting `ec1cf353a993ff78`; workflow run 46492457351 |
+| Not released | PR #156 (visuals) |
+
+**Gates before deploy:** no drift (`master` `d64c14ab`, this branch `de72f598`, live revision 00005-wug); production baseline all PASS. On the merge commit: functions 159/159, history 2/2, foundation suite pass, quota emulator 4/4, browser 285 passed / 15 skipped.
+**Hosted CI:** GitHub did not run checks on this branch at deploy time, because it conflicted with `master` in the four assistant page files. On PR #159, build and Hosting checks passed. QA attempt 1: 14 known screenshot failures **plus one** (`registration.spec.mjs` sign-up verification, mobile, ended on the sign-in page). It passed 15/15 repeated locally on the release source, and attempt 2 passed it, leaving only the 14. Treated as an intermittent test, unrelated to the assistant page; root cause not established.
+**After deploy:** `verify.mjs after --founder-allowance` all PASS; other 35 functions' fingerprint unchanged (`ed484a85…`); runtime account grants, environment variable names, secret version, memory, instance and timeout settings, and invoker unchanged; limits in source unchanged (6/day, founder 20/day, 50/day, 600/month, $1); counters not reset (10 for the day). `/`, `/pricing`, `/register`, `/privacy-policy`, `/assist` (signed out) read identically before and after with no page errors; ten public paths return 200.
+
+**Rollback** (not exercised)
+- **Page:** Firebase Hosting release history → roll back to `2306dbb49121ddf2`, then revert `7dc77b6f` on `master`, or the next push publishes it again.
+- **Function:** redeploy from `be19c4e8` with §11 (keeps the founder allowance).
+- Either can be done alone. A newer page with the older function only fails on a one-character answer.
+- Kill switch: `firebase functions:delete assistDecision --region us-central1 --project ifyoumind-473fe --force`.
+
+**Founder acceptance (open):** on `/assist`, ask the FoundersCard versus SELECT question with the $595 rate. Check that the assistant's question has its own answer box, that answering moves the decision forward, and that it does not repeat what you already said.
