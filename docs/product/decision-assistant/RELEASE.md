@@ -312,5 +312,8 @@ Roll back **both** halves together.
 | Live checks (15:24:48) | `/assist` 200, `noindex,nofollow`, not in the sitemap, not linked from the homepage; `/`, `/pricing`, `/think/`, `/discover/`, `/privacy-policy` 200; new page text present |
 | Real-model smoke test (§8.6) | **Pending.** Waits for the allowance reset at 00:00 UTC on 2026-12-01 (4 pm Pacific, 2026-11-30) |
 
+**Allowance (read 2026-11-30, after release):** the UTC day's counter is 6 of 6 and November's is 6, so no question can be asked before the reset. The only requests since the deploy are the three unauthenticated probes (401).
+**Rollback readiness:** `de81cf11` installs and builds from a clean worktree; Hosting version `9298f522ade9d413` is still `FINALIZED`.
+
 **Rollback targets now:** function source `de81cf11` (was revision `00003-jej`, 20 s); Hosting `9298f522ade9d413`; revert merge `d64c14ab`. Kill switch unchanged (§8.5).
 **Not changed:** IAM, secrets, databases, rules, access list, daily and monthly limits, billing, pricing, public access, services.
