@@ -69,7 +69,7 @@ if (mode === 'before') {
   check(keys.length === 0, 'no user-managed keys on the runtime account');
   // Database: exists, deny-all rules for clients.
   check(dbStatus === 200, `database ${DB} exists`);
-  const rel = (await get(`https://firebaserules.googleapis.com/v1/projects/${P}/releases/cloud.firestore%2F${DB}`)).body;
+  const rel = (await get(`https://firebaserules.googleapis.com/v1/projects/${P}/releases/cloud.firestore/${DB}`)).body;
   const rs = rel.rulesetName ? (await get(`https://firebaserules.googleapis.com/v1/${rel.rulesetName}`)).body : {};
   const src = rs.source?.files?.[0]?.content ?? '';
   check(/allow read, write: if false;/.test(src) && !/allow[^;]*if true/.test(src), `${DB} rules deny every client`);
