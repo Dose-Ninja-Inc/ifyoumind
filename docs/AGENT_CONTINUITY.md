@@ -55,7 +55,14 @@ Evaluation history, reported by Claude:
 - **Least privilege, verified rather than taken from role names:** `roles/datastore.user` grants create, read, update, delete and list on every document in the database it's bound to. So the quota counters move to a new `ai-assistant` database, and the account gets `datastore.user` only with an IAM condition for that database, plus `secretAccessor` on `OPENAI_API_KEY` only.
 - `scripts/assist-release/least-privilege-check.mjs` proves this **as the account** during release, including 403 on `(default)` and no other secrets or buckets.
 - **Fail-closed:** `assistDecision` is exported for deployment only with the full release environment (tested). Without it, nothing is exposed; `verify.mjs before` passes today.
-- **Release authorization still required** for production IAM, the database and rules, the function deploy and publishing the page. Open items: founder uid, founder login for the temporary as-the-account check, and logging permission if function logs don't appear.
+- **Release gate (2026-11-30, read-only): passed.**
+  - No organisation; no broad or public project grants, so nothing is inherited.
+  - Quota isolated in `ai-assistant`.
+  - Founder account and operator (Owner) resolved privately, not recorded.
+  - Rollback is isolated to the assistant.
+  - Live assets preserved (0 removed; Hosting config differs only by the `assist` rewrite).
+  - No drift from master `58511b4c`.
+- **Remaining before release:** `gcloud auth login` as the operator, and explicit release authorization. The logging permission is added only if function logs don't appear.
 
 ## Active growth, SEO and public measurement
 
