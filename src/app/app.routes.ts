@@ -76,6 +76,12 @@ export const routes:Routes=[
     canActivate:[authGuard],
     loadComponent:()=>import('./intelligence/data-canvas.component').then(m=>m.DataCanvasComponent),
   },
+  {
+    // Founder-only decision assistant (private preview): verified sign-in here; the server enforces the allowlist.
+    path:'assist',
+    canActivate:[authGuard],
+    loadComponent:()=>import('./assist/assist.component').then(m=>m.AssistComponent),
+  },
   {path:'privacy-policy',component:PrivacyPolicyComponent},
   {path:'terms-of-conduct',component:TermsOfConductComponent},
   ...legacyRedirects,
