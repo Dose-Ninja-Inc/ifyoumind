@@ -1,5 +1,20 @@
 # ifYouMind — Current development status
 
+## November 30, 2026 — Founder-only decision assistant prototype (built locally; not deployed)
+
+**Status:** committed on PR #148 (`3bf5156e`, docs `c1dd9a11`). Cross-agent summary in `docs/AGENT_CONTINUITY.md` (PR #149, `d4913f9e`).
+- **Basis:** the founder's exception to Evaluation 4's 13/16 threshold, for a founder-only prototype only. Results unchanged.
+- **Built:**
+  - `/assist`: consent, what was understood plus corrections, one question, comparison with provenance, revise;
+  - the `assistDecision` callable, exported only in the emulator;
+  - a local preview with a simulated model.
+- **Tests:** Functions 138/138; emulator integration 3/3; Playwright 6/6 (axe); rules and persistence 4/4.
+- **Not done (needs authorization):**
+  - deployment of `assistDecision`;
+  - identity choice (dedicated account, which is an IAM change, or the existing compute account);
+  - the Hosting route.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 30, 2026 — Decision assistant: readiness decision and post-evaluation blockers (no new paid run)
 
 **Status:** committed on PR #148 (`eb42ecc5`, `a5401d3f`); not deployed.
