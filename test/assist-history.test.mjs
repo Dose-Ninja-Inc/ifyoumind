@@ -1,7 +1,12 @@
-// What a long conversation sends back:  node --test test/assist-history.test.mjs  (Node 22.18+)
+// What a long conversation sends back. Compiled here because CI runs Node 20, which can't import TypeScript.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { historyToSend } from '../src/app/assist/history.ts';
+import fs from 'node:fs';
+import ts from 'typescript';
+
+const source = fs.readFileSync(new URL('../src/app/assist/history.ts', import.meta.url), 'utf8');
+const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { historyToSend } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 
 const turn = (question, extra = {}) => ({ question, understood: 'u', ...extra });
 
