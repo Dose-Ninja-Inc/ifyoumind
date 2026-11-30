@@ -1,10 +1,12 @@
 import { Component, ElementRef, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit } from '@angular/core';
 import { AssistResult, AssistService, Cell, CompanionView, Inputs, Point, PreviewExample, Turn } from './assist.service';
+import { historyToSend } from './history';
 
 // Founder-only decision companion: Ask -> Understand -> Reason -> Explain -> Explore.
 // The person asks in their own words; the answer leads, every point says where it comes from, and follow-ups continue
 // the conversation. Earlier turns live only in this page and are sent back for context; nothing is saved.
-interface Entry { question: string; view: CompanionView }
+/** `answered`: the assistant's question that `question` replied to, when it was an answer rather than a new question. */
+interface Entry { question: string; view: CompanionView; answered?: string }
 const MESSAGES: Record<string, string> = {
   disabled: 'The decision assistant isn’t open to this account yet. It’s a private preview for invited people only.',
   limit: 'You’ve reached today’s limit for questions. Please come back tomorrow.',
@@ -25,6 +27,8 @@ export class AssistComponent implements OnInit {
   status = '';
   message = '';
   followUp = '';
+  reply = '';
+  replyError = '';
   examples: PreviewExample[] = [];
   simulated = false;
   /** This conversation, in this browser only. */
@@ -42,29 +46,45 @@ export class AssistComponent implements OnInit {
     await this.send(this.inputs, []);
   }
 
+  /** The person's own question or correction, including a tapped suggestion. */
   async askFollowUp(text = this.followUp) {
-    this.error = '';
+    this.error = ''; this.replyError = '';
     if (text.trim().length < 2) { this.error = 'Write your follow-up first.'; return; }
-    const history: Turn[] = this.entries.map(e => ({ question: e.question, understood: e.view.understood,
-      ...(e.view.question ? { asked: e.view.question } : {}), ...(e.view.recommendation.verdict ? { told: e.view.recommendation.verdict } : {}) }));
-    await this.send({ ...this.inputs, question: text.trim() }, history);
+    await this.send({ ...this.inputs, question: text.trim() }, this.history(false));
   }
 
-  private async send(inputs: Inputs, history: Turn[]) {
+  /** The person's answer to the assistant's question. The question itself is never sent as their words. */
+  async answerQuestion(text = this.reply) {
+    this.error = ''; this.replyError = '';
+    const asked = this.entries.at(-1)?.view.question;
+    if (!asked) return;
+    if (!text.trim()) { this.replyError = 'Write your answer first.'; return; }
+    await this.send({ ...this.inputs, question: text.trim() }, this.history(true), asked);
+  }
+
+  private history(replying: boolean): Turn[] {
+    const turns: Turn[] = this.entries.map(e => ({ question: e.question, understood: e.view.understood,
+      ...(e.view.question ? { asked: e.view.question } : {}), ...(e.view.recommendation.verdict ? { told: e.view.recommendation.verdict } : {}),
+      ...(e.answered ? { answered: e.answered } : {}) }));
+    if (replying) turns[turns.length - 1] = { ...turns[turns.length - 1], replying: true };
+    return historyToSend(turns);
+  }
+
+  private async send(inputs: Inputs, history: Turn[], answered?: string) {
     this.working = true; this.status = 'Thinking it through…';
     try {
       const r: AssistResult = history.length ? await this.api.followUp(inputs, history) : await this.api.start(inputs);
       if (r.preview === 'simulated') this.simulated = true;
       if (r.state !== 'ok' || !r.answer) { this.message = MESSAGES[r.state] ?? MESSAGES['unavailable']; this.status = this.message; return; }
-      this.entries = [...this.entries, { question: inputs.question, view: r.answer }];
-      this.followUp = ''; this.message = ''; this.status = 'Answer ready.';
+      this.entries = [...this.entries, { question: inputs.question, view: r.answer, ...(answered ? { answered } : {}) }];
+      this.followUp = ''; this.reply = ''; this.message = ''; this.status = 'Answer ready.';
       afterNextRender(() => this.turnHeadings?.last?.nativeElement.focus(), { injector: this.injector });
     } catch {
       this.message = MESSAGES['unavailable']; this.status = this.message;
     } finally { this.working = false; }
   }
 
-  startAgain() { this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.message = ''; this.status = ''; }
+  startAgain() { this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.reply = ''; this.replyError = ''; this.message = ''; this.status = ''; }
 
   // ---------- presentation ----------
   source(p: Point): string {
