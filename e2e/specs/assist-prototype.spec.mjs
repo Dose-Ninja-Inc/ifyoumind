@@ -47,7 +47,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Explore: a suggested follow-up continues the conversation with the earlier turn as context.
     await page.getByRole('button', { name: 'What would I notice day to day with a newer model?' }).click();
     await expect(page.getByRole('article')).toHaveCount(2);
-    expect(calls.at(-1).history).toEqual([{ question: 'Why should I upgrade my MacBook Air M2 to a more modern version?', understood: expect.any(String) }]);
+    expect(calls.at(-1).history).toEqual([{ question: 'Why should I upgrade my MacBook Air M2 to a more modern version?', understood: expect.any(String), told: expect.stringContaining('Keep your M2') }]);   // the view travels with the follow-up
 
     // Personal circumstances: what they already have changes the question; their own figure is shown and sourced.
     await page.getByRole('button', { name: 'Start a new question' }).click();
