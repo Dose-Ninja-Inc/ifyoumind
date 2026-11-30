@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, CallableRequest } from 'firebase-functions/v2/https';
-import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Inputs, Validated, analyze, requestFrame, validateFrame } from './decision-assistant';
+import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Inputs, Validated, analyze, needMoreAnalysis, requestFrame, validateFrame } from './decision-assistant';
 
 /** About $0.0016 reserved per call; $1 a month in total. Prices follow the existing explanation estimate. */
 export const ASSIST_QUOTA = { userDay: 6, globalDay: 50, globalMonth: 600, reservedMicroUsd: 1_600, monthlyMicroUsd: 1_000_000 } as const;
@@ -48,7 +48,7 @@ export interface AssistDeps {
   enabled: (uid: string) => boolean;
   readKey: () => string;
   reserve: (uid: string) => Promise<boolean>;
-  generate: (inputs: Inputs, key: string) => Promise<(Validated & { usage: unknown }) | null>;
+  generate: (inputs: Inputs, key: string) => Promise<(Validated & { usage: unknown }) | { rejected: true; usage: unknown } | null>;
 }
 const text = (v: unknown, max: number) => typeof v === 'string' && v.length <= max ? v : null;
 
@@ -81,6 +81,7 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   try {
     const result = await deps.generate(inputs, key);
     if (!result) return { state: 'unavailable' };   // no raw provider content is ever returned or logged
+    if ('rejected' in result) return { state: 'ok', source: 'model', frame: null, analysis: needMoreAnalysis(), usage: result.usage };
     return { state: 'ok', source: 'model', frame: result.frame, analysis: analyze(result, answers), usage: result.usage };
   } catch {
     return { state: 'unavailable' };

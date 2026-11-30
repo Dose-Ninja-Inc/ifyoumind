@@ -347,6 +347,39 @@ test('the run fits the function timeout: no call starts unless it can finish bef
   assert.equal(s.stopped.reason, 'time_before_generation'); assert.equal(gen, 0);
 });
 
+test('post-evaluation blockers: habits, cancelling as ownership, and a question instead of nothing (no protection weakened)', async () => {
+  const score = (id, f) => E.scoreCase(byId(id), envelope(f));
+  // d14 / d04 shapes: a stated habit is what the person does now.
+  assert.equal(A.doesNow('taking the bus every day'), true);
+  assert.equal(A.doesNow('I mow about twice a month'), true);
+  // ...but a wish or plan is not.
+  assert.equal(A.doesNow('A clean takes about 4 hours and I would want one every week'), false);
+  assert.equal(A.doesNow('thinking of going twice a month'), false);
+  let o = score('d14-informal', { ...clone(GOLD['d14-informal']), kind: 'add_or_switch', intent: 'replace', current: 'bus', current_quote: 'taking the bus every day', current_basis: 'does_now' });
+  assert.equal(o.accepted, true, o.failures.join(','));
+  o = score('d04-mow-myself', { ...clone(GOLD['d04-mow-myself']), current_quote: 'I mow about twice a month' });
+  assert.equal(o.ok, true, o.failures.join(',')); assert.ok(!o.failures.includes('interpret:wrong_current'));
+  // d02 shape: cancelling a named thing in the person's own question implies having it.
+  o = score('d02-ditch-add-on', { ...clone(GOLD['d02-ditch-add-on']), current_quote: 'the roadside help add-on on my car insurance', current_basis: 'owns' });
+  assert.equal(o.ok, true, o.failures.join(','));
+  // ...unless the question is about someone else's.
+  const other = { question: 'Should my sister cancel her gym membership?', context: '', pasted: '' };
+  const v = A.validateFrame({ ...clone(GOLD['d09-let-it-go']), options: [{ id: 'gym', name: 'gym membership', quote: 'cancel her gym membership', source: 'question' }], current: null, current_quote: null, current_basis: null, evidence: [], personal_facts: [] }, other);
+  assert.equal(v, null, 'no ownership is inferred for someone else, so a keep-or-cancel frame is refused');
+  // A refused reading is a question to the person, not "unavailable"; provider failures are still "unavailable".
+  const R = require('../lib/assist/assist-request');
+  const auth = { uid: 'u1', token: { email_verified: true } }, c = byId('d13-annual-plan');
+  const data = { consent: A.ASSIST_CONSENT, ...c.inputs };
+  const deps = { enabled: () => true, readKey: () => 'k', reserve: async () => true, generate: async inputs => A.parseFrameResponse(envelope({ ...clone(GOLD['d13-annual-plan']), options: [{ id: 'm', name: 'monthly plan', quote: 'The app is $8 a month', source: 'context' }, GOLD['d13-annual-plan'].options[1]] }), inputs) };
+  const r = await R.assistDecisionRequest({ auth, data }, deps);
+  assert.equal(r.state, 'ok'); assert.equal(r.frame, null); assert.equal(r.analysis.route, 'clarify');
+  assert.equal(r.analysis.clarification.question, 'Tell me a bit more: what are the options you’re choosing between?');
+  assert.ok(r.usage.inputTokens > 0);
+  assert.deepEqual(await R.assistDecisionRequest({ auth, data }, { ...deps, generate: async () => null }), { state: 'unavailable' });
+  // The invented name itself is still rejected by grounding.
+  assert.equal(score('d13-annual-plan', { ...clone(GOLD['d13-annual-plan']), options: [{ id: 'm', name: 'monthly plan', quote: 'The app is $8 a month', source: 'context' }, GOLD['d13-annual-plan'].options[1]] }).accepted, false);
+});
+
 test('evaluation requests: only the output ceiling differs from production; counting sends only documented fields', () => {
   const c = EVAL_SUITE[0], prod = JSON.parse(A.frameRequestBody(c.inputs)), ev = JSON.parse(E.evalRequestBody(c.inputs));
   assert.equal(prod.max_output_tokens, 1200); assert.equal(ev.max_output_tokens, 800);

@@ -148,8 +148,13 @@ export function instructionLike(quote: string): boolean {
 
 /** "Keep cleaning the house myself", "I still drive", "what we do now": the person's current behaviour, not a possession. */
 export function doesNow(quote: string): boolean {
-  return /\b(keep|keeping|still|currently|now|usually|myself|ourselves|continue|continuing|stay|staying|already|doing|i do|we do)\b|\b(my|our) own\b/i.test(quote);
+  if (/\b(keep|keeping|still|currently|now|usually|myself|ourselves|continue|continuing|stay|staying|already|doing|i do|we do)\b|\b(my|our) own\b/i.test(quote)) return true;
+  // A stated habit is current behaviour ("taking it every day", "I do it about twice a month"); a wish or plan is not.
+  const habit = /\b(every|each) (day|weekday|morning|evening|night|week|weekend|month|year)\b|\b(daily|weekly|monthly|twice|times a)\b/i.test(quote);
+  return habit && !/\b(would|want|wants|could|might|plan|planning|thinking|considering|if|will)\b/i.test(quote);
 }
+/** The question is about someone else's thing ("should my sister cancel her gym?"), so it can't show the person's own. */
+const aboutSomeoneElse = (q: string) => /\b(his|her|their)\b|\b[a-z]+'s\b|\b(my|our) (?!own\b)[a-z]+ (has|have|owns|pays|uses)\b/i.test(q);
 /** Doing something oneself, as opposed to having it: "doing my own X", "doing it myself". */
 const selfDone = (quote: string) => /\b(myself|ourselves|doing|do it)\b|\b(my|our) own\b/i.test(quote);
 /**
@@ -260,7 +265,12 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
   if (!current) {
     // The person's own words can show what they have or do now ("keep my current bank account", "doing my own taxes").
     // Inferred only from an option's own verbatim quote, only with the strict wording rule, and only when unambiguous.
-    const found = v.options.filter(o => o.source !== 'pasted' && (grounded(o.quote, 'question', inputs) || grounded(o.quote, 'context', inputs)) && ownsByWording(o.quote, o.name));
+    const own = (o: FrameOption) => o.source !== 'pasted' && (grounded(o.quote, 'question', inputs) || grounded(o.quote, 'context', inputs));
+    let found = v.options.filter(o => own(o) && ownsByWording(o.quote, o.name));
+    // Cancelling or dropping one named thing in the person's own question implies having it ("Thinking of ditching the
+    // add-on…"), unless the question is about someone else's.
+    if (!found.length && kind === 'change' && v.options.length === 1 && own(v.options[0]) && CANCEL_WORDS.test(inputs.question)
+        && nameInQuote(v.options[0].name, inputs.question) && !aboutSomeoneElse(inputs.question)) found = [v.options[0]];
     if (found.length === 1) {
       current = found[0].id; currentQuote = found[0].quote; basis = selfDone(found[0].quote) ? 'does_now' : 'owns';
       note('current', 'inferred_from_own_words');
@@ -351,8 +361,20 @@ export function parseFrameResponse(response: unknown, inputs: Inputs) {
   let parsed: unknown;
   try { parsed = JSON.parse(part.text); } catch { return null; }
   const validated = validateFrame(parsed, inputs);
-  return validated && { ...validated, usage: { inputTokens: usage!.input_tokens as number, outputTokens: usage!.output_tokens as number,
-    estimatedMicroUsd: Math.ceil((usage!.input_tokens as number) / 10 + (usage!.output_tokens as number) / 2) } };
+  const used = { inputTokens: usage!.input_tokens as number, outputTokens: usage!.output_tokens as number,
+    estimatedMicroUsd: Math.ceil((usage!.input_tokens as number) / 10 + (usage!.output_tokens as number) / 2) };
+  // A reply our checks refused is not a provider failure: the person is asked for more rather than shown nothing.
+  return validated ? { ...validated, usage: used } : { rejected: true as const, usage: used };
+}
+
+/**
+ * What the person sees when the model's reading could not be fully matched to their words: no guesses, one question.
+ */
+export function needMoreAnalysis(): Analysis {
+  return { kind: 'unsupported', route: 'clarify', intent: null, options: [], current: null, currentBasis: null, personal: [],
+    dropped: { facts: 0, evidence: 0, criteria: 0, preferences: 0, usage: 0 }, preferred: [], table: [], unknowns: [], conclusion: [], uncertain: [],
+    clarification: { kind: 'describe', impact: 3, question: 'Tell me a bit more: what are the options you’re choosing between?',
+      why: 'I couldn’t match every part of my reading to your words, so I’d rather ask than guess.' } };
 }
 
 /** One bounded request through the existing transport: no retries, redirects, storage or raw provider text. */
