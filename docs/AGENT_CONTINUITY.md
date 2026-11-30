@@ -98,7 +98,7 @@ Evaluation history, reported by Claude:
 
 **First real-model requests (observed 2026-11-30 15:51 and 15:52 UTC):** two, HTTP 200 in 8.2 s and 6.1 s, no failure codes; founder count 8 of 20, so the allowance works in real use. Answer quality: awaiting the founder's judgement.
 
-**Visuals proof of concept (2026-11-30): local only, not merged or deployed.** `claude/assist-visuals-poc` at `efd3559e` (draft PR into PR #148's branch): cost bars and a for-and-against glance by deterministic rules; page only. Product imagery assessed, not built; it would be a new integration needing approval. Details: `docs/product/decision-assistant/VISUALS.md` on that branch. Finish the smoke test before releasing it.
+**Visual intelligence Phase 1 (2026-11-30): approved as a development direction; not merged or deployed.** `claude/assist-visuals-poc` at `a74ceca6`, draft PR #156 into PR #148's branch. Recommendation first, icon cards with detail on a tap, cost bars only from comparable figures; page only. Local: rules 8/8, browser 285 passed / 15 skipped, build and lint pass. Details and risks: `docs/product/decision-assistant/VISUALS.md` on that branch. **Priority stays the founder's real-model smoke test of the current release;** while testing, note whether anything essential appears only in the long text.
 
 ### Earlier: the release candidate as prepared (superseded by the release above)
 This supersedes the "Next" bullets above.
