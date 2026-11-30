@@ -14,6 +14,18 @@
 
 **Provider/agent:** Anthropic / Claude Code.
 
+## 0. Release gate (2026-11-30): read-only results
+| Check | Result |
+|---|---|
+| Effective permissions, including inherited ones | **No organisation or folder** (the project has no parent). **No project bindings to broad principals** (`allUsers`, `allAuthenticatedUsers`, `domain:`, `group:`, `principalSet:`), so the new account inherits nothing. Bucket ACL-style grants go only to project editors, owners and viewers, which the account won't be. The only existing conditional binding is unrelated: an App Hosting setup grant to another service account. **The account's effective permissions are exactly the two bindings in §2**, proven as the account in step 6. **No public grants on any of the 7 secrets.** |
+| Quota isolation | The counters live in the `ai-assistant` database only (emulator test: nothing written to `(default)`). The IAM condition binds the role to that database's resource name. Deny-all client rules. Step 6 proves a 403 on `(default)`. |
+| Founder and operator identity | Resolved from the existing secure context, **not recorded in the repository**. The operator is the Firebase CLI login, a **project Owner**. **Exactly one** Firebase Auth account uses the operator's email: **verified**, Google sign-in, not disabled. Its uid is in a local file (mode 0600) outside the repository for the release environment. If the founder uses a different account, it fails closed: the founder simply isn't allowlisted. |
+| Founder-only, verification, consent, quotas, default-deny | Covered by tests: unit tests (allowlist of exactly the listed uids, empty means off, at most 10; the dedicated database and account are required; emulator off), the request handler (sign-in, verified email, versioned consent, quota before any model call), emulator integration (6 a day then `limit`; non-allowlisted gets `disabled`; unverified gets `PERMISSION_DENIED`) and the browser suite. |
+| Rollback isolation | `assistDecision` is its own Cloud Run service. Deleting it touches nothing else, as the four earlier single-function deploys and deletes with this CLI (15.28.2) showed: 35 functions unchanged each time. The bindings are on the new account only. The database holds counters only. Hosting reverts by commit or by version `313280cfec280f6b`. |
+| Live source and hosted assets | The live frontend source (`5ab80a31`) equals master's. Against live: 58 files identical, 6 HTML pages differ only in bundle references, 25 bundles added, **0 removed**. Hosting config is identical (5 rewrites, 4 header rules, 5 redirects, clean URLs) **except** `assist` added to the private app-shell regex. |
+| Drift against the latest master | **None.** `origin/master` is still `58511b4c`; PR #148 and PR #151 are both 0 commits behind. |
+| Operator tooling | **`gcloud` has no signed-in account.** Run `gcloud auth login` as the operator before steps 1–6. |
+
 ## 1. Frozen candidate
 | Part | Source | Evidence |
 |---|---|---|
@@ -67,7 +79,7 @@ node scripts/assist-release/verify.mjs before        # must print "All checks pa
 **1–2. Quota database and deny-all rules:**
 ```
 gcloud firestore databases create --database=ai-assistant --location=nam5 --type=firestore-native --project=$P
-rm -rf .firebase && npx firebase-tools@13.35.1 deploy --config firebase.assist-release.json --only firestore --project $P --non-interactive
+rm -rf .firebase && firebase deploy --config firebase.assist-release.json --only firestore --project $P --non-interactive
 ```
 - `firebase.assist-release.json` lists only `ai-assistant`, so the `(default)` rules are not redeployed.
 - **If the CLI rejects the per-database config:** create the ruleset from `firestore.ai-assistant.rules` and release it as `cloud.firestore/ai-assistant` through the Firebase Rules API. `verify.mjs after` checks the result either way.
@@ -99,11 +111,11 @@ It never reads a secret value. **Any FAIL means roll back.**
 ```
 cat > functions/.env.ifyoumind-473fe <<EOF
 ENABLE_DECISION_ASSISTANT=true
-DECISION_ASSISTANT_ENROLLMENT=<founder Firebase Auth uid>
+DECISION_ASSISTANT_ENROLLMENT=$(cat <local uid file from the release gate>)
 ASSIST_QUOTA_DATABASE=ai-assistant
 ASSIST_AI_RUNTIME_SERVICE_ACCOUNT=ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com
 EOF
-rm -rf .firebase && npx firebase-tools@13.35.1 deploy --only functions:assistDecision --project $P --non-interactive
+rm -rf .firebase && firebase deploy --only functions:assistDecision --project $P --non-interactive
 rm functions/.env.ifyoumind-473fe
 node scripts/assist-release/verify.mjs after --hosting-version 313280cfec280f6b
 ```
@@ -135,7 +147,7 @@ The alternative is a CLI Hosting-only deploy of the verified build. It is not re
   - **Logs:** no request content.
 
 ## 5. Rollback (fastest first; each step independent)
-1. **Kill switch:** `npx firebase-tools@13.35.1 functions:delete assistDecision --region us-central1 --project $P --force`. The page then shows "unavailable"; nothing else is affected.
+1. **Kill switch:** `firebase functions:delete assistDecision --region us-central1 --project $P --force`. The page then shows "unavailable"; nothing else is affected.
 2. **Page:** revert the frontend merge on master (the workflow redeploys), or roll back to Hosting version `313280cfec280f6b` with `firebase hosting:clone ifyoumind-473fe:313280cfec280f6b ifyoumind-473fe:live`.
 3. **IAM:**
    - `gcloud projects remove-iam-policy-binding $P --member=serviceAccount:$SA --role=roles/datastore.user --condition=...`
@@ -145,8 +157,8 @@ The alternative is a CLI Hosting-only deploy of the verified build. It is not re
 5. `node scripts/assist-release/verify.mjs before` passes again.
 
 ## 6. Open items for the release decision
-1. **Founder uid:** needed for the allowlist (Firebase console → Authentication). It's not recorded in the repository.
-2. **Founder login email:** needed for the temporary token-creator grant in step 6, unless the founder prefers to skip the as-the-account check. Not recommended, since it's the only proof beyond role names.
+1. **Founder uid:** resolved privately (§0). The founder confirms it's the account they'll use; if not, access fails closed.
+2. **Operator login:** resolved (the Firebase CLI Owner login). It needs `gcloud auth login` before the IAM steps.
 3. **Logging permission:** the account gets no `roles/logging.logWriter`. Cloud Run should still collect its standard output; if function logs don't appear after step 7, add `roles/logging.logWriter`, which grants only `logging.logEntries.create` and `.route` (inspected).
 4. **Per-database rules deploy syntax:** if CLI 13.35.1 rejects it, use the Rules API fallback in step 1–2.
 5. **Compute account:** it keeps its existing access to `OPENAI_API_KEY`, which `explainDecisionReport` uses. Moving that function to the runtime account is a separate, later change.
