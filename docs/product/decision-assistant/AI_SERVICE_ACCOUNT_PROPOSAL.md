@@ -54,3 +54,31 @@ For the founder's review before any authorization:
 - [ ] Rollback is to re-grant the compute account and redeploy without `serviceAccount`.
 - [ ] The evaluation function (if authorized again) may run as the new account. That is the first, lowest-risk use.
 - [ ] Evidence to collect: the secret policy before and after, the function's `serviceAccountEmail`, and a 403 for unauthenticated calls.
+
+
+## Isolated development plan for the founder-only assistant (2026-11-30; prepared and tested in code; **not applied**)
+**Read-only check of the live project (2026-11-30):**
+- no dedicated AI account exists;
+- the existing service accounts are `ifyoumind-473fe`, `firebase-app-hosting-compute`, `528549191581-compute`, `firebase-adminsdk-fbsvc` and `ifyoumind-github-deployer`;
+- the live AI function `explainDecisionReport` runs as `528549191581-compute`.
+
+**Code, ready:**
+- `assistDecision` binds **only** `OPENAI_API_KEY`, with 1 instance and a 20 s timeout.
+- When `ASSIST_AI_RUNTIME_SERVICE_ACCOUNT` is set, it runs as that account. A unit test asserts the secret list, instance cap and account.
+- The emulator never binds the key.
+
+**Commands for a separate authorization** (in order; each is an IAM change, and none has been run):
+1. `gcloud iam service-accounts create ifyoumind-ai-runtime --project ifyoumind-473fe --display-name "ifYouMind AI runtime (OpenAI only)"`
+2. `gcloud secrets add-iam-policy-binding OPENAI_API_KEY --project ifyoumind-473fe --member serviceAccount:ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com --role roles/secretmanager.secretAccessor`
+3. Let the deploying identity act as it: `gcloud iam service-accounts add-iam-policy-binding ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com --project ifyoumind-473fe --member <deployer> --role roles/iam.serviceAccountUser`
+4. Set `ASSIST_AI_RUNTIME_SERVICE_ACCOUNT=ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com` in the production Functions environment for `assistDecision` only.
+
+**Verification after applying:**
+- `serviceAccountEmail` on `assistDecision` is the new account;
+- the new account's only binding is the secret;
+- the compute account's existing access is unchanged, so other functions are unaffected;
+- an unauthenticated call returns 401 or 403.
+
+**Rollback:** remove the environment variable (the function reverts to the default account), then delete the bindings and the account.
+
+**Not in scope:** removing the compute account's access, which `explainDecisionReport` needs today. That's a later, separate change.

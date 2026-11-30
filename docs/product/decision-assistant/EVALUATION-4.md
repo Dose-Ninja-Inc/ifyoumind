@@ -173,3 +173,15 @@ One more run of `decision-assistant-v4` from `2fb66914`, with the same controls 
 4. **Engine traceability:** the engine now differs from the evaluated version by the three narrow fixes above. Founder-only use is the next real check; any wider audience needs a fresh measured run.
 
 **Already measured as fine:** latency (max 3.07 s, under the 5 s production deadline), output size (max 340 tokens) and the count-first cost (about $0.015 per 68 questions).
+
+
+## Founder exception (2026-11-30), recorded as decided
+- **The results are unchanged:** Evaluation 4 scored **63/68**, with new questions **12/16** against a **13/16** threshold. **The readiness criteria are NOT retroactively passed.**
+- **The founder accepted a narrowly scoped exception** to the new-question threshold, **only for developing a founder-only interactive prototype.**
+- **It does not authorize** public access, a production release, a permanent AI function deployment, IAM changes or merging PR #148.
+- **The three post-evaluation fixes remain unverified by a real-model run:**
+  1. a refused reading asks a question;
+  2. stated habits count as current behaviour;
+  3. cancelling implies having.
+- **The prototype** built under this exception is described in `PROTOTYPE.md` §0.
+- **Any audience beyond the founder** still needs the frozen thresholds met in a fresh measured run.

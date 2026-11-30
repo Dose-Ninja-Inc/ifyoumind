@@ -1,12 +1,99 @@
-# Decision assistant: feasibility review and prototype
+# Decision assistant: founder-only prototype, feasibility review and engine
 
-**Status:** prototype on branch `claude/decision-assistant-prototype`.
-- **Not exported from `functions/src/index.ts`**, so no endpoint is deployed.
-- Not merged, no production change, no live AI calls.
+**Status (2026-11-30):** founder-only interactive prototype **built and tested locally**. **Not deployed:**
+- no live endpoint;
+- no IAM change;
+- PR #148 not merged.
 
-**Provider/agent:** Anthropic / Claude Code, 2026-11-29.
+Under the founder's documented exception to Evaluation 4 (see `EVALUATION-4.md`). The feasibility review below (sections 1–7) is kept as history.
 
-**Demo page (private):** https://claude.ai/artifact/3FxHGUytW82PNv2LnmqWhu
+**Provider/agent:** Anthropic / Claude Code.
+
+## 0. Founder-only interactive prototype (2026-11-30)
+
+### What it does (`/assist`)
+One reading column, one primary action per step, the same visual language as `/think/`:
+1. **Ask** in your own words, with optional details and optional pasted text (treated as unchecked). **Explicit consent** is required before anything is sent to OpenAI.
+2. **Here's what I understood**, in one sentence, with **one-tap corrections** that fit the reading:
+   - "I already have X", "I have neither yet";
+   - "Keep both" or "Switch from X";
+   - "I'm thinking of keeping it" or "… cancelling it".
+3. **One question**, ranked by impact (price, usage, which you'd use, what matters most). The answer recalculates the result, and "You told me: …" shows every answer.
+4. **Side by side:** every figure says where it came from, as *your words* (with the quote), *your answer*, or *text you pasted, not checked*. What you have or do now is tagged.
+5. **What it means for you:** the conclusion, trade-offs and what's still unknown.
+
+**Continue or revise:** answers and corrections never call the model. "Edit question" or "Start again" starts a new reading, which needs new consent and counts against the limit.
+
+Questions the system can't match to the person's words get one question back ("Tell me a bit more…"), not an error. Professional, research, harmful and too-vague questions are routed, as in Evaluation 4.
+
+### Architecture (reuses what exists)
+| Part | Where | Notes |
+|---|---|---|
+| Page | `src/app/assist/` (standalone Angular, lazy-loaded route `assist`) | `authGuard` requires verified sign-in. The site metadata marks it `noindex,nofollow`. Not linked from navigation. `firebase.json` adds `assist` to the private app-shell rewrite; `return-url.ts` allows `/assist`. |
+| Callable | `functions/src/assist/assist-callable.ts` → `assistDecisionRequest` | Existing controls: verified sign-in, consent version, uid allowlist (`ENABLE_DECISION_ASSISTANT`, `DECISION_ASSISTANT_ENROLLMENT`, at most 10), transactional quota (6 per person per day, 50 per day, 600 and **$1 a month**), one bounded request (`store: false`, 1,200 output tokens, 5 s deadline), nothing typed is stored. |
+| Corrections | `applyCorrections` in `decision-assistant.ts` | Change only the kind (compare or add-or-switch), intent and current option, never options, prices or facts. Applied **on the server** to the reading re-validated against the person's words; recorded as "your correction". |
+| Engine | `decision-assistant.ts` | As evaluated in Evaluation 4, plus three post-evaluation fixes (**not verified by a real-model run**). |
+| Identity | `ASSIST_AI_RUNTIME_SERVICE_ACCOUNT` | Optional dedicated runtime account, the same pattern as `REPORT_AI_RUNTIME_SERVICE_ACCOUNT`. Only the `OPENAI_API_KEY` secret; one instance; 20 s timeout. |
+| Not deployable | `functions/src/index.ts` | `assistDecision` and `assistPreviewExamples` are exported **only when `FUNCTIONS_EMULATOR=true`**. The firebase-functions loader test confirms deployment discovery finds no assistant function. |
+
+### Local preview (works now; no key, no cost)
+- **Conditions:** only in the Functions emulator, for a `demo-` project, with `DECISION_ASSISTANT_LOCAL_PREVIEW=true` (`functions/.env.demo-ifyoumind`, never loaded for production), for **verified allowlisted emails**.
+- **Simulated model:** it understands only the evaluation's synthetic example questions, replayed through the real envelope check and validator. Any other question gets "Tell me a bit more". It never reads the OpenAI key. The page says so in a banner.
+- **Everything else is real:** auth, consent, quota, corrections, the engine, the page and the routing.
+
+```
+npm run emulators                     # terminal 1: auth, firestore, functions, storage (demo-ifyoumind)
+npm run assist:preview-account        # terminal 2: prints a verified, allowlisted local account
+npm run start:local                   # terminal 3: open http://localhost:4200/assist and sign in
+```
+
+To use your own local account, add `DECISION_ASSISTANT_LOCAL_EMAILS=<email>` to `functions/.env.local`.
+
+### Security boundaries (in place, tested)
+- **Access:** verified sign-in (page guard and server); uid allowlist in production; email allowlist in the local preview; no public mode (an empty allowlist means off).
+- **Consent:** explicit, versioned consent required on every call; nothing is sent before it.
+- **Privacy:** no question, context or pasted text is stored. Quota counters are kept under a hashed uid. The rules deny every client access to the counters and the evaluation collections (emulator test). The callable logs no request content.
+- **Cost:** a transactional quota is reserved before any model call. Answers and corrections are free.
+- **Integrity:** a reading returned by the browser is re-validated, so a tampered invented price is dropped (tested). Corrections can't add facts.
+
+### Tests (2026-11-30)
+| Suite | Result |
+|---|---|
+| Functions unit (`npm --prefix functions test`) | **138/138**. New prototype tests cover corrections, the request handler, access gating, deploy discovery, callable options and the simulated provider. |
+| Emulator integration (`npm run test:assist-prototype`) | **3/3**: end-to-end read, answer, correct and revise with one reservation; six per day then `limit`, with follow-ups still working; signed-out, unverified and non-allowlisted access. No typed text in Firestore. |
+| Browser (`e2e/specs/assist-prototype.spec.mjs`, Playwright, desktop and mobile) | **6/6**. Covers the full journey, consent gate, focus on the result, corrections, revise, the unknown question, the allowlist message and the signed-out redirect. **axe WCAG 2.1 AA: no serious or critical violations at each step.** No horizontal scroll at 320, 390, 820 and 1280 px. No request outside 127.0.0.1. |
+| Rules and persistence (emulator) | **4/4** |
+| Lint | New files clean. Pre-existing errors elsewhere are unchanged: `functions/src/index.ts` `no-explicit-any`, and `src/app/return-url.ts` `no-control-regex`. |
+
+### Limitations
+- **Simulated local model:** the local preview can't understand new questions. Real understanding needs the founder-only deployment below.
+- **Unverified fixes:** the three post-Evaluation 4 fixes aren't verified with the real model; founder use is their first real test.
+- **Mobile table:** at phone width it scrolls sideways inside its own region.
+- **No history:** nothing is saved between sessions, by design. There's also no "was this right?" feedback capture yet.
+- **Coverage:** add, replace, keep, cancel, compare, buy-one, claims and routing. No tiers, bundles or multi-period pricing.
+
+### Minimum authorization required for founder-only deployment
+1. **Function:** deploy only `assistDecision` (one-line export change; `assistPreviewExamples` stays emulator-only), with Functions environment `ENABLE_DECISION_ASSISTANT=true` and `DECISION_ASSISTANT_ENROLLMENT=<founder uid>`.
+2. **Identity, one of:**
+   - **(a)** approve `ifyoumind-ai-runtime` (plan in `AI_SERVICE_ACCOUNT_PROPOSAL.md`): create the account, grant `secretAccessor` on `OPENAI_API_KEY` only, set `ASSIST_AI_RUNTIME_SERVICE_ACCOUNT`, and grant the deploying identity `iam.serviceAccountUser` on it. These are IAM changes.
+   - **(b)** accept the existing compute account temporarily. The live report-explanation AI function already runs as it, and it already has the secret, so there's no IAM change.
+3. **Page:** a Hosting deploy containing the `/assist` route and rewrite, either a Hosting-only deploy of a reviewed commit (master plus the assistant UI) or a merge. Merging PR #148 is not required if the founder prefers a cherry-picked release.
+4. **Verification:**
+   - a smoke test as the founder (one question, one correction, one answer);
+   - a check that another verified account gets "not open";
+   - an unauthenticated call returns 401 or 403;
+   - logs hold no typed text.
+
+   **Rollback:** delete the function and clear `DECISION_ASSISTANT_ENROLLMENT`. The page then shows "not open".
+
+**Expected cost:** about $0.0002–0.0003 per new question (Evaluation 4 measured about 1,440 input and 160 output tokens), capped at $1 a month by the quota.
+
+### Next three executable actions
+1. **Founder tries the local preview** (15 minutes, no cost): run the commands above and note what feels unclear.
+2. **Founder decides on deployment:** identity option (a) or (b), plus the Hosting route. Then I prepare the one-line export, environment, deploy plan, smoke test and rollback, and deploy only on that authorization.
+3. **Use and review:** after about 20 real founder questions, review together what was misunderstood, using the founder's own notes, since nothing typed is stored. Fix it, and only then consider a wider pilot, with a fresh measured run.
+
+---
 
 **Direction:** "Someone has something on their mind. ifYouMind helps them figure it out." The progression proved here is: natural-language question → decision understanding → one useful clarification → structured comparison → evidence-aware conclusion.
 
