@@ -1,0 +1,42 @@
+import { Injectable, inject } from '@angular/core';
+import { Functions, httpsCallable } from '@angular/fire/functions';
+
+// Founder-only decision assistant. Shapes mirror functions/src/assist (decision-assistant.ts, assist-request.ts).
+export const ASSIST_CONSENT = 'decision-assistant-v1';
+export type Per = 'once' | 'hour' | 'use' | 'week' | 'month' | 'year';
+export interface Inputs { question: string; context: string; pasted: string }
+export interface FrameOption { id: string; name: string; quote: string; source: 'question' | 'context' | 'pasted'; implicit?: boolean }
+export interface Criterion { id: string; name: string; kind: 'cost' | 'feature' | 'measure'; better: 'higher' | 'lower' | null }
+export interface Cell { status: 'included' | 'not_included' | 'value' | 'unknown'; value?: number; unit?: string | null; per?: Per | null; origin?: 'yours' | 'supplied' | 'answer' | 'implied'; quote?: string }
+export interface Clarification { kind: 'price' | 'usage' | 'would_use' | 'priority' | 'what_matters' | 'describe'; question: string; why: string; option?: string; criterion?: string; per?: string; choices?: { id: string; name: string }[] }
+export interface Analysis {
+  kind: 'compare' | 'add_or_switch' | 'buy_or_not' | 'change' | 'claim' | 'unsupported'; route: 'analyze' | 'research' | 'professional' | 'clarify' | 'refuse' | 'not_a_decision';
+  intent: 'add' | 'replace' | 'keep' | 'cancel' | 'either' | null; unsupported?: string; claim?: string; options: FrameOption[]; current: string | null;
+  currentBasis: 'owns' | 'does_now' | null; table: { criterion: Criterion; cells: Record<string, Cell> }[]; personal: { text: string; quote: string }[];
+  preferred: string[]; unknowns: string[]; clarification: Clarification | null; conclusion: string[]; uncertain: string[];
+}
+export type Answer = { kind: 'price'; option: string; criterion: string; value: number; per: Per } | { kind: 'usage'; option: string; amount: number; period: 'week' | 'month' | 'year' }
+  | { kind: 'would_use' | 'priority'; criteria: string[] };
+export type Correction = { field: 'intent'; value: 'add' | 'replace' | 'keep' | 'cancel' | 'either' } | { field: 'current'; option: string | null } | { field: 'kind'; value: 'compare' | 'add_or_switch' };
+export interface AssistResult {
+  state: 'ok' | 'disabled' | 'limit' | 'unavailable'; source?: 'model' | 'previous-frame'; frame?: unknown | null; analysis?: Analysis;
+  corrected?: { kind: Analysis['kind']; intent: Analysis['intent']; current: string | null; options: FrameOption[] }; refusedCorrections?: string[]; preview?: 'simulated';
+}
+export interface PreviewExample extends Inputs { id: string }
+
+@Injectable({ providedIn: 'root' })
+export class AssistService {
+  private readonly functions = inject(Functions);
+  /** First reading: one bounded model request (counted against the daily and monthly limits). */
+  async start(inputs: Inputs): Promise<AssistResult> {
+    return (await httpsCallable<object, AssistResult>(this.functions, 'assistDecision')({ consent: ASSIST_CONSENT, ...inputs })).data;
+  }
+  /** Answers and corrections: no model call; the server re-checks the reading against the person's own words. */
+  async revise(inputs: Inputs, frame: unknown, answers: Answer[], corrections: Correction[]): Promise<AssistResult> {
+    return (await httpsCallable<object, AssistResult>(this.functions, 'assistDecision')({ consent: ASSIST_CONSENT, ...inputs, frame, answers, corrections })).data;
+  }
+  /** Local preview only: the example questions the simulated model understands. Empty anywhere else. */
+  async examples(): Promise<PreviewExample[]> {
+    try { return (await httpsCallable<object, { examples: PreviewExample[] }>(this.functions, 'assistPreviewExamples')({})).data.examples; } catch { return []; }
+  }
+}

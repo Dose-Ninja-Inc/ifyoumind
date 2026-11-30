@@ -19,10 +19,10 @@ const clients = () => [
   ['admin claim', env.authenticatedContext('admin', { admin: true, email_verified: true })],
   ['moderator claim', env.authenticatedContext('mod', { moderator: true, email_verified: true })],
 ];
-test('no client can create, read, update or delete evaluation runs or the budget ledger', async () => {
+test('no client can create, read, update or delete evaluation runs, the budget ledger, or the assistant\'s quota counters', async () => {
   for (const [who, ctx] of clients()) {
     const db = ctx.firestore();
-    for (const path of ['internalDecisionAssistantEval/new-run', 'internalDecisionAssistantEvalLedger/global', 'internalDecisionAssistantEval/existing/outcomes/00']) {
+    for (const path of ['internalDecisionAssistantEval/new-run', 'internalDecisionAssistantEvalLedger/global', 'internalDecisionAssistantEval/existing/outcomes/00', 'internalDecisionAssistant/global', 'internalDecisionAssistant/user-abc']) {
       await assertFails(setDoc(doc(db, path), request)).catch(e => { throw new Error(who + ' could write ' + path + ': ' + e.message); });
       await assertFails(getDoc(doc(db, path)));
     }

@@ -347,6 +347,47 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
 }
 export function validateFrame(value: unknown, inputs: Inputs): Validated | null { return inspectFrame(value, inputs).validated; }
 
+/**
+ * A correction the person makes to "Here's what I understood". It can change only how the decision is read (its kind
+ * between comparing and adding-or-switching, the intent, and which option they already have), never add options,
+ * prices or facts. The person's own correction is the evidence for it, and it is disclosed as theirs.
+ */
+export type Correction = { field: 'intent'; value: Intent } | { field: 'current'; option: string | null } | { field: 'kind'; value: 'compare' | 'add_or_switch' };
+export const MAX_CORRECTIONS = 6;
+export function validCorrection(c: unknown): c is Correction {
+  if (!record(c)) return false;
+  if (c.field === 'intent') return Object.keys(c).length === 2 && ['add', 'replace', 'keep', 'cancel', 'either'].includes(c.value as string);
+  if (c.field === 'current') return Object.keys(c).length === 2 && (c.option === null || (typeof c.option === 'string' && new RegExp(ID).test(c.option)));
+  if (c.field === 'kind') return Object.keys(c).length === 2 && ['compare', 'add_or_switch'].includes(c.value as string);
+  return false;
+}
+/** Applies corrections in order to a validated frame; any correction that doesn't fit the frame is refused and named. */
+export function applyCorrections(v: Validated, corrections: Correction[]): { validated: Validated; refused: string[] } {
+  let f: DecisionFrame = { ...v.frame };
+  const refused: string[] = [];
+  const single = (fr: DecisionFrame) => fr.kind === 'change' || (fr.kind === 'buy_or_not' && fr.options.length === 1);
+  for (const c of corrections.slice(0, MAX_CORRECTIONS)) {
+    if (f.kind === 'unsupported' || f.kind === 'claim') { refused.push(c.field + ':not_a_comparison'); continue; }
+    if (c.field === 'current') {
+      if (c.option === null) { if (single(f)) { refused.push('current:needed_for_this_decision'); continue; } f = { ...f, current: null, current_quote: null, current_basis: null }; }
+      else {
+        const o = f.options.find(x => x.id === c.option);
+        if (!o) { refused.push('current:unknown_option'); continue; }
+        f = { ...f, current: o.id, current_quote: null, current_basis: 'owns' };
+      }
+      if (f.kind === 'add_or_switch' && !f.current) f = { ...f, kind: 'compare', intent: null };
+    } else if (c.field === 'kind') {
+      if (f.options.length !== 2 || single(f)) { refused.push('kind:needs_two_options'); continue; }
+      if (c.value === 'add_or_switch' && !f.current) { refused.push('kind:needs_current_option'); continue; }
+      f = { ...f, kind: c.value, intent: c.value === 'add_or_switch' ? (f.intent && INTENTS.add_or_switch.includes(f.intent) ? f.intent : 'either') : null };
+    } else {
+      if (!INTENTS[f.kind].includes(c.value)) { refused.push('intent:does_not_fit'); continue; }
+      f = { ...f, intent: c.value };
+    }
+  }
+  return { validated: { ...v, frame: f, issues: [...v.issues, ...corrections.slice(0, MAX_CORRECTIONS).map(c => ({ item: 'frame' as const, code: 'your_correction:' + c.field, severity: 'info' as const }))] }, refused };
+}
+
 /** Responses API envelope check (same shape as the existing explanation paths), then the frame validator. */
 export function parseFrameResponse(response: unknown, inputs: Inputs) {
   if (!record(response) || response.status !== 'completed' || response.error != null || response.incomplete_details != null || response.service_tier !== 'default') return null;

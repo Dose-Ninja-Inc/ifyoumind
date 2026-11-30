@@ -11,6 +11,14 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 admin.initializeApp();
 setGlobalOptions({ region: 'us-central1' });
 
+// Founder-only decision assistant: exported ONLY inside the local Firebase emulator (simulated model, no key).
+// Outside the emulator these are undefined, so deployment discovery finds no assistant function. Deploying it needs
+// separate founder authorization (docs/product/decision-assistant/PROTOTYPE.md).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const assistModule = process.env.FUNCTIONS_EMULATOR === 'true' ? require('./assist/assist-callable') : undefined;
+export const assistDecision = assistModule?.assistDecision;
+export const assistPreviewExamples = assistModule?.assistPreviewExamples;
+
 function requireAdmin(req: CallableRequest<any>) {
   if (!req.auth || req.auth.token.admin !== true) {
     throw new HttpsError('permission-denied', 'Admin privileges required.');

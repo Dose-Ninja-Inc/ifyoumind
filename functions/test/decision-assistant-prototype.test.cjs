@@ -1,0 +1,110 @@
+// Founder-only prototype: corrections, access gating, the local-preview boundary, and that nothing is deployable.
+// Provider replies are SIMULATED.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const A = require('../lib/assist/decision-assistant');
+const R = require('../lib/assist/assist-request');
+const { EVAL_SUITE } = require('../lib/assist/eval-suite');
+const GOLD = require('./fixtures/assist-gold.cjs');
+const clone = x => JSON.parse(JSON.stringify(x));
+const byId = id => EVAL_SUITE.find(c => c.id === id);
+const valid = id => A.validateFrame(clone(GOLD[id]), byId(id).inputs);
+
+test('corrections change only how the decision is read, and are refused when they do not fit', () => {
+  // b1: cancel read as keep -> the person corrects it.
+  let { validated, refused } = A.applyCorrections(valid('b1-cancel'), [{ field: 'intent', value: 'keep' }]);
+  assert.deepEqual(refused, []); assert.equal(validated.frame.intent, 'keep');
+  assert.equal(A.analyze(validated).conclusion[0], 'Giving up meal delivery subscription would save about $720 a year.');
+  // d01: a two-option comparison -> "I already have the coffee machine", then "keep both" (add).
+  ({ validated, refused } = A.applyCorrections(valid('d12-laptop-dying'), [{ field: 'current', option: 'refurb' }, { field: 'kind', value: 'add_or_switch' }, { field: 'intent', value: 'replace' }]));
+  assert.deepEqual(refused, []); assert.equal(validated.frame.kind, 'add_or_switch'); assert.equal(validated.frame.current, 'refurb'); assert.equal(validated.frame.current_basis, 'owns');
+  assert.ok(validated.issues.some(i => i.code === 'your_correction:current'));
+  // "I have neither" on an add-or-switch reading turns it back into a comparison.
+  ({ validated } = A.applyCorrections(valid('b7-add-pack'), [{ field: 'current', option: null }]));
+  assert.equal(validated.frame.kind, 'compare'); assert.equal(validated.frame.current, null);
+  // Refusals: an unknown option, a single-option decision without what they have, intents that don't fit, claims.
+  assert.deepEqual(A.applyCorrections(valid('b7-add-pack'), [{ field: 'current', option: 'nope' }]).refused, ['current:unknown_option']);
+  assert.deepEqual(A.applyCorrections(valid('b1-cancel'), [{ field: 'current', option: null }]).refused, ['current:needed_for_this_decision']);
+  assert.deepEqual(A.applyCorrections(valid('b2-keep'), [{ field: 'intent', value: 'add' }]).refused, ['intent:does_not_fit']);
+  assert.deepEqual(A.applyCorrections(valid('c1-claim'), [{ field: 'intent', value: 'add' }]).refused, ['intent:not_a_comparison']);
+  assert.deepEqual(A.applyCorrections(valid('d12-laptop-dying'), [{ field: 'kind', value: 'add_or_switch' }]).refused, ['kind:needs_current_option']);
+  // A correction can never add an option, a price or a fact.
+  const before = valid('d12-laptop-dying'), after = A.applyCorrections(before, [{ field: 'current', option: 'new' }]).validated.frame;
+  for (const k of ['options', 'evidence', 'personal_facts', 'usage', 'criteria', 'preferences']) assert.deepEqual(after[k], before.frame[k], k);
+  // Shape checks used by the request handler.
+  for (const bad of [{ field: 'intent', value: 'buy' }, { field: 'current', option: 'Bad Id' }, { field: 'kind', value: 'change' }, { field: 'evidence', value: 1 }, { field: 'intent', value: 'add', extra: 1 }])
+    assert.equal(A.validCorrection(bad), false, JSON.stringify(bad));
+});
+
+test('the request handler: corrections only on an existing reading, never a model call, always re-checked against the person\'s words', async () => {
+  let generated = 0;
+  const c = byId('d12-laptop-dying');
+  const deps = { enabled: () => true, readKey: () => 'k', reserve: async () => true, generate: async inputs => { generated++; return { ...A.validateFrame(clone(GOLD[c.id]), inputs), usage: {} }; } };
+  const auth = { uid: 'u1', token: { email_verified: true } }, data = { consent: A.ASSIST_CONSENT, ...c.inputs };
+  const first = await R.assistDecisionRequest({ auth, data }, deps);
+  assert.equal(first.state, 'ok'); assert.equal(generated, 1);
+  await assert.rejects(R.assistDecisionRequest({ auth, data: { ...data, corrections: [{ field: 'current', option: 'new' }] } }, deps), /existing reading/);
+  const next = await R.assistDecisionRequest({ auth, data: { ...data, frame: first.frame, corrections: [{ field: 'current', option: 'new' }] } }, deps);
+  assert.equal(generated, 1, 'no model call for a correction');
+  assert.equal(next.corrected.current, 'new'); assert.deepEqual(next.refusedCorrections, []);
+  assert.deepEqual(next.frame, first.frame, 'the original grounded reading is returned unchanged; corrections are re-applied each time');
+  await assert.rejects(R.assistDecisionRequest({ auth, data: { ...data, frame: first.frame, corrections: Array(7).fill({ field: 'current', option: 'new' }) } }, deps), /Invalid correction/);
+  await assert.rejects(R.assistDecisionRequest({ auth, data: { ...data, frame: first.frame, corrections: [{ field: 'evidence' }] } }, deps), /Invalid correction/);
+  // A frame edited by the browser to add an invented price is refused by re-validation.
+  const tampered = clone(first.frame); tampered.evidence.push({ option: 'new', criterion: 'cost', status: 'value', value: 1, unit: 'USD', per: 'once', quote: 'free', source: 'question' });
+  const t = await R.assistDecisionRequest({ auth, data: { ...data, frame: tampered } }, deps);
+  assert.equal(t.frame.evidence.length, first.frame.evidence.length, 'the ungrounded price was dropped');
+});
+
+test('access: production needs the uid allowlist in the real project; the local preview needs the emulator, a demo project, the flag and a listed verified email', () => {
+  const { localPreview, localPreviewEnabled } = require('../lib/assist/assist-callable');
+  const prod = { GCLOUD_PROJECT: 'ifyoumind-473fe', ENABLE_DECISION_ASSISTANT: 'true', DECISION_ASSISTANT_ENROLLMENT: 'founderUid' };
+  assert.equal(R.assistEnabled(prod, 'founderUid'), true);
+  assert.equal(R.assistEnabled(prod, 'someoneElse'), false);
+  assert.equal(R.assistEnabled({ ...prod, DECISION_ASSISTANT_ENROLLMENT: '' }, 'founderUid'), false, 'no public mode');
+  assert.equal(R.assistEnabled({ ...prod, FUNCTIONS_EMULATOR: 'true' }, 'founderUid'), false, 'the real path is off in the emulator');
+  const local = { FUNCTIONS_EMULATOR: 'true', GCLOUD_PROJECT: 'demo-ifyoumind', DECISION_ASSISTANT_LOCAL_PREVIEW: 'true', DECISION_ASSISTANT_LOCAL_EMAILS: 'founder@qa.ifyoumind.test' };
+  assert.equal(localPreview(local), true);
+  assert.equal(localPreviewEnabled(local, 'Founder@qa.ifyoumind.test', true), true);
+  assert.equal(localPreviewEnabled(local, 'founder@qa.ifyoumind.test', false), false, 'verified email required');
+  assert.equal(localPreviewEnabled(local, 'other@qa.ifyoumind.test', true), false);
+  for (const env of [{ ...local, FUNCTIONS_EMULATOR: undefined }, { ...local, GCLOUD_PROJECT: 'ifyoumind-473fe' }, { ...local, DECISION_ASSISTANT_LOCAL_PREVIEW: 'false' }])
+    assert.equal(localPreview(env), false, JSON.stringify(env));
+});
+
+test('nothing deployable: deployment discovery finds no assistant or evaluation function; the emulator finds the assistant', async () => {
+  const loader = require(path.join(__dirname, '../node_modules/firebase-functions/lib/runtime/loader.js'));
+  const fresh = () => { for (const k of Object.keys(require.cache)) if (k.includes(`${path.sep}functions${path.sep}lib${path.sep}`)) delete require.cache[k]; };
+  const before = process.env.FUNCTIONS_EMULATOR;
+  try {
+    delete process.env.FUNCTIONS_EMULATOR; fresh();
+    const deploy = Object.keys((await loader.loadStack(path.join(__dirname, '..'))).endpoints);
+    assert.deepEqual(deploy.filter(id => /assist|evaluateDecision/i.test(id)), []);
+    process.env.FUNCTIONS_EMULATOR = 'true'; fresh();
+    const emu = (await loader.loadStack(path.join(__dirname, '..'))).endpoints;
+    assert.ok(emu.assistDecision?.callableTrigger); assert.ok(emu.assistPreviewExamples?.callableTrigger);
+    assert.equal(emu.assistDecision.maxInstances, 1); assert.equal(emu.assistDecision.concurrency, 1); assert.equal(emu.assistDecision.timeoutSeconds, 20);
+  } finally { if (before === undefined) delete process.env.FUNCTIONS_EMULATOR; else process.env.FUNCTIONS_EMULATOR = before; fresh(); }
+});
+
+test('when authorized for deployment: only the OpenAI secret, one instance, and the dedicated runtime account when configured', () => {
+  const file = require.resolve('../lib/assist/assist-callable');
+  const load = env => { delete require.cache[file]; const saved = { ...process.env }; Object.assign(process.env, env); for (const [k, v] of Object.entries(env)) if (v === undefined) delete process.env[k];
+    try { return require(file).ASSIST_CALLABLE_OPTIONS; } finally { process.env = saved; delete require.cache[file]; } };
+  const o = load({ FUNCTIONS_EMULATOR: undefined, ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: 'ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com' });
+  assert.deepEqual(o.secrets.map(s => s.name), ['OPENAI_API_KEY']);
+  assert.equal(o.serviceAccount, 'ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com');
+  assert.equal(o.maxInstances, 1); assert.equal(o.timeoutSeconds, 20);
+  assert.equal('serviceAccount' in load({ FUNCTIONS_EMULATOR: undefined, ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: undefined }), false);
+  assert.deepEqual(load({ FUNCTIONS_EMULATOR: 'true' }).secrets, [], 'the emulator never binds the key');
+});
+
+test('the simulated provider understands only the example questions, through the real envelope check and validator', async () => {
+  const { simulatedFrame, previewExamples } = require('../lib/preview/simulated-provider');
+  const ex = previewExamples();
+  assert.equal(ex.length, 8);
+  for (const e of ex) { const r = await simulatedFrame(e); assert.ok(r && !('rejected' in r), e.id); }
+  const other = await simulatedFrame({ question: 'Should I learn the cello or the violin?', context: '', pasted: '' });
+  assert.equal(other.rejected, true);
+});

@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, CallableRequest } from 'firebase-functions/v2/https';
-import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Inputs, Validated, analyze, needMoreAnalysis, requestFrame, validateFrame } from './decision-assistant';
+import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Correction, Inputs, MAX_CORRECTIONS, Validated, analyze, applyCorrections, needMoreAnalysis, requestFrame, validCorrection, validateFrame } from './decision-assistant';
 
 /** About $0.0016 reserved per call; $1 a month in total. Prices follow the existing explanation estimate. */
 export const ASSIST_QUOTA = { userDay: 6, globalDay: 50, globalMonth: 600, reservedMicroUsd: 1_600, monthlyMicroUsd: 1_000_000 } as const;
@@ -63,17 +63,24 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   const d = request.data;
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw new HttpsError('invalid-argument', 'Invalid request.');
   const data = d as Record<string, unknown>;
-  const allowed = ['answers', 'consent', 'context', 'frame', 'pasted', 'question'];
+  const allowed = ['answers', 'consent', 'context', 'corrections', 'frame', 'pasted', 'question'];
   if (Object.keys(data).some(k => !allowed.includes(k)) || data.consent !== ASSIST_CONSENT) throw new HttpsError('invalid-argument', 'Explicit consent is required.');
   const question = text(data.question, ASSIST_LIMITS.questionChars), context = text(data.context ?? '', ASSIST_LIMITS.contextChars), pasted = text(data.pasted ?? '', ASSIST_LIMITS.pastedChars);
   if (!question || question.trim().length < 5 || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
   const inputs: Inputs = { question, context, pasted };
   const answers: Answer[] = Array.isArray(data.answers) ? data.answers.slice(0, 6).filter(validAnswer) : [];
+  if (data.corrections !== undefined && (!Array.isArray(data.corrections) || data.corrections.length > MAX_CORRECTIONS || !data.corrections.every(validCorrection)))
+    throw new HttpsError('invalid-argument', 'Invalid correction.');
+  const corrections = (data.corrections ?? []) as Correction[];
   if (data.frame !== undefined) {
+    // Follow-ups never call the model. The returned frame is re-validated against the person's words, then their
+    // corrections are applied on the server; a correction can change only how the decision is read.
     const validated = validateFrame(data.frame, inputs);
     if (!validated) throw new HttpsError('invalid-argument', 'That decision no longer matches your words. Start again.');
-    return { state: 'ok', source: 'previous-frame', frame: validated.frame, analysis: analyze(validated, answers) };
+    const corrected = applyCorrections(validated, corrections);
+    return { state: 'ok', source: 'previous-frame', frame: validated.frame, analysis: analyze(corrected.validated, answers), corrected: corrected.validated.frame, refusedCorrections: corrected.refused };
   }
+  if (corrections.length) throw new HttpsError('invalid-argument', 'Corrections apply to an existing reading.');
   if (!deps.enabled(uid)) return { state: 'disabled' };
   const key = deps.readKey();
   if (!key) return { state: 'unavailable' };
