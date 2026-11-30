@@ -25,7 +25,7 @@ export interface CompanionView {
   recommendation: { verdict: string | null; depends_on: string[] }; to_check: string[]; question: string | null; follow_ups: string[]; refusal?: string;
   comparison?: { options: FrameOption[]; current: string | null; table: Analysis['table']; conclusion: string[] }; removed: number;
 }
-export interface Turn { question: string; understood: string; asked?: string; told?: string }
+export interface Turn { question: string; understood: string; asked?: string; told?: string; answered?: string; replying?: boolean }
 export interface AssistResult { state: 'ok' | 'disabled' | 'limit' | 'unavailable'; answer?: CompanionView; preview?: 'simulated' }
 export interface PreviewExample extends Inputs { id: string }
 
@@ -38,7 +38,7 @@ export class AssistService {
   }
   /** A follow-up: the new question plus earlier turns from this page (kept only in this browser). Counts as a new question. */
   async followUp(inputs: Inputs, history: Turn[]): Promise<AssistResult> {
-    return (await httpsCallable<object, AssistResult>(this.functions, 'assistDecision')({ consent: ASSIST_CONSENT, ...inputs, history: history.slice(-4) })).data;
+    return (await httpsCallable<object, AssistResult>(this.functions, 'assistDecision')({ consent: ASSIST_CONSENT, ...inputs, history })).data;
   }
   /** Local preview only: the example questions the simulated model understands. Empty anywhere else. */
   async examples(): Promise<PreviewExample[]> {

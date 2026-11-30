@@ -56,7 +56,8 @@ h2.understood { font-size:17px; font-weight:500; color:var(--iy-muted); margin:0
 .points li[data-kind="benefit"] .kind { color:var(--iy-good); } .points li[data-kind="drawback"] .kind { color:var(--iy-warn); }
 .foryou { display:block; margin-top:4px; font-size:16px; }
 .src[data-basis="your_words"] { color:var(--iy-good); } .src[data-basis="pasted_text"] { color:var(--iy-warn); } .src[data-basis="general_knowledge"] { color:var(--iy-muted); }
-.ask-back { margin:0; background:var(--iy-page); border-radius:var(--iy-radius); padding:10px 14px; }
+.ask-back { margin:0; background:var(--iy-page); border-radius:var(--iy-radius); padding:12px 14px; display:grid; gap:8px; }
+.you .to { display:block; font:400 14px/1.4 var(--iy-body); color:var(--iy-muted); margin-bottom:4px; }
 .follow { display:grid; gap:8px; }
 // Grid children may shrink below their content (the figures table scrolls inside its own region instead).
 main > *, .turn > * { min-width:0; }
