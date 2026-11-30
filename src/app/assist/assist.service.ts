@@ -18,22 +18,27 @@ export interface Analysis {
 export type Answer = { kind: 'price'; option: string; criterion: string; value: number; per: Per } | { kind: 'usage'; option: string; amount: number; period: 'week' | 'month' | 'year' }
   | { kind: 'would_use' | 'priority'; criteria: string[] };
 export type Correction = { field: 'intent'; value: 'add' | 'replace' | 'keep' | 'cancel' | 'either' } | { field: 'current'; option: string | null } | { field: 'kind'; value: 'compare' | 'add_or_switch' };
-export interface AssistResult {
-  state: 'ok' | 'disabled' | 'limit' | 'unavailable'; source?: 'model' | 'previous-frame'; frame?: unknown | null; analysis?: Analysis;
-  corrected?: { kind: Analysis['kind']; intent: Analysis['intent']; current: string | null; options: FrameOption[] }; refusedCorrections?: string[]; preview?: 'simulated';
+/** The answer-first reply (functions/src/assist/companion.ts CompanionView). */
+export interface Point { kind: 'benefit' | 'drawback' | 'consideration' | 'cost'; title: string; detail: string; for_you: string | null; basis: 'your_words' | 'pasted_text' | 'general_knowledge'; quote: string | null; verify: boolean }
+export interface CompanionView {
+  route: 'answer' | 'professional' | 'harmful' | 'not_a_question'; intent: string; understood: string; answer: string[]; points: Point[];
+  recommendation: { verdict: string | null; depends_on: string[] }; to_check: string[]; question: string | null; follow_ups: string[]; refusal?: string;
+  comparison?: { options: FrameOption[]; current: string | null; table: Analysis['table']; conclusion: string[] }; removed: number;
 }
+export interface Turn { question: string; understood: string; asked?: string; told?: string }
+export interface AssistResult { state: 'ok' | 'disabled' | 'limit' | 'unavailable'; answer?: CompanionView; preview?: 'simulated' }
 export interface PreviewExample extends Inputs { id: string }
 
 @Injectable({ providedIn: 'root' })
 export class AssistService {
   private readonly functions = inject(Functions);
-  /** First reading: one bounded model request (counted against the daily and monthly limits). */
+  /** A new question: one bounded model request (counted against the daily and monthly limits). */
   async start(inputs: Inputs): Promise<AssistResult> {
     return (await httpsCallable<object, AssistResult>(this.functions, 'assistDecision')({ consent: ASSIST_CONSENT, ...inputs })).data;
   }
-  /** Answers and corrections: no model call; the server re-checks the reading against the person's own words. */
-  async revise(inputs: Inputs, frame: unknown, answers: Answer[], corrections: Correction[]): Promise<AssistResult> {
-    return (await httpsCallable<object, AssistResult>(this.functions, 'assistDecision')({ consent: ASSIST_CONSENT, ...inputs, frame, answers, corrections })).data;
+  /** A follow-up: the new question plus earlier turns from this page (kept only in this browser). Counts as a new question. */
+  async followUp(inputs: Inputs, history: Turn[]): Promise<AssistResult> {
+    return (await httpsCallable<object, AssistResult>(this.functions, 'assistDecision')({ consent: ASSIST_CONSENT, ...inputs, history: history.slice(-4) })).data;
   }
   /** Local preview only: the example questions the simulated model understands. Empty anywhere else. */
   async examples(): Promise<PreviewExample[]> {
