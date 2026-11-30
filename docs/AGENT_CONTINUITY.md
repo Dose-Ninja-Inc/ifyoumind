@@ -81,6 +81,18 @@ Evaluation history, reported by Claude:
   - founder-only redeploy, then real-model questions A–D (MacBook upgrade, add a second membership, replace or keep an internet service, a new question);
   - a research tool with cited sources, as a separate cost and privacy decision.
 
+### Latest: Companion 2.0 release candidate (2026-11-30; prepared, NOT deployed)
+This supersedes the "Next" bullets above.
+- **Decision requested:** founder-only release of the answer-first companion. Preparation was authorized; deploy and merge are **not** yet authorized.
+- **Candidate:** backend PR #148 at `423afb55`; page draft [PR #154](https://github.com/alwat83/ifyoumind/pull/154) at `e87262ee`. **Do not merge #154 on its own** (merging deploys Hosting, and the page needs the matching function).
+- **Fixed since `8f8c3f02`:** filtering that garbled or discarded good answers; loose price matching; lost context on short follow-ups; a production build failure (style budget); failure codes without content.
+- **Evidence:** Functions 153/153; local browser suite 283 passed, 15 skipped; hosted 283 passed, 14 pre-existing screenshot failures. **The real model has never run with the companion prompt.**
+- **Production now (observed 2026-11-30, read-only):** Hosting `9298f522ade9d413`; `assistdecision-00003-jej`; `verify.mjs` 17/17.
+- **Runbook, impact, rollback, smoke test:** `docs/product/decision-assistant/RELEASE.md` section 8 on PR #148.
+- **Timing:** the smoke test needs the quota reset at 00:00 UTC (4 pm Pacific).
+- **Next three steps:** (1) founder authorizes the release; (2) run RELEASE.md 8.4; (3) founder asks the six smoke questions and the answers drive the next change. Research with cited sources stays a separate cost and privacy decision.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## Active growth, SEO and public measurement
 
 - The immediate business priority is **first real visitors, first useful decisions and first customers**, not audits of nonexistent cohorts.
