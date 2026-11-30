@@ -8,7 +8,7 @@ export interface Inputs { question: string; context: string; pasted: string }
 export interface FrameOption { id: string; name: string; quote: string; source: 'question' | 'context' | 'pasted'; implicit?: boolean }
 export interface Criterion { id: string; name: string; kind: 'cost' | 'feature' | 'measure'; better: 'higher' | 'lower' | null }
 export interface Cell { status: 'included' | 'not_included' | 'value' | 'unknown'; value?: number; unit?: string | null; per?: Per | null; origin?: 'yours' | 'supplied' | 'answer' | 'implied'; quote?: string }
-export interface Clarification { kind: 'price' | 'usage' | 'would_use' | 'priority' | 'what_matters' | 'describe'; question: string; why: string; option?: string; criterion?: string; per?: string; choices?: { id: string; name: string }[] }
+export interface Clarification { kind: 'price' | 'usage' | 'would_use' | 'priority' | 'what_matters' | 'describe'; known?: number; question: string; why: string; option?: string; criterion?: string; per?: string; choices?: { id: string; name: string }[] }
 export interface Analysis {
   kind: 'compare' | 'add_or_switch' | 'buy_or_not' | 'change' | 'claim' | 'unsupported'; route: 'analyze' | 'research' | 'professional' | 'clarify' | 'refuse' | 'not_a_decision';
   intent: 'add' | 'replace' | 'keep' | 'cancel' | 'either' | null; unsupported?: string; claim?: string; options: FrameOption[]; current: string | null;
@@ -37,6 +37,9 @@ export class AssistService {
   }
   /** Local preview only: the example questions the simulated model understands. Empty anywhere else. */
   async examples(): Promise<PreviewExample[]> {
+    // The examples function exists only in the local emulator preview; production never calls it. Same test as
+    // firebase.config's useLocalEmulators (not imported here, so the config stays in the main bundle).
+    if (typeof window === 'undefined' || !['localhost', '127.0.0.1'].includes(window.location.hostname)) return [];
     try { return (await httpsCallable<object, { examples: PreviewExample[] }>(this.functions, 'assistPreviewExamples')({})).data.examples; } catch { return []; }
   }
 }

@@ -132,7 +132,8 @@ export class AssistComponent implements OnInit {
   // ---------- step 3: one question ----------
   private resetAnswerControls() {
     const q = this.analysis?.clarification;
-    this.amount = null; this.picked = new Set(); this.period = 'month';
+    // A price the person already gave is pre-filled; only how often it is charged is asked.
+    this.amount = q?.known ?? null; this.picked = new Set(); this.period = 'month';
     this.per = (q?.per && PERS.some(p => p.value === q.per) ? q.per : 'month') as Per;
   }
   toggle(id: string) { const s = new Set(this.picked); if (s.has(id)) s.delete(id); else s.add(id); this.picked = s; }
