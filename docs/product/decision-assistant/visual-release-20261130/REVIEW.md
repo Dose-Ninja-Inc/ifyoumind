@@ -40,3 +40,7 @@ Retain current live Hosting and approved source before any release; rollback req
 **GO:** frozen local visual review after exact candidate verification. **NO-GO:** merge/deploy until founder approval and applicable outstanding review/gates. Research/tax remain separate and absent from this branch.
 
 **Next three:** complete exact-source consumer gate and record any failures/skips; founder reviews layout/clarification on existing release or authorized preview without an unapproved paid call; obtain separate exact-scope Hosting-only approval if the candidate is accepted.
+
+## First projection gate and corrected test isolation
+
+Frozen1866f3a2 gate ended FAIL with VALID source integrity:18 checks pass/1 fail;737 tests pass/16 fail/15 skipped. Every new visual case completed its UI assertions but failed the unsuppressed console-error gate: master intentionally lacks the optional local `assistPreviewExamples` backend, causing a CORS error. The response-only visual suite now explicitly mocks that optional endpoint as empty, matching its isolated frontend scope. No console errors are ignored, no production service or backend changed, and real simulated-preview integration remains covered separately on PR161. A corrected exact-source run follows this test-only change.
