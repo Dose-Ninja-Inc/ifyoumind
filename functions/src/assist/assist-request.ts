@@ -85,8 +85,8 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   if (Object.keys(data).some(k => !allowed.includes(k)) || data.consent !== ASSIST_CONSENT) throw new HttpsError('invalid-argument', 'Explicit consent is required.');
   const question = text(data.question, ASSIST_LIMITS.questionChars), context = text(data.context ?? '', ASSIST_LIMITS.contextChars), pasted = text(data.pasted ?? '', ASSIST_LIMITS.pastedChars);
   const history = cleanHistory(data.history);
-  // A follow-up can be a short reply ("no") to the assistant's question.
-  if (!question || question.trim().length < (history.length ? 2 : 5) || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
+  // A follow-up can be a short reply ("no"), and an answer to the assistant's question can be a single digit.
+  if (!question || question.trim().length < (history.at(-1)?.replying ? 1 : history.length ? 2 : 5) || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
   const inputs: Inputs = { question, context, pasted };
   const answers: Answer[] = Array.isArray(data.answers) ? data.answers.slice(0, 6).filter(validAnswer) : [];
   if (data.corrections !== undefined && (!Array.isArray(data.corrections) || data.corrections.length > MAX_CORRECTIONS || !data.corrections.every(validCorrection)))

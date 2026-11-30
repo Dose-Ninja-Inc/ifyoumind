@@ -100,3 +100,46 @@ Also added: an instruction to keep replies under about 600 words, to reduce the 
 4. Judge each answer by §4.
 
 **Known limits:** no research; only the last 4 turns are carried; an amount the assistant derives itself (for example a monthly equivalent) is removed, along with its sentence.
+
+## 7. Conversation direction (issue #157), 2026-11-30
+**Provider/agent:** Anthropic / Claude Code (Sonnet 5.5). Branch `claude/assist-direction-fix`. **Not deployed.**
+
+**Founder-observed defect:** with Elite held at a grandfathered $595 a year and SELECT being considered, "What Select price were you quoted?" was sent as the person's own message, and the reply said no price had been given.
+
+**Cause:** the model put its own question among `follow_ups`, and every follow-up was a button that sent its text as the person's message. The prompt described them only as "natural next questions". The proper `question` field was plain text with nowhere to answer. The live reply itself is not stored, so which field held the question is inferred from this behaviour.
+
+**Audit of conversation paths**
+| Path | Finding | Change |
+|---|---|---|
+| Suggested follow-ups | could carry a question aimed at the person | instructions and schema descriptions define both directions; a rule drops any follow-up addressed to the person ("you/your", except requests such as "Can you compare…"), and moves it to the question if none is set |
+| Clarifying question | no answer box | "A question for you", its own box, **Send answer** and **I don't know**; labelled "You answered" afterwards |
+| Model's view of an answer | indistinguishable from a new question | the request carries `ANSWERING` with the question being replied to |
+| Repeat questions | nothing prevented them | a question already asked or answered is not asked again; follow-ups repeating earlier questions are dropped |
+| Question in the person's voice put in `question` | the reverse slip | moved to suggestions |
+| Long conversations | only the last 4 turns went back, so the first turn and its facts were lost | the first turn, answered turns and the latest are kept, still at most 4 |
+| Figures from earlier turns | not usable in "Your figures" | the comparison can quote the person's earlier words; never the assistant's |
+| Local preview examples, follow-up box, example chips | already in the person's voice | none |
+
+**Repetition and usefulness** are instructions to the model (do not restate established facts; lead the investigation; never reply only that something wasn't told). Rules cannot enforce them, and **no real-model reply has been checked.**
+
+**Limits:** the direction rule is English wording, so a question aimed at the person without "you" would slip through, and a good suggestion containing "you" may be dropped. Facts can still be lost after several answered questions (4-turn limit). Each answer, including "I don't know", counts as one question against the limits.
+
+**Unchanged:** founder-only access, verified sign-in, consent, quotas, the $1 monthly cap, output limits, accounts and databases. No new service.
+
+**Verification (local):** assistant engine tests 32/32 including the reported dialogue and direction rules; history selection 2/2 (`node --test test/assist-history.test.mjs`, not in CI); foundation suite 159/159; quota emulator 4/4; full browser suite 285 passed, 15 skipped (includes the reported dialogue on desktop and mobile with axe); production build and lint of assistant files pass. The dialogue is reconstructed from issue #157; the model is simulated.
+
+**Release, if authorized:** deploy `assistDecision` (RELEASE.md §11, after this is merged into the PR #148 branch), then the page. The function alone stops the question being offered as a button; the answer box needs the page. Either old/new pairing keeps working, except that the old function rejects a one-character answer.
+
+## 8. Missing capability: external research (not built; needs authorization)
+**The companion cannot look anything up.** It has no current prices, benefits, plans or availability, so it asks the person or tells them to check. Founder direction: it should lead the investigation.
+
+**What it would need to do:** decide which facts would change the answer; find them; show each with its source and date; say when a fact could not be found; never present a search result as the person's words.
+
+**What must change first**
+- **Cost:** each question reserves $0.0025 against a $1 monthly cap. Search adds per-call and token costs that are **not yet checked**; the reservation, cap and output limits would need re-setting.
+- **Privacy and consent:** queries would reach a search provider; the consent text names only OpenAI. Queries should carry product names, not personal circumstances.
+- **Integrity:** today any price the person didn't give is removed. Cited prices would need their own checked path.
+- **Safety:** web pages are untrusted data, like pasted text.
+- **Limits of research itself:** quoted, member-only or grandfathered prices may not be published. Some questions will still need the person.
+
+**Candidate to evaluate first:** the web search tool of the existing OpenAI API (no new vendor, still a new external capability). **Proposed next step:** a short written design with current pricing, for approval, before any code.

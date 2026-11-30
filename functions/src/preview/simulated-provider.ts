@@ -44,7 +44,9 @@ export const PREVIEW_EXAMPLES: { id: string; question: string; context: string; 
     ],
     recommendation: { verdict: 'Add SELECT only if its unique benefits are ones you would use often enough to be worth its fee on top of your Elite rate.', depends_on: ['SELECT’s current price', 'Which SELECT benefits Elite doesn’t already give you', 'How often you would use them'] },
     to_check: ['SELECT’s current annual fee', 'The current list of SELECT benefits, compared with Elite’s', 'Whether adding SELECT affects your grandfathered Elite rate'],
-    follow_ups: ['Should I switch to SELECT instead of adding it?', 'How do I work out which benefits I actually use?'],
+    // As seen live (issue #157): the clarification also lands among the follow-ups. The reply checks must sort it out.
+    question: 'What Select price were you quoted?',
+    follow_ups: ['What Select price were you quoted?', 'Should I switch to SELECT instead of adding it?', 'How do I work out which benefits I actually use?'],
     frame: { kind: 'add_or_switch', unsupported_reason: null, intent: 'add', current: 'elite', current_quote: 'I already have FoundersCard Elite', current_basis: 'owns', claim_quote: null,
       options: [{ id: 'elite', name: 'FoundersCard Elite', quote: 'I already have FoundersCard Elite', source: 'question' }, { id: 'sel', name: 'SELECT', quote: 'Is SELECT worth adding', source: 'question' }],
       personal_facts: [], preferences: [], criteria: [{ id: 'fee', name: 'Annual fee', kind: 'cost', better: 'lower' }], usage: [],
@@ -97,7 +99,14 @@ const UNKNOWN: CompanionReply = { ...base, intent: 'other', understood: 'This is
 
 export function previewExamples() { return PREVIEW_EXAMPLES.map(({ id, question, context, pasted }) => ({ id, question, context, pasted })); }
 
+/** The person's answer to the SELECT price question: the same decision, moved forward, whatever they replied. */
+const PRICE_ANSWERED: CompanionReply = { ...base, intent: 'recommend', understood: 'Using your answer about SELECT’s price, for adding it on top of your Elite membership.',
+  answer: ['The test is whether the benefits only SELECT gives you are worth that fee to you each year; your Elite rate stays the same either way.'],
+  points: [], recommendation: { verdict: 'List the SELECT-only benefits you would use in a year and compare their worth to you with the fee.', depends_on: ['Which SELECT benefits Elite doesn’t already give you'] },
+  to_check: [], follow_ups: ['How do I put a value on a benefit I might use?'] };
+
 export async function simulatedAnswer(inputs: Inputs, history: Turn[] = []) {
+  if (history.at(-1)?.replying && history.at(-1)?.asked === 'What Select price were you quoted?') return parseCompanionResponse(envelope(PRICE_ANSWERED), inputs, history);
   const same = (a: string, b: string) => a.trim() === b.trim();
   const e = PREVIEW_EXAMPLES.find(x => same(x.question, inputs.question) && same(x.context, inputs.context) && same(x.pasted, inputs.pasted));
   return parseCompanionResponse(envelope(e ? e.reply : UNKNOWN), inputs, history);

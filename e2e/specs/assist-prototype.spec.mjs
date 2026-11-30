@@ -61,13 +61,70 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await page.screenshot({ path: `test-results/assist-prototype/personal-${info.project.name}.png`, fullPage: true });
     await expectAccessible(page);
 
+    // Issue #157: the assistant asks, the person answers. Its question is never a button that sends it as theirs.
+    const price = 'What Select price were you quoted?';
+    await expect(page.getByRole('button', { name: price })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'You could ask me:' }).getByRole('button')).toHaveText(['Should I switch to SELECT instead of adding it?', 'How do I work out which benefits I actually use?']);
+    const box = page.getByLabel(price);
+    await page.getByRole('button', { name: 'Send answer' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Write your answer first.' })).toBeVisible();
+    const sentBefore = calls.length;
+    await box.fill('About $300 a year');
+    await expect(page.getByText('Write your answer first.')).toHaveCount(0);
+    await expectAccessible(page);
+    const size = page.viewportSize();
+    for (const w of [320, 390, 820, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await expectNoHorizontalScroll(page); }
+    await page.setViewportSize(size);
+    await page.locator('form.ask-back').screenshot({ path: `test-results/assist-prototype/question-${info.project.name}.png` });
+    await page.getByRole('button', { name: 'Send answer' }).click();
+    await expect(page.getByRole('article')).toHaveCount(2);
+    expect(calls.length).toBe(sentBefore + 1);
+    expect(calls.at(-1)).toMatchObject({ question: 'About $300 a year', context: expect.stringContaining('$595 a year'), consent: 'decision-assistant-v1' });
+    expect(calls.at(-1).history.at(-1)).toMatchObject({ question: 'Is SELECT worth adding if I already have FoundersCard Elite?', asked: price, replying: true });
+    const second = page.getByRole('article').nth(1);
+    await expect(second).toContainText('You answered');
+    await expect(second).toContainText('About $300 a year');
+    await expect(second).not.toContainText('haven’t told me');
+    await expect(page.getByLabel(price)).toHaveCount(0);   // answered: not asked again
+    await second.screenshot({ path: `test-results/assist-prototype/answered-${info.project.name}.png` });
+    await expectAccessible(page);
+
     // Correct it in plain words: a follow-up, not a form.
     await page.getByLabel('Ask a follow-up or correct me').fill('Actually, should I switch to SELECT instead of adding it?');
     await page.getByRole('button', { name: 'Ask' }).click();
-    await expect(page.getByRole('article')).toHaveCount(2);
+    await expect(page.getByRole('article')).toHaveCount(3);
+    expect(calls.at(-1).history[1]).toMatchObject({ question: 'About $300 a year', answered: price });
 
     for (const w of [320, 390, 820, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await expectNoHorizontalScroll(page); }
     expect(calls.every(c => c.consent === 'decision-assistant-v1')).toBe(true);
+  } finally { await cleanupFixture(f).catch(() => {}); }
+});
+
+// A canned reply (no model, no quota): this is about what the page sends.
+test('not knowing is an answer: one tap replies to the question, as the person', async ({ page }) => {
+  const f = await createFixture('T94-assist-unsure');
+  try {
+    const answer = { route: 'answer', intent: 'recommend', understood: 'Whether to add it.', answer: ['Illustrative reply.'], points: [], recommendation: { verdict: null, depends_on: [] },
+      to_check: [], question: 'How often would you use it?', follow_ups: [], removed: 0 };
+    const calls = [];
+    await page.route('**/assistDecision', route => {
+      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+      calls.push(route.request().postDataJSON().data);
+      return route.fulfill({ status: 200, headers, contentType: 'application/json', body: JSON.stringify({ result: { state: 'ok', answer } }) });
+    });
+    await signInThroughUi(page, f, '/login?returnUrl=' + encodeURIComponent('/assist'));
+    await page.addStyleTag({ content: '.firebase-emulator-warning{display:none}' });   // emulator-only banner; it covers buttons on small screens
+    const reject = page.getByRole('button', { name: 'Reject analytics' });
+    if (await reject.isVisible().catch(() => false)) await reject.click();
+    await page.getByLabel('Your question').fill('Is it worth adding?');
+    await page.getByLabel(/Send my questions/).check();
+    await page.getByRole('button', { name: 'Ask' }).click();
+    await page.getByRole('button', { name: 'I don’t know' }).click();
+    await expect(page.getByRole('article')).toHaveCount(2);
+    expect(calls.at(-1)).toMatchObject({ question: 'I don’t know.', consent: 'decision-assistant-v1' });
+    expect(calls.at(-1).history.at(-1)).toMatchObject({ asked: 'How often would you use it?', replying: true });
+    await expect(page.getByRole('article').nth(1)).toContainText('You answered');
   } finally { await cleanupFixture(f).catch(() => {}); }
 });
 
