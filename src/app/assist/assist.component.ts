@@ -44,8 +44,9 @@ export class AssistComponent implements OnInit {
 
   async askFollowUp(text = this.followUp) {
     this.error = '';
-    if (text.trim().length < 3) { this.error = 'Write your follow-up first.'; return; }
-    const history: Turn[] = this.entries.map(e => ({ question: e.question, understood: e.view.understood }));
+    if (text.trim().length < 2) { this.error = 'Write your follow-up first.'; return; }
+    const history: Turn[] = this.entries.map(e => ({ question: e.question, understood: e.view.understood,
+      ...(e.view.question ? { asked: e.view.question } : {}), ...(e.view.recommendation.verdict ? { told: e.view.recommendation.verdict } : {}) }));
     await this.send({ ...this.inputs, question: text.trim() }, history);
   }
 

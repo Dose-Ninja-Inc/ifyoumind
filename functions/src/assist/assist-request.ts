@@ -72,7 +72,9 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   const allowed = ['answers', 'consent', 'context', 'corrections', 'frame', 'history', 'pasted', 'question'];
   if (Object.keys(data).some(k => !allowed.includes(k)) || data.consent !== ASSIST_CONSENT) throw new HttpsError('invalid-argument', 'Explicit consent is required.');
   const question = text(data.question, ASSIST_LIMITS.questionChars), context = text(data.context ?? '', ASSIST_LIMITS.contextChars), pasted = text(data.pasted ?? '', ASSIST_LIMITS.pastedChars);
-  if (!question || question.trim().length < 5 || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
+  const history = cleanHistory(data.history);
+  // A follow-up can be a short reply ("no") to the assistant's question.
+  if (!question || question.trim().length < (history.length ? 2 : 5) || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
   const inputs: Inputs = { question, context, pasted };
   const answers: Answer[] = Array.isArray(data.answers) ? data.answers.slice(0, 6).filter(validAnswer) : [];
   if (data.corrections !== undefined && (!Array.isArray(data.corrections) || data.corrections.length > MAX_CORRECTIONS || !data.corrections.every(validCorrection)))
@@ -93,7 +95,7 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   if (!await deps.reserve(uid)) return { state: 'limit' };
   try {
     // Earlier turns of this conversation come from the person's own browser; nothing is stored here.
-    const result = await deps.generate(inputs, key, cleanHistory(data.history));
+    const result = await deps.generate(inputs, key, history);
     if (!result) return { state: 'unavailable' };   // no raw provider content is ever returned or logged
     if ('rejected' in result) return { state: 'ok', source: 'model', answer: NEED_MORE, usage: result.usage };
     return { state: 'ok', source: 'model', answer: result.view, usage: result.usage };

@@ -25,7 +25,7 @@ export interface CompanionView {
   recommendation: { verdict: string | null; depends_on: string[] }; to_check: string[]; question: string | null; follow_ups: string[]; refusal?: string;
   comparison?: { options: FrameOption[]; current: string | null; table: Analysis['table']; conclusion: string[] }; removed: number;
 }
-export interface Turn { question: string; understood: string }
+export interface Turn { question: string; understood: string; asked?: string; told?: string }
 export interface AssistResult { state: 'ok' | 'disabled' | 'limit' | 'unavailable'; answer?: CompanionView; preview?: 'simulated' }
 export interface PreviewExample extends Inputs { id: string }
 
