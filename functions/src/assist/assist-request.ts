@@ -10,8 +10,12 @@ import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Correction, Inputs, MAX_CORRECTI
 /** About $0.0016 reserved per call; $1 a month in total. Prices follow the existing explanation estimate. */
 export const ASSIST_QUOTA = { userDay: 6, globalDay: 50, globalMonth: 600, reservedMicroUsd: 1_600, monthlyMicroUsd: 1_000_000 } as const;
 
+/** The quota counters live in their own database, so the runtime account never needs access to the (default) database. */
+export const ASSIST_QUOTA_DATABASE = 'ai-assistant';
 export function assistEnabled(env: NodeJS.ProcessEnv, uid: string): boolean {
   if (env.GCLOUD_PROJECT !== 'ifyoumind-473fe' || env.ENABLE_DECISION_ASSISTANT !== 'true' || env.FUNCTIONS_EMULATOR === 'true') return false;
+  // Fail closed unless the least-privilege release configuration is complete.
+  if (env.ASSIST_QUOTA_DATABASE !== ASSIST_QUOTA_DATABASE || !/^ifyoumind-ai-runtime@ifyoumind-473fe\.iam\.gserviceaccount\.com$/.test(env.ASSIST_AI_RUNTIME_SERVICE_ACCOUNT || '')) return false;
   const ids = (env.DECISION_ASSISTANT_ENROLLMENT || '').split(',').filter(Boolean);   // named people only; no "public" mode
   return ids.length > 0 && ids.length <= 10 && ids.every(id => /^[A-Za-z0-9_-]{1,128}$/.test(id)) && ids.includes(uid);
 }
@@ -32,7 +36,8 @@ export function nextAssistQuota(s: QuotaState, now: Date) {
 
 /** Firestore reservation. Stores counters under a hashed uid only: never the question, context or pasted text. */
 export async function reserveAssist(uid: string, now = new Date()): Promise<boolean> {
-  const db = getFirestore(), col = db.collection('internalDecisionAssistant');
+  // Production: the dedicated quota database. Emulator and tests: the default database.
+  const db = process.env.ASSIST_QUOTA_DATABASE ? getFirestore(process.env.ASSIST_QUOTA_DATABASE) : getFirestore(), col = db.collection('internalDecisionAssistant');
   const global = col.doc('global'), user = col.doc('user-' + createHash('sha256').update(uid).digest('hex'));
   return db.runTransaction(async tx => {
     const [g, u] = await tx.getAll(global, user);

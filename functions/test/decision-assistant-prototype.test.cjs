@@ -59,8 +59,15 @@ test('the request handler: corrections only on an existing reading, never a mode
 
 test('access: production needs the uid allowlist in the real project; the local preview needs the emulator, a demo project, the flag and a listed verified email', () => {
   const { localPreview, localPreviewEnabled } = require('../lib/assist/assist-callable');
-  const prod = { GCLOUD_PROJECT: 'ifyoumind-473fe', ENABLE_DECISION_ASSISTANT: 'true', DECISION_ASSISTANT_ENROLLMENT: 'founderUid' };
+  const SA = 'ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com';
+  const prod = { GCLOUD_PROJECT: 'ifyoumind-473fe', ENABLE_DECISION_ASSISTANT: 'true', DECISION_ASSISTANT_ENROLLMENT: 'founderUid', ASSIST_QUOTA_DATABASE: 'ai-assistant', ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: SA };
   assert.equal(R.assistEnabled(prod, 'founderUid'), true);
+  // Fail closed unless the least-privilege configuration is complete: the dedicated quota database and runtime account.
+  assert.equal(R.assistEnabled({ ...prod, ASSIST_QUOTA_DATABASE: undefined }, 'founderUid'), false);
+  assert.equal(R.assistEnabled({ ...prod, ASSIST_QUOTA_DATABASE: '(default)' }, 'founderUid'), false);
+  assert.equal(R.assistEnabled({ ...prod, ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: undefined }, 'founderUid'), false);
+  assert.equal(R.assistEnabled({ ...prod, ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: '528549191581-compute@developer.gserviceaccount.com' }, 'founderUid'), false);
+  assert.equal(R.assistEnabled({ ...prod, DECISION_ASSISTANT_ENROLLMENT: 'a,b,c,d,e,f,g,h,i,j,k' }, 'a'), false, 'at most 10 people');
   assert.equal(R.assistEnabled(prod, 'someoneElse'), false);
   assert.equal(R.assistEnabled({ ...prod, DECISION_ASSISTANT_ENROLLMENT: '' }, 'founderUid'), false, 'no public mode');
   assert.equal(R.assistEnabled({ ...prod, FUNCTIONS_EMULATOR: 'true' }, 'founderUid'), false, 'the real path is off in the emulator');
@@ -73,7 +80,7 @@ test('access: production needs the uid allowlist in the real project; the local 
     assert.equal(localPreview(env), false, JSON.stringify(env));
 });
 
-test('nothing deployable: deployment discovery finds no assistant or evaluation function; the emulator finds the assistant', async () => {
+test('deployment discovery: nothing without the release environment; with it, only assistDecision; the emulator also gets the preview examples', async () => {
   const loader = require(path.join(__dirname, '../node_modules/firebase-functions/lib/runtime/loader.js'));
   const fresh = () => { for (const k of Object.keys(require.cache)) if (k.includes(`${path.sep}functions${path.sep}lib${path.sep}`)) delete require.cache[k]; };
   const before = process.env.FUNCTIONS_EMULATOR;
@@ -81,11 +88,28 @@ test('nothing deployable: deployment discovery finds no assistant or evaluation 
     delete process.env.FUNCTIONS_EMULATOR; fresh();
     const deploy = Object.keys((await loader.loadStack(path.join(__dirname, '..'))).endpoints);
     assert.deepEqual(deploy.filter(id => /assist|evaluateDecision/i.test(id)), []);
+    // Partial release environments never export it (fail closed).
+    const release = { ENABLE_DECISION_ASSISTANT: 'true', ASSIST_QUOTA_DATABASE: 'ai-assistant', ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: 'ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com' };
+    for (const drop of Object.keys(release)) {
+      Object.assign(process.env, release); delete process.env[drop]; fresh();
+      const ids = Object.keys((await loader.loadStack(path.join(__dirname, '..'))).endpoints);
+      assert.deepEqual(ids.filter(id => /assist/i.test(id)), [], 'without ' + drop);
+    }
+    Object.assign(process.env, release); fresh();
+    const rel = (await loader.loadStack(path.join(__dirname, '..'))).endpoints;
+    assert.deepEqual(Object.keys(rel).filter(id => /assist|evaluateDecision/i.test(id)), ['assistDecision']);
+    assert.equal(rel.assistDecision.serviceAccountEmail, release.ASSIST_AI_RUNTIME_SERVICE_ACCOUNT);
+    assert.deepEqual(rel.assistDecision.secretEnvironmentVariables.map(s => s.key), ['OPENAI_API_KEY']);
+    assert.equal(rel.assistDecision.maxInstances, 1);
+    for (const k of Object.keys(release)) delete process.env[k];
     process.env.FUNCTIONS_EMULATOR = 'true'; fresh();
     const emu = (await loader.loadStack(path.join(__dirname, '..'))).endpoints;
     assert.ok(emu.assistDecision?.callableTrigger); assert.ok(emu.assistPreviewExamples?.callableTrigger);
     assert.equal(emu.assistDecision.maxInstances, 1); assert.equal(emu.assistDecision.concurrency, 1); assert.equal(emu.assistDecision.timeoutSeconds, 20);
-  } finally { if (before === undefined) delete process.env.FUNCTIONS_EMULATOR; else process.env.FUNCTIONS_EMULATOR = before; fresh(); }
+  } finally {
+    for (const k of ['ENABLE_DECISION_ASSISTANT', 'ASSIST_QUOTA_DATABASE', 'ASSIST_AI_RUNTIME_SERVICE_ACCOUNT']) delete process.env[k];
+    if (before === undefined) delete process.env.FUNCTIONS_EMULATOR; else process.env.FUNCTIONS_EMULATOR = before; fresh();
+  }
 });
 
 test('when authorized for deployment: only the OpenAI secret, one instance, and the dedicated runtime account when configured', () => {

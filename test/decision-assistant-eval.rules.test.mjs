@@ -36,3 +36,16 @@ test('no client can create, read, update or delete evaluation runs, the budget l
     await assertFails(getDocs(collection(db, 'internalDecisionAssistantEval')));
   }
 });
+
+test('the ai-assistant database rules deny every client everything', async () => {
+  const deny = await initializeTestEnvironment({ projectId: 'demo-assist-quota-rules', firestore: { rules: await readFile(new URL('../firestore.ai-assistant.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: Number(process.env.FIRESTORE_EMULATOR_HOST?.split(':').at(-1) || 8080) } });
+  try {
+    for (const ctx of [deny.unauthenticatedContext(), deny.authenticatedContext('founder', { email_verified: true, admin: true })]) {
+      const db = ctx.firestore();
+      for (const p of ['internalDecisionAssistant/global', 'internalDecisionAssistant/user-abc', 'anything/else']) {
+        await assertFails(getDoc(doc(db, p))); await assertFails(setDoc(doc(db, p), { x: 1 }));
+      }
+      await assertFails(getDocs(collection(db, 'internalDecisionAssistant')));
+    }
+  } finally { await deny.cleanup(); }
+});

@@ -11,13 +11,17 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 admin.initializeApp();
 setGlobalOptions({ region: 'us-central1' });
 
-// Founder-only decision assistant: exported ONLY inside the local Firebase emulator (simulated model, no key).
-// Outside the emulator these are undefined, so deployment discovery finds no assistant function. Deploying it needs
-// separate founder authorization (docs/product/decision-assistant/PROTOTYPE.md).
+// Founder-only decision assistant. Exported in the local emulator (simulated model, no key), or for a deployment ONLY
+// when the release environment explicitly enables it with the dedicated least-privilege runtime account
+// (functions/.env.ifyoumind-473fe written at release time; see docs/product/decision-assistant/RELEASE.md). Otherwise
+// undefined, so deployment discovery finds no assistant function. The production workflow never writes these keys.
+const assistEmulator = process.env.FUNCTIONS_EMULATOR === 'true';
+const assistRelease = process.env.ENABLE_DECISION_ASSISTANT === 'true' && process.env.ASSIST_QUOTA_DATABASE === 'ai-assistant' &&
+  process.env.ASSIST_AI_RUNTIME_SERVICE_ACCOUNT === 'ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const assistModule = process.env.FUNCTIONS_EMULATOR === 'true' ? require('./assist/assist-callable') : undefined;
+const assistModule = assistEmulator || assistRelease ? require('./assist/assist-callable') : undefined;
 export const assistDecision = assistModule?.assistDecision;
-export const assistPreviewExamples = assistModule?.assistPreviewExamples;
+export const assistPreviewExamples = assistEmulator ? assistModule?.assistPreviewExamples : undefined;
 
 function requireAdmin(req: CallableRequest<any>) {
   if (!req.auth || req.auth.token.admin !== true) {

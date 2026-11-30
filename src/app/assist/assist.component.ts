@@ -147,7 +147,7 @@ export class AssistComponent implements OnInit {
     this.answers = [...this.answers.filter(x => !(x.kind === a!.kind && (!('option' in x) || !('option' in a!) || x.option === a!.option))), a];
     await this.revise('Updating with your answer…');
   }
-  /** The person's own answers, in words, so every input to the result stays visible. */
+  /** The person's own answers, in words, so every input to the result can be seen. */
   told(): string[] {
     const crit = (id: string) => this.analysis?.table.find(r => r.criterion.id === id)?.criterion.name.toLowerCase() ?? id;
     return this.answers.map(a => a.kind === 'price' ? `${this.name(a.option)} costs $${a.value.toLocaleString('en-US')}${PER_WORDS[a.per]}`

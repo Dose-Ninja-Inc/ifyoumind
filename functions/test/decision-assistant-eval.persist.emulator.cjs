@@ -72,3 +72,17 @@ test('a failure after some cases keeps every earlier checkpoint', async () => {
   await assert.rejects(async () => ref.update({ state: 'complete', result: { bad: undefined } }));
   assert.equal((await ref.collection('outcomes').get()).size, 68);
 });
+
+test('founder-only assistant quota: written only to the dedicated ai-assistant database, never the default one', async () => {
+  const R = require('../lib/assist/assist-request');
+  const { getFirestore: named } = require('firebase-admin/firestore');
+  const quota = named('ai-assistant'), main = getFirestore();
+  process.env.ASSIST_QUOTA_DATABASE = 'ai-assistant';
+  try {
+    assert.equal(await R.reserveAssist('founder-uid', new Date('2026-12-01T10:00:00Z')), true);
+    assert.equal((await quota.doc('internalDecisionAssistant/global').get()).data().dayCount, 1);
+    assert.equal((await main.collection('internalDecisionAssistant').get()).size, 0, 'nothing in the (default) database');
+    const users = (await quota.collection('internalDecisionAssistant').get()).docs.map(d => d.id);
+    assert.ok(users.some(id => /^user-[0-9a-f]{64}$/.test(id)) && !users.some(id => id.includes('founder-uid')), 'hashed uid only');
+  } finally { delete process.env.ASSIST_QUOTA_DATABASE; }
+});

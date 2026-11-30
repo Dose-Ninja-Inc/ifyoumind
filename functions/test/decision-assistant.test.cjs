@@ -188,7 +188,8 @@ test('access: verified sign-in, explicit consent, enrollment, quota; follow-ups 
 });
 
 test('the prototype is off unless explicitly enabled for named people, and never in the emulator', () => {
-  const on = { GCLOUD_PROJECT: 'ifyoumind-473fe', ENABLE_DECISION_ASSISTANT: 'true', DECISION_ASSISTANT_ENROLLMENT: 'u1' };
+  const on = { GCLOUD_PROJECT: 'ifyoumind-473fe', ENABLE_DECISION_ASSISTANT: 'true', DECISION_ASSISTANT_ENROLLMENT: 'u1',
+    ASSIST_QUOTA_DATABASE: 'ai-assistant', ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: 'ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com' };
   assert.equal(R.assistEnabled(on, 'u1'), true);
   assert.equal(R.assistEnabled({}, 'u1'), false);
   assert.equal(R.assistEnabled({ ...on, FUNCTIONS_EMULATOR: 'true' }, 'u1'), false);
