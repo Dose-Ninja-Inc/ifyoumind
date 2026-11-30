@@ -208,3 +208,24 @@ test('spend quota: per-person, daily, monthly and dollar ceilings', () => {
   assert.equal(R.nextAssistQuota({ day: '2026-12-01', month: '2026-12', dayCount: -1 }, now), null);
   assert.ok(R.ASSIST_QUOTA.monthlyMicroUsd <= 1_000_000);
 });
+
+test('founder testing allowance: only the one named and enrolled founder gets 20; shared limits and spend still apply', () => {
+  const env = { DECISION_ASSISTANT_ENROLLMENT: 'founder,other', DECISION_ASSISTANT_FOUNDER: 'founder' };
+  assert.equal(R.userDayLimit(env, 'founder'), 20);
+  assert.equal(R.userDayLimit(env, 'other'), 6);
+  for (const bad of [{}, { DECISION_ASSISTANT_ENROLLMENT: 'founder' }, { ...env, DECISION_ASSISTANT_FOUNDER: '' }, { ...env, DECISION_ASSISTANT_FOUNDER: '*' },
+    { ...env, DECISION_ASSISTANT_FOUNDER: 'founder,other' }, { ...env, DECISION_ASSISTANT_ENROLLMENT: 'other' }])
+    assert.equal(R.userDayLimit(bad, 'founder'), 6, JSON.stringify(bad));
+  const now = new Date('2026-11-30T16:00:00Z'), day = '2026-11-30';
+  const state = n => ({ day, month: '2026-11', dayCount: n, monthCount: n, userDay: day, userCount: n });
+  // Today's stored count of 6 is kept: the founder continues from it, everyone else stays blocked.
+  assert.equal(R.nextAssistQuota(state(6), now), null);
+  assert.equal(R.nextAssistQuota(state(6), now, 20).user.count, 7);
+  assert.equal(R.nextAssistQuota(state(19), now, 20).user.count, 20);
+  assert.equal(R.nextAssistQuota(state(20), now, 20), null);
+  // The shared limits are not lifted: 50 a day for everyone together, and $1 a month at $0.0025 a question.
+  assert.equal(R.nextAssistQuota({ day, month: '2026-11', dayCount: 50, monthCount: 50 }, now, 20), null);
+  assert.ok(R.nextAssistQuota({ month: '2026-11', monthCount: 399 }, now, 20));
+  assert.equal(R.nextAssistQuota({ month: '2026-11', monthCount: 400 }, now, 20), null);
+  assert.deepEqual([R.ASSIST_QUOTA.globalDay, R.ASSIST_QUOTA.globalMonth, R.ASSIST_QUOTA.reservedMicroUsd, R.ASSIST_QUOTA.monthlyMicroUsd], [50, 600, 2_500, 1_000_000]);
+});

@@ -317,3 +317,76 @@ Roll back **both** halves together.
 
 **Rollback targets now:** function source `de81cf11` (was revision `00003-jej`, 20 s); Hosting `9298f522ade9d413`; revert merge `d64c14ab`. Kill switch unchanged (§8.5).
 **Not changed:** IAM, secrets, databases, rules, access list, daily and monthly limits, billing, pricing, public access, services.
+
+## 10. Founder testing allowance (prepared 2026-11-30; DEPLOYED the same day, see §10.1)
+**Request:** raise the founder's daily questions from 6 to 20 so testing isn't blocked. Preparation only; deploying needs a separate authorization.
+**Provider/agent:** Anthropic / Claude Code (Sonnet 5.5).
+
+**Candidate:** `be19c4e804e353e1d45218ee4cd5b8ab42dac026` on `claude/assist-founder-limit` (`functions/` tree `8114b72894c66806693972f7c39c544e705a29d1`; compiled `assist-request.js` sha256 `0c409ac7…1a71b3a`, `companion.js` and `assist-callable.js` identical to the live release). Against live `423afb55`: `assist-request.ts`, two tests and `verify.mjs` only. No page change.
+
+**Change:** a new setting, `DECISION_ASSISTANT_FOUNDER`, names one enrolled uid that gets `founderDay: 20`. Everyone else stays at 6. Unset, a list, a wildcard or a uid that isn't enrolled means 6.
+
+| Limit | Before | After |
+|---|---|---|
+| Founder per day | 6 | 20 |
+| Anyone else per day | 6 | 6 |
+| All users per day / per month | 50 / 600 | unchanged |
+| Reservation per question / monthly cap | 2,500 µ$ / $1 | unchanged |
+
+**Spend:** 20 questions reserve $0.05. The $1 cap allows **400 questions a month**, so 20 every day would reach it after 20 days; it then refuses until the next month.
+
+**Reset and immediate effect**
+- The day is the **UTC date**: it resets at 00:00 UTC (4 pm Pacific standard time, 5 pm daylight time). The month is the UTC month.
+- Stored counts are kept, never reset. Read 2026-11-30 15:33 UTC: founder 6, all users 6 for that day; 6 for November.
+- So a deploy **before** that day ends allows **14 more at once**, then 20 from 00:00 UTC. A deploy after it allows 20 that day.
+
+**Verification on `be19c4e8`**
+| Check | Result |
+|---|---|
+| Functions unit tests | 154/154, including founder-only, fail-closed, shared limits and cap |
+| Emulator, real transaction with concurrent requests | 4/4, repeated 3 more times: from 6 used, a burst of 40 never passes 20; another person stops at 6; the monthly cap stops the founder; nothing in `(default)` |
+| Quota persistence, evaluation rules | 4/4, 2/2 |
+| Assistant integration (ordinary limit of 6) | 3/3 |
+| `verify.mjs` against live | all pass (no founder allowance configured yet) |
+| Not run | browser suite and hosted CI: no page change, and workflows run only for pull requests to `master` |
+
+A burst that collides on the counter may refuse some requests; it never grants past the limit. In production the function runs one request at a time.
+
+**Release commands (only after authorization)**
+```
+P=ifyoumind-473fe
+OTHERS=ed484a85ef894f3454b4276508199b97173ac19565f3f0b1da3d160118803a47
+git fetch origin && git worktree add --detach ../assist-limit be19c4e804e353e1d45218ee4cd5b8ab42dac026
+cd ../assist-limit && npm ci && npm --prefix functions ci && npm --prefix functions test
+node scripts/assist-release/verify.mjs after --hosting-version 2306dbb49121ddf2 --timeout 60 --others-sha $OTHERS
+
+ENROLL=$(gcloud functions describe assistDecision --gen2 --region us-central1 --project $P --format='value(serviceConfig.environmentVariables.DECISION_ASSISTANT_ENROLLMENT)')
+case "$ENROLL" in ''|*,*) echo "STOP: expected exactly one enrolled person";; esac
+printf 'ENABLE_DECISION_ASSISTANT=true\nDECISION_ASSISTANT_ENROLLMENT=%s\nDECISION_ASSISTANT_FOUNDER=%s\nASSIST_QUOTA_DATABASE=ai-assistant\nASSIST_AI_RUNTIME_SERVICE_ACCOUNT=ifyoumind-ai-runtime@%s.iam.gserviceaccount.com\n' "$ENROLL" "$ENROLL" "$P" > functions/.env.$P
+rm -rf .firebase && firebase deploy --only functions:assistDecision --project $P --non-interactive
+rm functions/.env.$P; unset ENROLL
+node scripts/assist-release/verify.mjs after --hosting-version 2306dbb49121ddf2 --timeout 60 --others-sha $OTHERS --founder-allowance
+```
+
+**Rollback:** redeploy `423afb55` with the same commands **without** the `DECISION_ASSISTANT_FOUNDER` line; verify without `--founder-allowance`. The limit returns to 6 and counters are kept, so a day already past 6 is refused until it resets. The kill switch (§8.5) is unchanged. No IAM, database, secret or page change to undo.
+
+**Note:** any later redeploy of `assistDecision` must include `DECISION_ASSISTANT_FOUNDER`, or the founder silently returns to 6.
+
+### 10.1 Deployment record (2026-11-30, UTC)
+**Authorization:** founder, "deploy the founder testing allowance, commit `be19c4e8`, as documented in PR #155".
+
+| Step | Result |
+|---|---|
+| Commit (15:42) | `be19c4e8`, `functions/` tree `8114b728…`; later PR #155 commits are documentation only; Functions 154/154; compiled hashes as above |
+| Quota hierarchy, emulator, real transaction, on this build | 200 concurrent requests from ten accounts, then sequential fill: exactly 50 granted (shared daily limit), no account past its own limit, month count and reservation consistent; a month count of 400 (spend cap) or 600 refuses. Plus the 4/4 allowance tests. The 600 monthly count cannot be reached first: the $1 cap binds at 400. The scratch test was not committed. |
+| Founder identity | The single enrolled uid is a verified, enabled account under the operator's email (yes/no check; nothing printed) |
+| Pre-flight | `verify.mjs` all pass; revision `00004-xep`; no allowance configured |
+| Deploy (15:43:08 to 15:44:12) | `--only functions:assistDecision`, CLI 15.28.2. Revision **`assistdecision-00005-wug`**, build `f9d854cc-a0bc-45bd-a589-b006a68353a2`. Environment file removed |
+| Post-deploy | `verify.mjs --founder-allowance` all pass: same account, one secret, 1 instance, 60 s, one enrolled person, allowance names that person, unauthenticated 401, IAM and rules unchanged, 35 other functions unchanged, Hosting `2306dbb49121ddf2` unchanged. Deployed source identical to `be19c4e8` (6 files) |
+| Limits with the live settings | founder 20; any other id 6 and not enabled; shared 50 a day, 600 a month, 2,500 µ$ a question, $1 a month |
+| Counters | Byte-for-byte unchanged by the deploy: founder 6 and all users 6 for 2026-11-30; November 6. So 14 more are available that day |
+| Logs | No warnings or errors since the deploy |
+| Rollback readiness | `423afb55` builds in a clean worktree; commands above (omit `DECISION_ASSISTANT_FOUNDER`) |
+| **Not yet verified** | a signed-in question under the new allowance; any real-model answer |
+
+**Source note:** the live function is built from `be19c4e8` on `claude/assist-founder-limit` (PR #155, not merged). Until it is merged into PR #148's branch, deploying from that branch would return the founder to 6.

@@ -4,6 +4,7 @@
 //   node scripts/assist-release/verify.mjs before
 //   node scripts/assist-release/verify.mjs after  --hosting-version <expected live version id> [--timeout 20] [--others-sha <sha256>]
 // --timeout: the assistDecision timeout to expect (60 for the companion; 20 for the release before it).
+// --founder-allowance: also require the founder testing allowance to name the one enrolled person (value not printed).
 // --others-sha: the fingerprint of every OTHER function's name and update time, printed by an earlier run.
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -90,6 +91,8 @@ if (mode === 'before') {
   check(env.ENABLE_DECISION_ASSISTANT === 'true' && env.ASSIST_QUOTA_DATABASE === DB && env.ASSIST_AI_RUNTIME_SERVICE_ACCOUNT === SA, 'release environment complete');
   const enrolled = (env.DECISION_ASSISTANT_ENROLLMENT || '').split(',').filter(Boolean);
   check(enrolled.length === 1, `exactly one enrolled person (founder); ${enrolled.length} listed`);
+  if (process.argv.includes('--founder-allowance')) check(!!env.DECISION_ASSISTANT_FOUNDER && env.DECISION_ASSISTANT_FOUNDER === enrolled[0], 'founder testing allowance names exactly the enrolled founder');
+  else check(!env.DECISION_ASSISTANT_FOUNDER, 'no founder testing allowance configured');
   // An unauthenticated call is refused by the function.
   const r = await fetch(sc.uri, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: {} }) });
   const b = await r.json().catch(() => ({}));
