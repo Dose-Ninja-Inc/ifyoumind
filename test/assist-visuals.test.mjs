@@ -1,8 +1,14 @@
-// When does the companion draw something, and with what? Pure rules, no browser, no model. Node 22.18+ reads the
-// TypeScript directly:  node --test test/assist-visuals.test.mjs
+// Compile pure presentation rules so the same tests run on Node 20 and Node 22.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planAnswer, cardShowsForYou } from '../src/app/assist/visuals.ts';
+import fs from 'node:fs';
+import ts from 'typescript';
+const source = fs.readFileSync(new URL('../src/app/assist/visuals.ts', import.meta.url), 'utf8');
+const calc = fs.readFileSync(new URL('../src/app/assist/calculations.ts', import.meta.url), 'utf8');
+const calcJs = ts.transpileModule(calc, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
+const calcUrl = 'data:text/javascript;base64,' + Buffer.from(calcJs).toString('base64');
+const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText.replace("'./calculations'", JSON.stringify(calcUrl));
+const { planAnswer, cardShowsForYou } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 
 const view = over => ({ route: 'answer', intent: 'recommend', understood: 'u', answer: ['a'], points: [], recommendation: { verdict: null, depends_on: [] }, to_check: [], question: null, follow_ups: [], removed: 0, ...over });
 const option = (id, name, extra = {}) => ({ id, name, quote: name, source: 'question', ...extra });
@@ -46,11 +52,11 @@ test('an implied "without it: $0" is never charted or counted (issue #153)', () 
   assert.deepEqual(p.lines, [{ name: 'A newer version', facts: 'cost $1,200 one-off' }]);
 });
 
-test('the recommendation leads; the explanation folds away only when the cards can carry it', () => {
+test('a recommendation never hides a qualification carried only by prose', () => {
   const answer = ['p1', 'p2', 'p3'], recommendation = { verdict: 'V', depends_on: [] }, points = [point('benefit', 'B'), point('drawback', 'D')];
-  assert.deepEqual([planAnswer(view({ answer, recommendation, points })).shown, planAnswer(view({ answer, recommendation, points })).more], [[], answer]);
+  assert.deepEqual([planAnswer(view({ answer, recommendation, points })).shown, planAnswer(view({ answer, recommendation, points })).more], [answer, []]);
   const why = planAnswer(view({ intent: 'explain', answer, recommendation, points }));
-  assert.deepEqual([why.shown, why.more], [['p1'], ['p2', 'p3']]);
+  assert.deepEqual([why.shown, why.more], [answer, []]);
   for (const over of [{ points }, { recommendation, points: [point('benefit', 'B')] }, { recommendation }])
     assert.deepEqual(planAnswer(view({ answer, ...over })).shown, answer, JSON.stringify(over));
 });
@@ -66,10 +72,28 @@ test('cards keep every point, its source and its detail; no scores or counts are
   for (const intent of ['compare', 'investigate', 'think_through', 'other']) assert.equal(planAnswer(view({ intent, points })).paired, false, intent);
 });
 
-test('what could change it appears once; only a restatement is dropped from the checks', () => {
+test('only exact duplicate checks are removed; similar wording may change meaning', () => {
   const recommendation = { verdict: 'V', depends_on: ['Whether you have a clear view of the sky', 'The price of the equipment'] };
   const p = planAnswer(view({ recommendation, to_check: ['Do you have a clear view of the sky', 'The price of the monthly service', 'Outage history'] }));
   assert.deepEqual(p.changers, recommendation.depends_on);
-  assert.deepEqual(p.checks, ['The price of the monthly service', 'Outage history']);
+  assert.deepEqual(p.checks, ['Do you have a clear view of the sky', 'The price of the monthly service', 'Outage history']);
   assert.deepEqual(planAnswer(view({ to_check: ['A'], recommendation: { verdict: null, depends_on: ['A thing'] } })).changers, [], 'no recommendation, nothing for it to depend on');
+});
+
+
+test('no currency mixing, ungrounded origins, excessive precision or overflowing bars', () => {
+  for (const bad of [{ ...money(100, 'month'), unit: 'EUR' }, { ...money(100, 'month'), unit: null },
+    { ...money(100, 'month'), origin: undefined }, money(0.001, 'month'), money(Number.MAX_SAFE_INTEGER, 'month'), money(Infinity, 'month'), money(-1, 'month')]) {
+    assert.deepEqual(planAnswer(view({ comparison: comparison({ a: money(70, 'month'), b: bad }) })).charts, []);
+  }
+  const decimal = planAnswer(view({ comparison: comparison({ a: money(0.29, 'month'), b: money(0.58, 'month') }) }));
+  assert.deepEqual(decimal.charts[0].bars.map(b => b.value), [3.48, 6.96]);
+});
+
+test('negation and long material qualifications survive unchanged; only literal repeats disappear', () => {
+  const warning = 'This is not a verified quote. Eligibility and local taxes could change the decision.';
+  const p = planAnswer(view({ answer: ['V', warning, warning], recommendation: { verdict: 'V', depends_on: ['You are eligible'] },
+    points: [point('benefit', 'B'), point('drawback', 'D')], to_check: ['You are not eligible', 'You are eligible'] }));
+  assert.deepEqual(p.shown, [warning]); assert.deepEqual(p.more, []);
+  assert.deepEqual(p.checks, ['You are not eligible']);
 });

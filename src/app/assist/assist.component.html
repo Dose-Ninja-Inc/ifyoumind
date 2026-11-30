@@ -51,8 +51,6 @@
           <p class="lead">{{ e.view.refusal }}</p>
         } @else {
           <app-assist-answer [view]="e.view" [index]="i" />
-          @if (e.view.removed) { <p class="muted small">I left out {{ e.view.removed }} statement{{ e.view.removed === 1 ? '' : 's' }} I couldn’t stand behind, for example a price you didn’t give me.</p> }
-          <p class="muted small">I haven’t looked anything up. General knowledge may be out of date, so check current details before deciding.</p>
 
           @if (last && e.view.question) {
             <form class="ask-back" (submit)="$event.preventDefault(); answerQuestion()">

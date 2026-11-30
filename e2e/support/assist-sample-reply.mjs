@@ -8,7 +8,7 @@ export const sampleReply = {
     'If an outage would stop you working, keeping your current service and adding a second one is a different decision from replacing it: you pay for both, and you gain a fallback.'],
   points: [
     point('benefit', 'Works where cables don’t reach', 'Satellite service doesn’t depend on the cable or fibre lines on your street, so a local line fault doesn’t affect it.', 'Useful if your street’s line is the problem.'),
-    point('benefit', 'An independent fallback', 'Running both means one can fail while the other keeps working.'),
+    { ...point('benefit', 'An independent fallback', 'Running both means one can fail while the other keeps working.'), basis: 'your_words', quote: 'I need a backup for work', verify: false },
     point('drawback', 'Needs a clear view of the sky', 'Trees, roofs and tall buildings can block the signal and cause short interruptions.', 'Check where a dish could go.'),
     point('cost', 'Equipment as well as a fee', 'There is usually hardware to buy or rent in addition to the monthly charge.'),
     point('consideration', 'Find the cause first', 'Restarting equipment, testing with a cable and checking the provider’s outage history can show where the fault is.'),

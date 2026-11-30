@@ -4,7 +4,8 @@
     <p class="verdict">{{ plan.verdict }}</p>
   </section>
 }
-@for (p of plan.shown; track $index; let first = $first) { <p class="para" [class.lead]="first && !plan.verdict">{{ p }}</p> }
+<p class="note capability" role="note">I haven’t looked anything up. General knowledge may be out of date; check current details before deciding.</p>
+@if (view.removed) { <p class="note">I left out {{ view.removed }} statement{{ view.removed === 1 ? '' : 's' }} I couldn’t stand behind, for example a price you didn’t give me.</p> }
 
 @for (chart of plan.charts; track $index) { <app-assist-cost-chart [data]="chart" /> }
 @if (view.comparison; as c) {
@@ -12,7 +13,7 @@
     <div class="tablebox" tabindex="0" role="region" [attr.aria-label]="'Your figures for question ' + (index + 1)">
       <table>
         <thead><tr><th scope="col"><span class="sr">Consideration</span></th>@for (o of c.options; track o.id) { <th scope="col">{{ o.name }}@if (o.id === c.current) { <span class="tag">what you have</span> }</th> }</tr></thead>
-        <tbody>@for (r of c.table; track r.criterion.id) { <tr><th scope="row">{{ r.criterion.name }}</th>@for (o of c.options; track o.id) { <td [class.unknown]="!r.cells[o.id] || r.cells[o.id].status === 'unknown'">{{ cell(r.cells[o.id], r.criterion.kind) }}</td> }</tr> }</tbody>
+        <tbody>@for (r of c.table; track r.criterion.id) { <tr><th scope="row">{{ r.criterion.name }}</th>@for (o of c.options; track o.id) { <td [class.unknown]="!r.cells[o.id] || r.cells[o.id].status === 'unknown'">{{ cell(r.cells[o.id]) }}</td> }</tr> }</tbody>
       </table>
     </div>
   }
@@ -28,14 +29,15 @@
   </section>
 }
 
+@for (p of plan.shown; track $index; let first = $first) { <p class="para" [class.lead]="first && !plan.verdict">{{ p }}</p> }
+
 @if (plan.cards.length) {
   <section [attr.aria-labelledby]="'pts' + index">
     <h3 [id]="'pts' + index">What matters for you</h3>
     <ul class="cards" [class.paired]="plan.paired">
       @for (c of plan.cards; track $index) {
         <li [attr.data-kind]="c.kind">
-          <details>
-            <summary>
+          <div class="card-content">
               <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                 @switch (c.kind) {
                   @case ('benefit') { <path d="M10 4v12M4 10h12" /> }
@@ -50,22 +52,19 @@
                 @if (showsForYou(c)) { <span class="foryou">For you: {{ c.forYou }}</span> }
                 <span class="src" [attr.data-basis]="c.basis">{{ c.source }}</span>
               </span>
-            </summary>
-            <p>{{ c.detail }}</p>
-            @if (c.forYou && !showsForYou(c)) { <p>For you: {{ c.forYou }}</p> }
-            @if (c.quote) { <p class="note">{{ c.basis === 'pasted_text' ? 'From text you pasted, not checked' : 'From what you told me' }}: “{{ c.quote }}”</p> }
-          </details>
+          </div>
+            <p class="detail">{{ c.detail }}</p>
+            @if (c.forYou && !showsForYou(c)) { <p class="detail">For you: {{ c.forYou }}</p> }
+            @if (c.quote) { <details class="evidence"><summary>Evidence for {{ c.title }}</summary><p class="note">{{ c.basis === 'pasted_text' ? 'From text you pasted, not checked' : 'From what you told me' }}: “{{ c.quote }}”</p></details> }
         </li>
       }
     </ul>
   </section>
 }
 
-@if (plan.more.length) {
-  <details class="fold"><summary>Read the full explanation</summary>@for (p of plan.more; track $index) { <p class="para">{{ p }}</p> }</details>
-}
 @if (plan.checks.length) {
-  <details class="fold"><summary>{{ plan.changers.length ? 'Other things to check' : 'Worth checking before you decide' }}</summary>
+  <section [attr.aria-labelledby]="'checks' + index">
+    <h3 [id]="'checks' + index">{{ plan.changers.length ? 'Other things to check' : 'Worth checking before you decide' }}</h3>
     <ul class="list">@for (t of plan.checks; track $index) { <li>{{ t }}</li> }</ul>
-  </details>
+  </section>
 }

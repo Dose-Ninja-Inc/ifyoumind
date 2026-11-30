@@ -1,4 +1,6 @@
 # Context-aware visuals for the decision companion: proposal and proof of concept
+
+> **Codex continuation, November30:** [Implementation/release review](IMPLEMENTATION_20261130.md) supersedes the draft-only state below for the integrated development branch. Preserves #157 and fixes TS test loading; keeps unstructured caveats visible rather than folding them. Original Claude measurements and receipts remain historical, not current claims. No merge/deployment.
 **Direction (founder, 2026-11-30):** replace unnecessary reading with meaningful visual communication. *Understand more, read less.*
 **Priority:** the founder's real-model smoke test of the **current release** comes first; this branch does not change it.
 **Status:** proof of concept built and tested locally on `claude/assist-visuals-poc`. **Not deployed or merged.**

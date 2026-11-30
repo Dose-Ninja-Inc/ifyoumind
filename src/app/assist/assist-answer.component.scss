@@ -21,11 +21,11 @@ h3 { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(-
 .cards li[data-kind="benefit"] { --mark:var(--iy-good); } .cards li[data-kind="drawback"] { --mark:var(--iy-warn); }
 summary { cursor:pointer; min-height:var(--iy-touch); }
 summary:focus-visible { outline:3px solid var(--iy-focus); outline-offset:2px; }
-.cards summary { display:flex; gap:10px; padding:10px 12px; list-style:none; }
-.cards summary::-webkit-details-marker { display:none; }
-.cards summary::after { content:''; margin:4px 3px 0 auto; flex:none; width:7px; height:7px; border:solid var(--iy-periwinkle); border-width:0 2px 2px 0; transform:rotate(45deg); }
-.cards details[open] summary::after { margin-top:8px; transform:rotate(-135deg); }
-.cards details > p { margin:0; padding:0 12px 10px 42px; font-size:16px; }
+.card-content { display:flex; gap:10px; padding:10px 12px 6px; }
+.cards .detail { margin:0; padding:0 12px 10px 42px; font-size:16px; }
+.evidence { padding:0 12px 8px 42px; }
+.evidence summary { color:var(--iy-periwinkle); padding:10px 0; }
+.capability { border-left:3px solid var(--iy-warn); padding-left:10px; }
 svg { width:20px; height:20px; flex:none; margin-top:2px; fill:none; stroke:var(--mark); stroke-width:1.8; stroke-linecap:round; }
 .body { display:grid; gap:2px; min-width:0; }
 .kind { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mark); }

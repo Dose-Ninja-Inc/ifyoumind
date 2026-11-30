@@ -1,5 +1,14 @@
 # ifYouMind — Agent Instructions
 
+> **Current implementation authorization — November 30, 2026:** [Decision Intelligence 2.0 directive](docs/agents/DECISION_INTELLIGENCE_2026-11-30.md) authorizes autonomous feature-branch visual reconciliation, deterministic offline calculation foundations, research contracts/security fixtures and release preparation. No paid research/model evaluation, personalized numeric tax display before methodology/official-fixture approval, production merge/deploy, IAM, budget, billing or public-access change. Codex remains the exclusive engineering owner.
+
+> **FOUNDATION AGENT POLICY — 2026-11-30:** Founder directs **Codex-only future engineering work for ifYouMind**. Claude Code is a historical contributor only unless the founder explicitly changes this directive. ChatGPT leads product strategy and approvals; Codex owns future code, testing, debugging, and release preparation. See [dated Codex handoff](docs/agents/CODEX_HANDOFF_2026-11-30.md). This does not relax review, deployment, spend, IAM or privacy gates.
+
+> **CURRENT CROSS-AGENT TAKEOVER (2026-11-30):** Read [Codex / Claude handoff](docs/agents/CODEX_HANDOFF_2026-11-30.md) before changing the decision companion. The dated October 10 historical attribution below does not describe late-November Claude Code contributions. Verify live versus draft status and production approvals; this docs branch is not a release authorization.
+
+> **Current agent entry point (2026-11-29):** Read [docs/AGENT_CONTINUITY.md](docs/AGENT_CONTINUITY.md) before starting work or making a handoff. It contains the latest dated product/release/evaluation/growth snapshot, the source-of-truth map, and the mandatory update template. Older status language below is historical when superseded by newer dated founder decisions; security and release approvals are not superseded implicitly. All agents, including Claude, Codex and ChatGPT, must leave self-contained evidence-backed handoffs after meaningful changes.
+
+
 ## Scope and identity
 This file applies ONLY to the **ifYouMind** repository `alwat83/ifyoumind` and website `ifyoumind.com`.
 **Never confuse ifYouMind with Dose Ninja.** They have separate codebases, product plans, credentials, Notion spaces, release histories and agent attribution.

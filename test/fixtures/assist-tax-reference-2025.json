@@ -1,0 +1,276 @@
+{
+  "schemaVersion": "tax-reference-v1",
+  "referenceId": "reference-2025-single-w2-85000-birmingham-la-v1",
+  "observedOn": "2026-11-30",
+  "methodologyApproval": "not_approved",
+  "scope": "offline_official_component_reference_only",
+  "taxYear": 2025,
+  "filingStatus": "single",
+  "annualWages": "85000.00",
+  "currency": "USD",
+  "assumptions": [
+    "Two separate full-year2025 resident scenarios; all work physically in the respective city.",
+    "Single U.S. resident employee under65, not blind, not another taxpayer's dependent; no dependents.",
+    "One W2 employer; gross wages equal federal/state/SS/Medicare/SDI wage bases before tax.",
+    "No other income, pretax contributions, adjustments, itemization, credits except applicable personal exemption, special deductions, AMT, investment tax or penalties.",
+    "CA employee subject to state SDI; no alternative voluntary plan.",
+    "Compare annual modeled liability and mandatory employee contributions, not paycheck withholding."
+  ],
+  "exclusions": [
+    "Sales/property taxes, home ownership and all housing/spending costs.",
+    "Employer payroll taxes; insurance, retirement, debt, benefits and other voluntary paycheck deductions.",
+    "Part-year/nonresident/remote-work/multistate allocations and other tax statuses."
+  ],
+  "sources": [
+    {
+      "id": "irs-standard",
+      "url": "https://www.irs.gov/publications/p17",
+      "title": "2025 standard deduction, single",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "retrieved_reference"
+    },
+    {
+      "id": "irs-table",
+      "url": "https://www.irs.gov/publications/p1040",
+      "title": "2025 Tax Table: Single69,250\u201369,300",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "retrieved_reference"
+    },
+    {
+      "id": "ssa-2025",
+      "url": "https://www.ssa.gov/news/en/cola/factsheets/2025.html",
+      "title": "2025 employee FICA rates and wage base",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "retrieved_reference"
+    },
+    {
+      "id": "ca-booklet",
+      "url": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
+      "title": "2025 standard deduction and table applicability",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "retrieved_reference"
+    },
+    {
+      "id": "ca-table",
+      "url": "https://www.ftb.ca.gov/forms/2025/2025-540-taxtable.pdf",
+      "title": "2025 table page4: Single79,251\u201379,350",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "retrieved_reference"
+    },
+    {
+      "id": "ca-form",
+      "url": "https://www.ftb.ca.gov/forms/2025/2025-540.pdf",
+      "title": "2025 Form540 line7: single personal exemption credit",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "retrieved_reference"
+    },
+    {
+      "id": "ca-sdi",
+      "url": "https://edd.ca.gov/en/Payroll_Taxes/Rates_and_Withholding",
+      "title": "2025 SDI rate and no wage ceiling",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "retrieved_reference"
+    },
+    {
+      "id": "al-booklet",
+      "url": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "title": "2025 Form40 booklet pages6,9,28,31: exemption/deductions/table",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "retrieved_reference"
+    },
+    {
+      "id": "birmingham-budget",
+      "url": "https://s3.us-east-2.amazonaws.com/assets.birminghamal.gov/s3fs-public/2025-04/FY25%20Official%20Operating%20Budget%20Final.pdf",
+      "title": "FY2025 occupational-tax budget description; indexed passage only",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "indexed_passage_only"
+    },
+    {
+      "id": "ca-local-statute",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.5.",
+      "title": "Primary statutory page returned403; not verified",
+      "effectiveTaxYear": 2025,
+      "retrievedOn": "2026-11-30",
+      "publishedOn": null,
+      "accessState": "not_retrieved"
+    }
+  ],
+  "requiredComponents": [
+    "federal",
+    "social_security",
+    "medicare",
+    "al_state",
+    "birmingham_occupational",
+    "al_other_employee_mandatory",
+    "ca_state",
+    "ca_sdi",
+    "la_local_wage"
+  ],
+  "components": [
+    {
+      "id": "federal",
+      "status": "verified_reference",
+      "expectedAnnual": "10155.00",
+      "sourceIds": [
+        "irs-standard",
+        "irs-table"
+      ],
+      "calculation": "85000\u221215750=69250 taxable; exact Single table lookup, not continuous brackets"
+    },
+    {
+      "id": "social_security",
+      "status": "verified_reference",
+      "expectedAnnual": "5270.00",
+      "sourceIds": [
+        "ssa-2025"
+      ],
+      "calculation": "85000\u00d70.062; employee wages below2025 cap176100"
+    },
+    {
+      "id": "medicare",
+      "status": "verified_reference",
+      "expectedAnnual": "1232.50",
+      "sourceIds": [
+        "ssa-2025"
+      ],
+      "calculation": "85000\u00d70.0145; no additional Medicare at this Single wage level"
+    },
+    {
+      "id": "al_state",
+      "status": "verified_reference",
+      "expectedAnnual": "3503.00",
+      "sourceIds": [
+        "al-booklet",
+        "irs-table"
+      ],
+      "calculation": "85000\u22122500 standard\u22121500 personal\u221210155 federal liability=70845 taxable; Single70800\u2264income<70900 table row"
+    },
+    {
+      "id": "birmingham_occupational",
+      "status": "provisional",
+      "expectedAnnual": null,
+      "sourceIds": [
+        "birmingham-budget"
+      ],
+      "calculation": null,
+      "gap": "Official indexed budget passage says1% wages for work inside city; full15.9MB PDF not retrieved and filing portal403. Confirm2025 ordinance/base, applicability and exemptions."
+    },
+    {
+      "id": "al_other_employee_mandatory",
+      "status": "unverified",
+      "expectedAnnual": null,
+      "sourceIds": [],
+      "calculation": null,
+      "gap": "No complete official check of additional state/county mandatory employee wage charges. Do not infer zero."
+    },
+    {
+      "id": "ca_state",
+      "status": "verified_reference",
+      "expectedAnnual": "3661.00",
+      "sourceIds": [
+        "ca-booklet",
+        "ca-table",
+        "ca-form"
+      ],
+      "calculation": "85000\u22125706=79294 taxable; Single79251\u2264income\u226479350 table3814\u2212153 personal credit=3661"
+    },
+    {
+      "id": "ca_sdi",
+      "status": "verified_reference",
+      "expectedAnnual": "1020.00",
+      "sourceIds": [
+        "ca-sdi"
+      ],
+      "calculation": "85000\u00d70.012; assumes covered employee, not exempt or voluntary alternative"
+    },
+    {
+      "id": "la_local_wage",
+      "status": "unverified",
+      "expectedAnnual": null,
+      "sourceIds": [
+        "ca-local-statute"
+      ],
+      "calculation": null,
+      "gap": "Primary California statute fetch403; no current LA-specific authoritative employee-wage applicability check. Zero is not verified."
+    }
+  ],
+  "totals": {
+    "annualIncomeRelatedTaxBirmingham": null,
+    "annualIncomeRelatedTaxLosAngeles": null,
+    "annualTakeHomeBirmingham": null,
+    "annualTakeHomeLosAngeles": null,
+    "monthlyTakeHomeBirmingham": null,
+    "monthlyTakeHomeLosAngeles": null,
+    "annualDifference": null,
+    "monthlyDifference": null
+  },
+  "blockers": [
+    "methodology_not_approved",
+    "incomplete_official_component_evidence"
+  ],
+  "tables": [
+    {
+      "id": "federal",
+      "year": 2025,
+      "filingStatus": "single",
+      "reference": "irs-table",
+      "rows": [
+        {
+          "from": "69250.00",
+          "to": "69300.00",
+          "lowerInclusive": true,
+          "upperInclusive": false,
+          "tax": "10155.00"
+        }
+      ]
+    },
+    {
+      "id": "alabama",
+      "year": 2025,
+      "filingStatus": "single",
+      "reference": "al-booklet",
+      "rows": [
+        {
+          "from": "70800.00",
+          "to": "70900.00",
+          "lowerInclusive": true,
+          "upperInclusive": false,
+          "tax": "3503.00"
+        }
+      ]
+    },
+    {
+      "id": "california",
+      "year": 2025,
+      "filingStatus": "single",
+      "reference": "ca-table",
+      "rows": [
+        {
+          "from": "79251.00",
+          "to": "79350.00",
+          "lowerInclusive": true,
+          "upperInclusive": true,
+          "tax": "3814.00"
+        }
+      ]
+    }
+  ]
+}

@@ -36,8 +36,6 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     const turn = page.getByRole('article').first();
     await expect(turn.getByRole('heading', { level: 2 })).toBeFocused();
     await expect(turn.locator('.para').first()).toContainText('you may not need to');   // "why" keeps its first paragraph in view
-    await expect(turn.getByText('The reasons people upgrade are usually specific')).toBeHidden();
-    await turn.getByText('Read the full explanation').click();
     await expect(turn.getByText('The reasons people upgrade are usually specific')).toBeVisible();
     await expect(turn.getByRole('heading', { name: 'My take' })).toBeVisible();
     await expect(turn.getByText('General knowledge · check', { exact: true }).first()).toBeVisible();
@@ -59,7 +57,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await page.getByRole('button', { name: 'Ask' }).click();
     const add = page.getByRole('article').first();
     await expect(add.getByRole('heading', { level: 2 })).toContainText('already have FoundersCard Elite');
-    const owned = add.locator('.cards details').filter({ hasText: 'You already pay for Elite' });
+    const owned = add.locator('.cards li').filter({ hasText: 'You already pay for Elite' });
     await expect(owned.getByText('You told me', { exact: true })).toBeVisible();
     await owned.locator('summary').click();
     await expect(owned.getByText('From what you told me: “grandfathered rate of $595 a year”')).toBeVisible();

@@ -14,11 +14,11 @@ export class AssistAnswerComponent implements OnChanges {
   plan!: AnswerPlan;
   readonly showsForYou = cardShowsForYou;
   ngOnChanges() { this.plan = planAnswer(this.view); }
-  cell(c: Cell | undefined, kind: string): string {
+  cell(c: Cell | undefined): string {
     if (!c || c.status === 'unknown') return 'Not stated';
     if (c.status === 'included') return 'Yes';
     if (c.status === 'not_included') return 'No';
-    const v = c.value ?? 0, money = kind === 'cost' || /^(usd|\$)$/i.test(c.unit ?? '');
+    const v = c.value ?? 0, money = /^(usd|\$)$/i.test(c.unit ?? '');
     return (money ? '$' + v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : `${v}${c.unit ? ' ' + c.unit : ''}`) + (c.per ? PER_WORDS[c.per] ?? '' : '');
   }
 }
