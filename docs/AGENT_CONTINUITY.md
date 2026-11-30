@@ -87,7 +87,14 @@ Evaluation history, reported by Claude:
 - **Next three steps:** (1) after 00:00 UTC 2026-12-01 (4 pm Pacific), run the RELEASE.md 8.6 questions, stopping at the first unexplained failure; (2) check logs and counters for privacy and failure codes; (3) let the answers drive the next change.
 - **Rollback and evidence:** `docs/product/decision-assistant/RELEASE.md` sections 8.5 and 9 on PR #148.
 
-**Founder testing allowance DEPLOYED (2026-11-30 15:44 UTC):** `assistDecision` revision `assistdecision-00005-wug` from `be19c4e8` (PR #155, **not merged**). Founder 20 a day, anyone else 6, shared limits and $1 cap unchanged; counters kept. This supersedes the revision named above. **Deploy only from `be19c4e8` or later with `DECISION_ASSISTANT_FOUNDER` set**, or the founder returns to 6. Rollback: redeploy `423afb55` without that setting. Evidence: RELEASE.md section 10.1 on `claude/assist-founder-limit`. Smoke test still pending.
+**Founder testing allowance DEPLOYED (2026-11-30 15:44 UTC) and merged into PR #148's branch (15:51 UTC):** `assistDecision` revision `assistdecision-00005-wug` from `be19c4e8`; merge `1482a542` (PR #155). This supersedes the revision named above. Founder 20 a day, anyone else 6, shared limits and $1 cap unchanged. Smoke test still pending. Not merged to `master`.
+
+**Rule for every future `assistDecision` deploy (all agents):**
+1. Get the founder's authorization.
+2. Deploy from `claude/decision-assistant-prototype` at or after `1482a542`, never from an older commit unless rolling back on purpose.
+3. Follow **RELEASE.md section 11** only. Set **`DECISION_ASSISTANT_FOUNDER`** to the one enrolled ID; a deploy without it silently returns the founder to 6.
+4. Verify with `verify.mjs ... --founder-allowance`.
+5. `master` has the page but not this function source. Do not deploy the function from `master`.
 
 ### Earlier: the release candidate as prepared (superseded by the release above)
 This supersedes the "Next" bullets above.
