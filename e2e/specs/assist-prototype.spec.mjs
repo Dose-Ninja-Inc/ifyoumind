@@ -35,10 +35,13 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Understand + explain: the answer leads, and it explains rather than quoting a price.
     const turn = page.getByRole('article').first();
     await expect(turn.getByRole('heading', { level: 2 })).toBeFocused();
-    await expect(turn.locator('.answer p').first()).toContainText('you may not need to');
+    await expect(turn.locator('.para').first()).toContainText('you may not need to');   // "why" keeps its first paragraph in view
+    await expect(turn.getByText('The reasons people upgrade are usually specific')).toBeHidden();
+    await turn.getByText('Read the full explanation').click();
+    await expect(turn.getByText('The reasons people upgrade are usually specific')).toBeVisible();
     await expect(turn.getByRole('heading', { name: 'My take' })).toBeVisible();
-    await expect(turn.getByText('General knowledge · check current details').first()).toBeVisible();
-    await expect(turn.getByRole('heading', { name: 'Worth checking before you decide' })).toBeVisible();
+    await expect(turn.getByText('General knowledge · check', { exact: true }).first()).toBeVisible();
+    await expect(turn.getByText(/^(Worth checking before you decide|Other things to check)$/)).toBeVisible();
     await expect(turn).toContainText('I haven’t looked anything up.');
     await expect(turn).not.toContainText('$');
     await page.screenshot({ path: `test-results/assist-prototype/explain-${info.project.name}.png`, fullPage: true });
@@ -56,7 +59,10 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await page.getByRole('button', { name: 'Ask' }).click();
     const add = page.getByRole('article').first();
     await expect(add.getByRole('heading', { level: 2 })).toContainText('already have FoundersCard Elite');
-    await expect(add.getByText('From what you told me: “grandfathered rate of $595 a year”')).toBeVisible();
+    const owned = add.locator('.cards details').filter({ hasText: 'You already pay for Elite' });
+    await expect(owned.getByText('You told me', { exact: true })).toBeVisible();
+    await owned.locator('summary').click();
+    await expect(owned.getByText('From what you told me: “grandfathered rate of $595 a year”')).toBeVisible();
     await expect(add).toContainText('FoundersCard Elite: annual fee $595 a year');   // one figure is a sentence, not a table
     await expect(add.getByRole('table')).toHaveCount(0);
     await expect(add.getByRole('figure')).toHaveCount(0);
