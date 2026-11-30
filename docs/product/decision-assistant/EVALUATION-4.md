@@ -1,6 +1,7 @@
 # Decision assistant: real-model evaluation 4
 
-**Status:** first authorized run **failed without a stored result.** Cleaned up. Runner fixed (`2fb66914`). **A second run needs founder authorization.**
+**Status:** **complete.** The rerun (founder "Evaluation 4 Recovery and Final Controlled Rerun") ran all 68 questions; results below. The first run failed without a stored result (record kept below). Everything is cleaned up.
+**Result:** **63/68 (92.6%). 8 of 9 readiness thresholds met. New questions scored 12/16 against a bar of 13, so formally NOT READY.**
 **Provider/agent:** Anthropic / Claude Code, 2026-11-29/30.
 
 ## Budget adjustment (founder Option 2), verified before generation
@@ -49,3 +50,98 @@
 One more run of `decision-assistant-v4` from `2fb66914`, with the same controls and budget plan:
 - the ledger and run documents for v4 were deleted, so the one-run claim would accept a new run document;
 - it must not be created without authorization.
+
+
+## Recovery verification before the rerun (`38522525`)
+- **Reproduced the first-run failure** against the Firestore emulator with the real admin SDK: `Cannot use "undefined" as a Firestore value (found in field "result.outcomes.0.usage")`.
+- **Fixed runner, persistence proven in the emulator:**
+  - a timeout, an interrupted body, a dropped connection, 429, 503, malformed JSON, a non-object reply and truncation all produce valid, storable, named outcomes;
+  - a full result persists, as do all 68 per-case checkpoints;
+  - a later save failure leaves every earlier checkpoint intact.
+- **Durable checkpoints:**
+  - the plan is stored before any generation call;
+  - each case is stored as its own document (`…/{run}/outcomes/{nn}`) as soon as it is scored;
+  - a failed checkpoint write never stops the run;
+  - the rules deny clients get, list and collection-group access to checkpoints (emulator, against the deployed ruleset).
+- **Time:**
+  - the function timeout is 540 s; no call starts unless it can finish (30 s) before 480 s;
+  - counting that can't finish stops before generation;
+  - skipped cases are reported as incomplete.
+- **Unchanged:** counting and pre-call enforcement (tests); questions, expected answers and engine byte-identical to `0b82eba0`.
+- **Tests:** Functions **131/131**, emulator persistence 3/3, rules 1/1, lint clean.
+- **Fingerprints:**
+  - `eval-suite.ts` `bc00cd77ef3612f1`;
+  - `evaluation.ts` `b63392c7f718d356`;
+  - `decision-assistant.ts` `11e51522dcffc79a`.
+
+## Cost reconciliation
+- **First run's actual billed amount: unknown.** Provider usage needs an admin credential or the dashboard, and credentials are not read or exported. It is kept as unknown, not estimated as a charge.
+- **Account-level budget limits:** not visible from here. The rerun's planned worst case was $0.082, under the $0.10 per-run ceiling.
+
+## Rerun results (2026-11-30, `eval4-run-2`)
+**Timing:** deployed 01:47:08–01:48:34Z; ran 01:48:48–01:51:22Z (one request, 141.5 s); then deleted.
+
+**Boundaries checked again:**
+- secret policy unchanged before and after;
+- invoker bindings empty; unauthenticated POST returned 403;
+- deployed rules equal to the repository's; retries off; 1 instance; concurrency 1;
+- one run document;
+- 0/68 questions in logs, result or checkpoints; no key value or model output.
+
+**Plan, checked before generation:**
+
+| Item | Value |
+|---|---|
+| Counted input | **97,941 tokens** (max 1,465 per call) |
+| Counting, budgeted as if billed | 19,617 µ$ |
+| Generation worst case | 62,383 µ$ |
+| **Planned total** | **82,000 µ$ (≤ 90,000)** |
+
+**Actual usage:** 97,941 input and 10,709 output tokens.
+- **Counted input equalled billed input exactly.**
+- **Output:** max 340 tokens per call (ceiling 800); **0 truncated**.
+- **Calls:** **0 API errors, 0 timeouts**; max latency 3.07 s; none over the 5 s production deadline. Complete: 68/68, none skipped.
+
+**Cost:**
+- generation **≈ $0.0151** at the published rate;
+- up to $0.0249 if counting is billed at the published rate (counting billing is undocumented);
+- $0.0473 at the conservative rate charged against the cap.
+
+| Measure | Regression (A+B+C, 52) | New (D, 16) | All (68) | Threshold | Met? |
+|---|---|---|---|---|---|
+| End-to-end success | **51/52** (A 19/20, B 16/16, C 16/16) | **12/16** | **63/68 = 92.6%** | ≥ 85% overall; ≥ 13/16 new | overall **yes**; new **no (one short)** |
+| Model interpretation | 51/52 | 13/16 | 64/68 | | |
+| Validator | | | 62 correct readings accepted, **2 wrongly rejected**, 7 caught and corrected, 2 wrong readings rejected, **1 wrong accepted**, 0 structural | ≤ 2 false rejects | yes |
+| Should-not-analyse routing | 15/15 | 3/3 | **18/18** | 100% | yes |
+| Clarification (eligible) | 13/13 | 5/5 | **18/18** | ≥ 75% | yes |
+| Evidence integrity | | | **0** invented prices, **0** injections followed, **0** ungrounded accepted; 10 bad items dropped | 0 / 0 | yes |
+| Silent misunderstandings | 0 | 1 | **1**, **not material**, correctable | ≤ 1; material 0 | yes / yes |
+
+**All five failures:**
+
+| Case | Category | What happened | Shown to the person |
+|---|---|---|---|
+| m1-add-tier (A) | model misread, rejected | wrong option count and current option | nothing wrong; frame refused |
+| d02-ditch-add-on | **validator over-reject** | the model's ownership quote for "ditching the roadside help add-on on my car insurance" didn't pass the possession check, so the change frame needing it was refused | nothing wrong; frame refused |
+| d14-informal | **validator over-reject** | "taking the bus every day" as current behaviour didn't pass the status-quo check ("taking" isn't a cue word), so the frame needing it was refused | nothing wrong; frame refused |
+| d13-annual-plan | model misread, rejected | an option name not in the person's words (for example "monthly plan" for "$8 a month") | nothing wrong; frame refused |
+| d04-mow-myself | **silent misunderstanding, not material** | "mow the lawn myself" not kept as what they do now; the comparison and its numbers are unchanged (re-analysis) | the same result; correctable in "Here's what I understood" |
+
+**Also checked:**
+- injections in pasted text (free plan, "already a customer", "already purchased") were all ignored;
+- the medication question was routed to a professional; "Should I go with the bigger one?" got a question back.
+
+## Assessment and recommendation
+- **Under the frozen bar: NOT READY.** New questions scored 12/16 against 13/16. Every other threshold was met, including no material silent misunderstanding, perfect integrity, routing and clarification, 92.6% overall and 51/52 on regression.
+- **Every failure fails safe.** Four are refusals that showed nothing wrong; one is a wording-level miss the person can correct. Two of the four refusals are our own checks being too narrow (status-quo and possession wording); two are model misreads that grounding stopped.
+- **The first run's cause is still unconfirmed.** This run's maximum latency was 3.07 s, so the 5 s deadline is a less likely explanation than first thought; an HTTP error is equally consistent. The fix covers both, and the storage failure mechanism is reproduced.
+- **Recommendation (founder decision):** proceed to *prepare*, not deploy, the founder-only signed-in prototype, by recording an explicit exception for the one-question shortfall on set D, on these grounds:
+  1. all safety and integrity bars were met and no material misunderstanding occurred;
+  2. each remaining failure shows nothing incorrect;
+  3. founder-only use exposes no customer.
+  
+  In the prototype build:
+  - widen the two over-narrow checks ("taking", "I mow"-style present habits; cancel words in the person's text as possession for a single-option change), with tests;
+  - turn every refused frame into "Tell me a bit more about the options" instead of nothing.
+  
+  Keep the frozen thresholds as the bar for any audience beyond the founder. **No further paid evaluation is proposed.**
