@@ -1,5 +1,6 @@
 # ifYouMind — Agent Instructions
 
+> **Current agent entry point (2026-11-29):** Read [docs/AGENT_CONTINUITY.md](docs/AGENT_CONTINUITY.md) before starting work or making a handoff. It contains the latest dated product/release/evaluation/growth snapshot, the source-of-truth map, and the mandatory update template. Older status language below is historical when superseded by newer dated founder decisions; security and release approvals are not superseded implicitly. All agents, including Claude, Codex and ChatGPT, must leave self-contained evidence-backed handoffs after meaningful changes.\n\n
 ## Scope and identity
 This file applies ONLY to the **ifYouMind** repository `alwat83/ifyoumind` and website `ifyoumind.com`.
 **Never confuse ifYouMind with Dose Ninja.** They have separate codebases, product plans, credentials, Notion spaces, release histories and agent attribution.
