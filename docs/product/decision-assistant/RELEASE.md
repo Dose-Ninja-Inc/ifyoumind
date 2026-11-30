@@ -94,9 +94,9 @@ gcloud projects add-iam-policy-binding $P --member=serviceAccount:$SA --role=rol
 
 **6. Prove least privilege as the account itself** (temporary grant, removed straight after):
 ```
-gcloud iam service-accounts add-iam-policy-binding $SA --project=$P --member=user:<founder-login-email> --role=roles/iam.serviceAccountTokenCreator
+gcloud iam service-accounts add-iam-policy-binding $SA --project=$P --member=user:$(gcloud config get-value account) --role=roles/iam.serviceAccountTokenCreator
 node scripts/assist-release/least-privilege-check.mjs
-gcloud iam service-accounts remove-iam-policy-binding $SA --project=$P --member=user:<founder-login-email> --role=roles/iam.serviceAccountTokenCreator
+gcloud iam service-accounts remove-iam-policy-binding $SA --project=$P --member=user:$(gcloud config get-value account) --role=roles/iam.serviceAccountTokenCreator
 ```
 As the runtime account, it confirms:
 - it can read `ai-assistant`;
