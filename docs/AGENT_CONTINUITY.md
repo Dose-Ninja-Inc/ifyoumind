@@ -96,6 +96,10 @@ Evaluation history, reported by Claude:
 4. Verify with `verify.mjs ... --founder-allowance`.
 5. `master` has the page but not this function source. Do not deploy the function from `master`.
 
+**First real-model requests (observed 2026-11-30 15:51 and 15:52 UTC):** two, HTTP 200 in 8.2 s and 6.1 s, no failure codes; founder count 8 of 20, so the allowance works in real use. Answer quality: awaiting the founder's judgement.
+
+**Visuals proof of concept (2026-11-30): local only, not merged or deployed.** `claude/assist-visuals-poc` at `efd3559e` (draft PR into PR #148's branch): cost bars and a for-and-against glance by deterministic rules; page only. Product imagery assessed, not built; it would be a new integration needing approval. Details: `docs/product/decision-assistant/VISUALS.md` on that branch. Finish the smoke test before releasing it.
+
 ### Earlier: the release candidate as prepared (superseded by the release above)
 This supersedes the "Next" bullets above.
 - **Decision requested:** founder-only release of the answer-first companion. Preparation was authorized; deploy and merge are **not** yet authorized.
