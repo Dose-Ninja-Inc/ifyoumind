@@ -1,4 +1,6 @@
 # ifYouMind — Codex / Claude seamless handoff
+> **Founder operating decision (2026-11-30): CODEX-ONLY FOR FUTURE ifYouMind DEVELOPMENT.** The Claude-to-Codex handoff is a **one-time migration**, not an instruction to alternate agents. OpenAI Codex is the sole designated engineering agent for new ifYouMind implementation, tests, debugging, and release preparation. ChatGPT coordinates product strategy, prioritization, reviews and founder decisions. Preserve and correctly attribute all historical Claude Code work; do not solicit or initiate further Claude development without an explicit new founder instruction. Continue maintaining GitHub and the Notion hub. Existing founder security, privacy, cost and deployment approval gates remain unchanged.
+
 **Checkpoint:** 2026-11-30 (America/Los_Angeles) · **Intended next agent:** OpenAI Codex · **Status:** documentation only; NOT a release authorization
 
 > **Start here, then read** [AGENTS.md](../../AGENTS.md), [AGENT_CONTINUITY.md](../AGENT_CONTINUITY.md), and the relevant product docs. This checkpoint supersedes older status lines for the topics it names, not historical test evidence or release controls. Independently verify GitHub, live Firebase/Hosting and exact refs at takeover. Do not assume this docs branch is already merged to master.
