@@ -197,3 +197,98 @@ The alternative is a CLI Hosting-only deploy of the verified build. It is not re
   - **What happened:** the first redeploy at 05:20Z ran from the old release worktree after a refused checkout. It redeployed the unchanged engine, so live behaviour didn't change.
   - **The fix:** corrected at 05:22–05:23Z from `de81cf11`, revision **`assistdecision-00003-jej`**; the built code was checked for the fix.
 - **Page:** PR #152 merged as `2d5b902d`. Hosting run `46359461481` passed, including live-file verification. **Live Hosting `9298f522ade9d413`.** `verify.mjs after` passes.
+
+## 8. Companion 2.0: founder release candidate (prepared 2026-11-30; NOTHING APPLIED)
+**Directive:** founder GO for release preparation and verification only. Deploying and merging need a separate authorization.
+**Provider/agent:** Anthropic / Claude Code (Sonnet 5.5). Sections 1–7 describe the earlier release.
+
+### 8.1 Candidate
+| Part | Source |
+|---|---|
+| Backend `assistDecision` | PR #148 at **`423afb553d6587a74cbcb01642cabf77a2fcaa4c`** (`functions/` tree `281737a45d795a1149bb0230590b4d77edfc6baf`). Later commits on the branch are documentation only. |
+| Compiled sha256 | `companion.js` `d53a4194…0171155`, `assist-request.js` `f32fa318…bc38499`, `assist-callable.js` `94f7fe56…0223fca` |
+| Page | PR #154 at **`e87262ee462d244599aeba4dea50fb502613ff65`**: `master` `2d5b902d` plus the 4 files in `src/app/assist/`, identical to `423afb55` |
+| Hosted build of the page | run `46380621973`; manifest sha256 `54ceb3429fc9d78b…50822f`; 89 files |
+
+### 8.2 Evidence
+| Check on `423afb55` | Result |
+|---|---|
+| Foundation: Functions / rules / organisations | 153/153, 9/9, 5/5 |
+| Assistant emulator integration | 3/3 |
+| Quota rules, quota persistence | 2/2, 4/4 |
+| Full browser suite, local macOS, fresh `build:local` | **283 passed, 0 failed, 15 skipped** (includes the assistant journey with axe, desktop and mobile) |
+| Full browser suite, hosted Linux, run `46380577518` | 283 passed, **14 failed**, 1 skipped. All 14 are `visual-journeys.mjs` screenshot tests that also failed before the companion (run `46360145117`). |
+| Hosted production build and launch check | pass |
+| Lint, assistant files | clean. Repo-wide `ng lint` has 122 pre-existing errors elsewhere. |
+| `npm run test:e2e` note | it does **not** rebuild the app; run `npm run build:local` first, or it tests a stale page |
+| **Real model with the companion prompt** | **never run** |
+
+### 8.3 Production impact
+- **Function:** one, `assistDecision`.
+  - Timeout 20 → 60 s; provider deadline 45 s.
+  - Model reasoning `none` → `low`; output limit 1,200 → 2,500 tokens; input bound 4,500 → 8,000.
+  - Accepts `history`; replies with a new shape.
+  - Logs a fixed `assist_reply_unusable <code>` on failure, never content.
+- **Quota:** 6 a day per person, 50 a day, 600 a month and the $1 monthly cap are unchanged. The reservation per question rises from 1,600 to 2,500 µ$, so the cap now allows 400 questions a month.
+- **Unchanged:** sign-in, verified email, consent version, allowlist, service account, IAM, secret, `ai-assistant` database and rules, `index.ts`, Functions dependencies, `firebase.json`, routes, billing, the other 35 functions.
+- **Hosting:** 89 files before and after. `main-LLIUYO53.js` → `main-QLOM64F5.js` and `chunk-VBTP6NUV.js` → `chunk-3JF5O6PG.js` (the assistant page). Six HTML pages differ only in the bundle name and in inlined Google Fonts CSS, which varies from build to build.
+- **Baseline observed 2026-11-30:** `verify.mjs` 17/17; Hosting `9298f522ade9d413` (source `2d5b902d`); revision `assistdecision-00003-jej` (from `de81cf11`); other-functions fingerprint `ed484a85ef894f3454b4276508199b97173ac19565f3f0b1da3d160118803a47`.
+- **Not rerun:** the as-the-account least-privilege proof (it needs a temporary IAM grant). No identity or grant changes, and `verify.mjs` confirms the grants are the same two.
+
+### 8.4 Release commands (only after authorization)
+The two halves are incompatible with each other's old version: do both in one sitting and don't use `/assist` between them.
+
+```
+P=ifyoumind-473fe
+OTHERS=ed484a85ef894f3454b4276508199b97173ac19565f3f0b1da3d160118803a47
+git fetch origin && git worktree add --detach ../assist-release-423afb55 423afb553d6587a74cbcb01642cabf77a2fcaa4c
+cd ../assist-release-423afb55 && npm ci && npm --prefix functions ci
+
+# 0. Pre-flight (read-only). Stop on any FAIL; also stop if master is no longer 2d5b902d.
+node scripts/assist-release/verify.mjs after --hosting-version 9298f522ade9d413 --timeout 20 --others-sha $OTHERS
+git rev-parse origin/master
+
+# 1. Function. The enrolled uid is copied from the live function and never printed.
+ENROLL=$(gcloud functions describe assistDecision --gen2 --region us-central1 --project $P --format='value(serviceConfig.environmentVariables.DECISION_ASSISTANT_ENROLLMENT)')
+test -n "$ENROLL" || echo STOP
+printf 'ENABLE_DECISION_ASSISTANT=true\nDECISION_ASSISTANT_ENROLLMENT=%s\nASSIST_QUOTA_DATABASE=ai-assistant\nASSIST_AI_RUNTIME_SERVICE_ACCOUNT=ifyoumind-ai-runtime@%s.iam.gserviceaccount.com\n' "$ENROLL" "$P" > functions/.env.$P
+rm -rf .firebase && firebase deploy --only functions:assistDecision --project $P --non-interactive
+rm functions/.env.$P; unset ENROLL
+node scripts/assist-release/verify.mjs after --hosting-version 9298f522ade9d413 --timeout 60 --others-sha $OTHERS
+
+# 2. Page. Merging deploys Hosting only, through the existing workflow, which verifies every live file.
+gh pr ready 154 && gh pr merge 154 --merge --match-head-commit e87262ee462d244599aeba4dea50fb502613ff65
+gh run watch "$(gh run list --workflow firebase-hosting.yml --branch master --limit 1 --json databaseId --jq '.[0].databaseId')" --exit-status
+
+# 3. Final check with the new Hosting version id from the release.
+node scripts/assist-release/verify.mjs after --hosting-version <new id> --timeout 60 --others-sha $OTHERS
+```
+
+### 8.5 Rollback
+Roll back **both** halves together.
+1. **Kill switch (fastest):** `firebase functions:delete assistDecision --region us-central1 --project ifyoumind-473fe --force`. The page shows "unavailable"; nothing else is affected.
+2. **Previous function:** repeat step 1 above from a clean worktree at `de81cf11`; verify with `--timeout 20`.
+3. **Previous page:** `firebase hosting:clone ifyoumind-473fe:9298f522ade9d413 ifyoumind-473fe:live`, **and** revert the PR #154 merge on `master`, or the next `master` deploy brings the new page back.
+4. No IAM, database or data change to undo.
+
+### 8.6 Founder smoke test (6 questions a day; the day resets at 00:00 UTC, 4 pm Pacific)
+1. "Why should I upgrade my MacBook Air M2?"
+2. Follow-up: "I mainly use it for software development, and it has 16 GB of memory."
+3. "Is SELECT worth adding if I already have FoundersCard Elite at $595 per year?"
+4. "Should I replace Spectrum with Starlink or keep both?"
+5. A new everyday question of the founder's choosing.
+6. Spare: a follow-up or correction.
+
+**Judge each:** the real question answered first; own circumstances applied; both sides covered; unknowns admitted; no price the founder didn't give; no claim of research; follow-up understood.
+
+**Then check:**
+- Logs contain no question text: `gcloud logging read 'resource.labels.service_name="assistdecision"' --project ifyoumind-473fe --freshness=2h --limit=100`.
+- Failures, if any, show a code: the same command with `AND "assist_reply_unusable"` added to the filter.
+- Counters: `ai-assistant` only; nothing in `(default)`.
+
+### 8.7 Known risks
+- **Unproven with the real model:** answer quality, whether the whole companion schema is accepted, latency and truncation at reasoning `low`. A failure shows "unavailable", uses one of the day's questions and logs a code. If it's `http_400` or `incomplete_max_output_tokens`, stop and fix before asking more.
+- **No research:** current models, prices and plans are unknown to it.
+- **Labels:** each point names its source; the answer paragraphs and "My take" rely on the general "I haven't looked anything up" note.
+- **"Your figures"** can show a single value, with the other option off-screen on a phone: low value, not harmful.
+- Amounts the assistant works out itself are removed with their sentence.
