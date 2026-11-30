@@ -22,6 +22,7 @@ const PATHS=[
   /^\/decide$/,
   /^\/pricing$/,
   /^\/account$/,
+  /^\/assist$/,
   /^\/decisions\/[A-Za-z0-9_-]{1,64}$/,
 ];
 
