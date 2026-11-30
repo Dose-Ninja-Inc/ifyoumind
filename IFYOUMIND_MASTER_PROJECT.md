@@ -1,5 +1,10 @@
 # ifYouMind — Master Project Record and Roadmap
 
+## November 30, 2026 — Claude-to-Codex continuation
+
+OpenAI/Codex independently reconciled late-November Claude Code contributions, PR148/149/156, live founder-only assistant and existing Notion hub. No runtime/release changes. [Current checkpoint](docs/agent-handoff/CURRENT_STATUS.md) records exact refs, CI limitations, preserved dirty work and production verification. [Research and calculation design](docs/product/decision-assistant/RESEARCH_DESIGN.md) proposes a minimal source-backed membership slice, explicit research consent and bounded accounting within the unchanged cap; it is not implemented or approved for paid use. Tax methodology and public research remain separately gated. Preserve the working companion, conversation-direction correction and visual draft. No human acceptance or new customer/revenue outcome inferred.
+
+
 ## November 23, 2026 — GA4 local correction prepared after verified rollback
 
 [Draft corrective PR130](https://github.com/alwat83/ifyoumind/pull/130) is stacked on PR129; no master merge or analytics deployment.

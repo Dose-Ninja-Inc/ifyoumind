@@ -1,5 +1,7 @@
 # ifYouMind — Agent continuity and current handoff
 
+> **Latest independently reconciled checkpoint (2026-11-30 12:17 PST):** [Current status](agent-handoff/CURRENT_STATUS.md). [Bounded research design](product/decision-assistant/RESEARCH_DESIGN.md) is prepared for review only. Live `00006-vaw`/Hosting `ec1cf353a993ff78` and existing security controls reverified; Notion hub accessible in this session. Research implementation, paid runs, merge and deployment remain separately gated. Preserve the dated Claude handoff and historical receipts below.
+
 > **Latest fast restart (2026-11-30):** [Codex / Claude handoff — live release, branches, verified founder feedback, open issues, next actions](agents/CODEX_HANDOFF_2026-11-30.md). This dated checkpoint supersedes older state assertions below; historical evidence remains for reference. **Do not interpret this continuity document as deployment permission.**
 
 **Owner:** Founder | **Repository:** `alwat83/ifyoumind` | **Website:** https://ifyoumind.com

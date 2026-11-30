@@ -11,6 +11,8 @@
 
 Codex should continue autonomously on authorized development, using this checkpoint and the existing shared docs, and record status in GitHub/Notion. Nothing in this standing choice widens permissions: production deployment, merges requiring approval, IAM/security changes, API usage/budget increases, price changes or public access remain individually gated. Existing scheduled marketing/operations workflows are not altered by this engineering-agent decision.
 
+> **Codex continuation, 2026-11-30 12:17 PST:** initial context read and independently reconciled. Continue from [CURRENT_STATUS.md](../agent-handoff/CURRENT_STATUS.md) and the [research design proposal](../product/decision-assistant/RESEARCH_DESIGN.md). Notion access succeeded in this session; earlier reported 404 is historical. No merge/deploy or research activation. Original handoff follows unchanged.
+
 ## 1. Product mandate (founder)
 **Someone has something on their mind. ifYouMind helps them figure it out.** Brand: **AI for everyone, AI made for you.**
 - The product is an accessible, general-purpose **decision companion**, NOT a price calculator or a form disguised as a chatbot. User asks in natural language → assistant understands circumstances → explains useful reasoning → gathers trustworthy evidence where authorized → recommends with qualifications → continues the conversation naturally.
