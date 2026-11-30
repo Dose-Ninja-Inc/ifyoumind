@@ -1,5 +1,16 @@
 # ifYouMind — Current development status
 
+## November 30, 2026 — Decision assistant Evaluation 4: first run failed without a result (cleaned up; fix committed)
+
+**Status:** run `eval4-run-1` ended `failed` (00:01–00:03Z); no result stored. Record: `docs/product/decision-assistant/EVALUATION-4.md` on PR #148.
+- **Budget step:** count-first planning (founder Option 2): exact input counts, 800-token evaluation output limit, plan ≤ $0.09.
+- **Likely cause** (reproduced offline): a call without token usage (5 s production deadline or HTTP error) left an undefined field, which Firestore refuses to store.
+- **Spend:** at most about $0.091; realistically $0.015–0.02. Confirm in the OpenAI dashboard.
+- **Cleanup verified:** function and documents deleted; 35 functions and Hosting unchanged; secret policy unchanged; 0/68 questions in logs.
+- **Fix `2fb66914`** (not deployed): storable results, 30 s evaluation deadline, per-call outcome and latency, text-free failure stage. Functions 128/128.
+- **Next:** a second v4 run needs founder authorization.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 29, 2026 — Decision assistant Evaluation 4 preparation and static preview (committed; not deployed)
 
 **Status:** committed on PR #148 (`0b82eba0`); not merged, not deployed, no model calls, no IAM change. Record: `docs/product/decision-assistant/EVALUATION-4-PLAN.md`.
