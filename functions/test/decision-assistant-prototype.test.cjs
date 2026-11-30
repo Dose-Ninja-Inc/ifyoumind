@@ -132,3 +132,58 @@ test('the simulated provider understands only the example questions, through the
   const other = await simulatedFrame({ question: 'Should I learn the cello or the violin?', context: '', pasted: '' });
   assert.equal(other.rejected, true);
 });
+
+test('founder smoke test: comparing what you own with an alternative asks the alternative\'s price first and never re-asks a price you gave', () => {
+  const inputs = { question: 'What is the difference in my founderscard elite and select memberships', context: 'I have lifetime elite pricing for $595.', pasted: '' };
+  const frame = { kind: 'compare', unsupported_reason: null, intent: null, current: 'elite', current_quote: 'my founderscard elite', current_basis: 'owns', claim_quote: null,
+    options: [{ id: 'elite', name: 'founderscard elite', quote: 'my founderscard elite', source: 'question' }, { id: 'select', name: 'select memberships', quote: 'select memberships', source: 'question' }],
+    personal_facts: [{ text: 'Has lifetime elite pricing for $595', quote: 'lifetime elite pricing for $595', source: 'context' }], preferences: [], criteria: [], usage: [], evidence: [] };
+  const v = A.validateFrame(clone(frame), inputs);
+  assert.ok(v.frame.criteria.some(c => c.kind === 'cost'), 'cost is central when you own one of the options');
+  // 1. The alternative's price first, inviting its benefits too (it was a "what is the difference" question).
+  let a = A.analyze(v);
+  assert.equal(a.clarification.kind, 'price'); assert.equal(a.clarification.option, 'select');
+  assert.equal(a.clarification.question, 'Do you know what select memberships would cost you?');
+  assert.match(a.clarification.why, /You already have founderscard elite.*paste it/);
+  // 2. Then the stated $595 is not asked for again: only how often it is charged.
+  a = A.analyze(v, [{ kind: 'price', option: 'select', criterion: 'cost', value: 1500, per: 'year' }]);
+  assert.equal(a.clarification.option, 'elite'); assert.equal(a.clarification.known, 595);
+  assert.equal(a.clarification.question, 'You mentioned $595 for founderscard elite. Is that a year, a month, or one-off?');
+  // 3. With both, the comparison is made.
+  a = A.analyze(v, [{ kind: 'price', option: 'select', criterion: 'cost', value: 1500, per: 'year' }, { kind: 'price', option: 'elite', criterion: 'cost', value: 595, per: 'year' }]);
+  assert.equal(a.conclusion[0], 'On cost, founderscard elite is about $905 a year cheaper than select memberships.');
+  assert.equal(a.clarification, null);
+  // A price stated WITH a period is used directly, sourced to the person's words.
+  const v2 = A.validateFrame({ ...clone(frame), personal_facts: [{ text: 'Pays $595 a year for elite', quote: 'elite costs me $595 a year', source: 'context' }] },
+    { ...inputs, context: 'My elite costs me $595 a year.' });
+  const e = v2.frame.evidence.find(x => x.option === 'elite');
+  assert.deepEqual([e.value, e.per, e.quote, e.source], [595, 'year', 'elite costs me $595 a year', 'context']);
+  a = A.analyze(v2, [{ kind: 'price', option: 'select', criterion: 'cost', value: 1500, per: 'year' }]);
+  assert.equal(a.conclusion[0], 'On cost, founderscard elite is about $905 a year cheaper than select memberships.');
+  // The re-validated frame keeps the same reading on a follow-up (deterministic, grounded).
+  assert.deepEqual(A.validateFrame(clone(v2.frame), { ...inputs, context: 'My elite costs me $595 a year.' }).frame.evidence, v2.frame.evidence);
+});
+
+test('a stated price is never attached to the wrong option or guessed', () => {
+  const inputs = { question: 'What is the difference in my founderscard elite and select memberships', context: '', pasted: '' };
+  const base = { kind: 'compare', unsupported_reason: null, intent: null, current: 'elite', current_quote: 'my founderscard elite', current_basis: 'owns', claim_quote: null,
+    options: [{ id: 'elite', name: 'founderscard elite', quote: 'my founderscard elite', source: 'question' }, { id: 'select', name: 'select memberships', quote: 'select memberships', source: 'question' }],
+    preferences: [], criteria: [], usage: [], evidence: [] };
+  const run = (context, quote) => A.validateFrame({ ...clone(base), personal_facts: [{ text: 'fact', quote, source: 'context' }] }, { ...inputs, context });
+  // Names the other option: not attached to what they own.
+  let v = run('Select memberships are $1,500 a year.', 'Select memberships are $1,500 a year');
+  assert.equal(v.frame.evidence.length, 0); assert.equal(v.hints, undefined);
+  // Two amounts: ambiguous, not used.
+  v = run('Elite was $495, now $595 a year.', 'Elite was $495, now $595 a year');
+  assert.equal(v.frame.evidence.length, 0); assert.equal(v.hints, undefined);
+  // Names both options: ambiguous, not used.
+  v = run('Elite and select are $595 a year.', 'Elite and select are $595 a year');
+  assert.equal(v.frame.evidence.length, 0); assert.equal(v.hints, undefined);
+  // Names only the owned option (even by one distinctive word): used.
+  v = run('My founderscard costs $595 a year.', 'founderscard costs $595 a year');
+  assert.equal(v.frame.evidence.length, 1);
+  // Not owned (only "does now"), or not a comparison with an owned option: unchanged behaviour.
+  v = A.validateFrame({ ...clone(base), current: null, current_quote: null, current_basis: null, options: base.options.map(o => ({ ...o, quote: o.id === 'elite' ? 'founderscard elite' : o.quote })),
+    personal_facts: [{ text: 'fact', quote: 'elite costs me $595 a year', source: 'context' }] }, { question: 'What is the difference in founderscard elite and select memberships', context: 'My elite costs me $595 a year.', pasted: '' });
+  assert.equal(v.frame.criteria.length, 0, 'no owned option: no implied cost'); assert.equal(v.frame.evidence.length, 0);
+});

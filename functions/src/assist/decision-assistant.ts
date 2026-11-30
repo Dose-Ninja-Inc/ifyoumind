@@ -179,7 +179,9 @@ const KEEP_WORDS = /\b(keep|keeping|renew|renewing)\b/i;
 
 /** info: noted, not held against the model. drop: an item was left out. reject: the whole frame was refused. */
 export interface Issue { item: 'frame' | 'option' | 'current' | 'claim' | 'fact' | 'preference' | 'criterion' | 'usage' | 'evidence'; code: string; severity?: 'info' | 'drop' | 'reject' }
-export interface Validated { frame: DecisionFrame; dropped: { facts: number; evidence: number; criteria: number; preferences: number; usage: number }; issues: Issue[] }
+/** statedPrice: a price the person gave for what they already have, without saying how often it is charged. */
+export interface Validated { frame: DecisionFrame; dropped: { facts: number; evidence: number; criteria: number; preferences: number; usage: number }; issues: Issue[];
+  hints?: { statedPrice?: { option: string; value: number } } }
 export interface Inspection { validated: Validated | null; reject: string | null; issues: Issue[] }
 
 const INTENTS: Record<DecisionKind, (Intent | null)[]> = { add_or_switch: ['add', 'replace', 'either'], change: ['keep', 'cancel', 'replace', 'either', null],
@@ -308,7 +310,9 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
     }
   }
   // Buying, adding, switching, keeping or cancelling always involves cost: the price is the first thing to ask about.
-  if (['add_or_switch', 'buy_or_not', 'change'].includes(kind) && !criteria.some(c => c.kind === 'cost') && criteria.length < ASSIST_LIMITS.criteria) {
+  // So does comparing something the person already owns with an alternative.
+  const ownsOne = kind === 'compare' && current !== null && basis === 'owns';
+  if ((['add_or_switch', 'buy_or_not', 'change'].includes(kind) || ownsOne) && !criteria.some(c => c.kind === 'cost') && criteria.length < ASSIST_LIMITS.criteria) {
     const id = criterionIds.has('cost') ? 'cost_implied' : 'cost';
     criteria.unshift({ id, name: 'Cost', kind: 'cost', better: 'lower' });
     criterionIds.add(id); note('criterion', 'cost_implied_by_decision');
@@ -339,11 +343,34 @@ export function inspectFrame(value: unknown, inputs: Inputs): Inspection {
     seen.add(e.option + '|' + e.criterion);
     return null;
   });
+  // A price the person stated about what they already own ("mine is $595 a year") is that option's cost: from a fact in
+  // their own words with exactly one dollar amount that names the owned option (a word of its name) and not the other.
+  // With a period stated, it becomes the cost; without one, the engine asks only how often it is charged.
+  let statedPrice: { option: string; value: number } | undefined;
+  const costCrit = criteria.find(c => c.kind === 'cost');
+  if (current && basis === 'owns' && costCrit && !evidence.some(e => e.option === current && e.criterion === costCrit.id)) {
+    const sig = (n: string) => new Set(words(n));
+    const mine = sig(v.options.find(o => o.id === current)!.name), others = v.options.filter(o => o.id !== current).map(o => sig(o.name));
+    const hits = facts.filter(f => {
+      const q = new Set(words(f.quote)), amounts = f.quote.match(/\$\s?\d[\d,]*(?:\.\d+)?/g) || [];
+      return amounts.length === 1 && [...mine].some(w => q.has(w) && !others.some(o => o.has(w))) && !others.some(o => [...o].some(w => !mine.has(w) && q.has(w)));
+    });
+    if (hits.length === 1) {
+      const f = hits[0], value = Number(f.quote.match(/\$\s?(\d[\d,]*(?:\.\d+)?)/)![1].replace(/,/g, ''));
+      const per: Per | null = /\b(a|per|each|every) (year|annum)\b|\b(annually|yearly|annual)\b|\/\s?(yr|year)\b/i.test(f.quote) ? 'year'
+        : /\b(a|per|each|every) month\b|\bmonthly\b|\/\s?(mo|month)\b/i.test(f.quote) ? 'month'
+          : /\b(a|per|each|every) week\b|\bweekly\b/i.test(f.quote) ? 'week' : null;
+      if (per && Number.isFinite(value)) {
+        evidence.push({ option: current, criterion: costCrit.id, status: 'value', value, unit: 'USD', per, quote: f.quote, source: f.source });
+        note('evidence', 'price_from_your_stated_fact');
+      } else if (Number.isFinite(value)) { statedPrice = { option: current, value }; note('evidence', 'price_stated_without_period'); }
+    }
+  }
   const frame: DecisionFrame = { kind, unsupported_reason: null, intent, options: v.options, current, current_quote: currentQuote, current_basis: basis, claim_quote: null,
     personal_facts: facts, preferences, criteria, usage, evidence };
   const dropped = { facts: v.personal_facts.length - facts.length, evidence: v.evidence.length - evidence.length, criteria: issues.filter(i => i.item === 'criterion' && i.severity === 'drop').length,
     preferences: v.preferences.length - preferences.length, usage: v.usage.length - usage.length };
-  return { validated: { frame, dropped, issues }, reject: null, issues };
+  return { validated: { frame, dropped, issues, ...(statedPrice ? { hints: { statedPrice } } : {}) }, reject: null, issues };
 }
 export function validateFrame(value: unknown, inputs: Inputs): Validated | null { return inspectFrame(value, inputs).validated; }
 
@@ -429,7 +456,7 @@ export interface UseAnswer { kind: 'would_use'; criteria: string[] }
 export interface UsageAnswer { kind: 'usage'; option: string; amount: number; period: 'week' | 'month' | 'year' }
 export interface PriorityAnswer { kind: 'priority'; criteria: string[] }
 export type Answer = PriceAnswer | UseAnswer | UsageAnswer | PriorityAnswer;
-export interface Clarification { kind: Answer['kind'] | 'what_matters' | 'describe'; impact?: number; question: string; why: string; option?: string; criterion?: string; per?: string; choices?: { id: string; name: string }[] }
+export interface Clarification { kind: Answer['kind'] | 'what_matters' | 'describe'; impact?: number; known?: number; question: string; why: string; option?: string; criterion?: string; per?: string; choices?: { id: string; name: string }[] }
 /** A table cell with its exact provenance: the verbatim quote and where it came from, or the answer the person gave. */
 interface Cell { status: 'included' | 'not_included' | 'value' | 'unknown'; value?: number; unit?: string | null; per?: Per | null; origin?: 'yours' | 'supplied' | 'answer' | 'implied'; quote?: string; source?: Source | 'answer' }
 export type Route = 'analyze' | 'research' | 'professional' | 'clarify' | 'refuse' | 'not_a_decision';
@@ -620,12 +647,21 @@ export function analyze(validated: Validated, answers: Answer[] = []): Analysis 
       const isSelf = (o: FrameOption) => (o.id === frame.current && frame.current_basis === 'does_now') || selfDone(o.quote);
       // The price of the option they'd pay for matters more than what doing it themselves costs, so it is asked first.
       const gaps = costs.flatMap(r => options.filter(o => r.cells[o.id].status === 'unknown').map(o => ({ r, o })));
-      const gap = gaps.find(g => !isSelf(g.o)) ?? gaps[0];
+      // What they already have is known to them; the alternative's price is the first thing to learn.
+      const owned = (o: FrameOption) => o.id === frame.current && frame.current_basis === 'owns';
+      const gap = gaps.find(g => !isSelf(g.o) && !owned(g.o)) ?? gaps.find(g => !isSelf(g.o)) ?? gaps[0];
       const ug = usageGaps[0];
       // Doing it yourself is asked about as it is, not as a purchase.
       const self = gap && isSelf(gap.o);
-      if (gap) ask({ kind: 'price', option: gap.o.id, criterion: gap.r.criterion.id, question: self ? 'Apart from your time, does doing it yourself cost anything? Roughly how much?' : `Do you know what ${gap.o.name} would cost you?`,
-        why: 'Without it, the cost comparison can’t be made.' });
+      const stated = gap && validated.hints?.statedPrice?.option === gap.o.id ? validated.hints.statedPrice : undefined;
+      const knownName = frame.current ? name(frame.current) : '';
+      if (gap && stated) ask({ kind: 'price', option: gap.o.id, criterion: gap.r.criterion.id, known: stated.value,
+        question: `You mentioned $${stated.value.toLocaleString('en-US')} for ${gap.o.name}. Is that a year, a month, or one-off?`, why: 'How often it’s charged decides its yearly cost.' });
+      else if (gap) ask({ kind: 'price', option: gap.o.id, criterion: gap.r.criterion.id,
+        question: self ? 'Apart from your time, does doing it yourself cost anything? Roughly how much?' : `Do you know what ${gap.o.name} would cost you?`,
+        why: frame.current && frame.current_basis === 'owns' && gap.o.id !== frame.current
+          ? `You already have ${knownName}, so the first thing to weigh is what ${gap.o.name} would cost. If you have its list of benefits, paste it in your question too.`
+          : 'Without it, the cost comparison can’t be made.' });
       else if (ug) ask({ kind: 'usage', option: ug.oid, per: ug.per, question: `About how many ${ug.per === 'hour' ? 'hours' : 'times'} a month would you use ${name(ug.oid)}?`, why: `It’s priced per ${ug.per}, so its yearly cost depends on that.` });
     }
     const differing: typeof table = [];

@@ -90,7 +90,7 @@
             @case ('price') {
               <form class="row" (submit)="$event.preventDefault(); answer()">
                 <label for="amount" class="sr">Amount in dollars</label>
-                <span class="money"><span aria-hidden="true">$</span><input id="amount" type="text" inputmode="decimal" autocomplete="off" (input)="num($any($event.target).value)"></span>
+                <span class="money"><span aria-hidden="true">$</span><input id="amount" type="text" inputmode="decimal" autocomplete="off" [value]="amount ?? ''" (input)="num($any($event.target).value)"></span>
                 <label for="per" class="sr">How often</label>
                 <select id="per" [value]="per" (change)="per = $any($event.target).value">@for (p of pers; track p.value) { <option [value]="p.value">{{ p.label }}</option> }</select>
                 <button class="primary" type="submit">Update</button>
