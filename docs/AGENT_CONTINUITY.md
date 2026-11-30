@@ -62,7 +62,14 @@ Evaluation history, reported by Claude:
   - Rollback is isolated to the assistant.
   - Live assets preserved (0 removed; Hosting config differs only by the `assist` rewrite).
   - No drift from master `58511b4c`.
-- **Remaining before release:** `gcloud auth login` as the operator, and explicit release authorization. The logging permission is added only if function logs don't appear.
+- **RELEASED, founder-only (2026-11-30):** record in `RELEASE.md` §7 (PR #148, `241927ef`).
+  - `ai-assistant` database with deny-all rules;
+  - `ifyoumind-ai-runtime` (OpenAI secret, plus Firestore conditioned to `ai-assistant` only); as-the-account proof 21/21;
+  - `assistDecision` revision `assistdecision-00001-soj`; after-checks 17/17;
+  - PR #151 merged as `5a775eb4`; live Hosting `b5309bea8f652ae7`; `/assist` is `noindex` and unlinked;
+  - 35 other functions unchanged; logging works without `logWriter`.
+  - **Pending:** the founder's smoke test.
+  - **Rollback:** delete `assistDecision` (kill switch), revert `5a775eb4` or clone `313280cfec280f6b`, remove IAM, delete the database.
 
 ## Active growth, SEO and public measurement
 
