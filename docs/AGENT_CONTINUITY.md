@@ -71,6 +71,16 @@ Evaluation history, reported by Claude:
   - **Pending:** the founder's smoke test.
   - **Rollback:** delete `assistDecision` (kill switch), revert `5a775eb4` or clone `313280cfec280f6b`, remove IAM, delete the database.
 
+**Founder product mandate (2026-11-30): "Did ifYouMind genuinely help this person understand what was on their mind?"** That is now the standard for every major decision.
+- **Answer-first companion** built on PR #148 (`8f8c3f02`; `docs/product/decision-assistant/COMPANION.md`):
+  - explanation, sourced points, a recommendation, things to check, and natural follow-ups;
+  - the frame and arithmetic now play a supporting role;
+  - integrity rules enforced: no invented prices, verbatim quotes, pasted text treated as data.
+- **Not deployed** (the live founder-only page runs the previous version). Tests: Functions 150/150; e2e 283 passed.
+- **Next:**
+  - founder-only redeploy, then real-model questions A–D (MacBook upgrade, add a second membership, replace or keep an internet service, a new question);
+  - a research tool with cited sources, as a separate cost and privacy decision.
+
 ## Active growth, SEO and public measurement
 
 - The immediate business priority is **first real visitors, first useful decisions and first customers**, not audits of nonexistent cohorts.
