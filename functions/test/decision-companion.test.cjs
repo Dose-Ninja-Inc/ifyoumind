@@ -28,7 +28,7 @@ test('the request: bounded, unstored, schema-strict, general knowledge allowed, 
   const body = JSON.parse(C.companionRequestBody(q('Why should I upgrade my laptop?'), [{ question: 'earlier', understood: 'earlier read' }]));
   assert.equal(body.store, false); assert.equal(body.max_output_tokens, C.COMPANION_LIMITS.maxOutputTokens); assert.equal(body.text.format.strict, true);
   assert.deepEqual(Object.keys(JSON.parse(body.input)), ['QUESTION', 'CONTEXT', 'EARLIER', 'PASTED']);
-  for (const rule of [/Never state a price/, /Never invent sources/, /have not looked anything up/, /Missing details are never a reason to decline/, /Lead with the direct, useful answer/, /what they already have changes the question/])
+  for (const rule of [/Never state a price/, /Never invent sources/, /have not looked anything up/, /Missing details are never a reason to decline/, /Lead with the direct, useful answer/, /knowledge stops at a cutoff date/, /what they already have changes the question/])
     assert.match(body.instructions, rule);
 });
 
@@ -133,6 +133,20 @@ test('transport: one bounded request; provider errors are unavailable; no provid
   assert.ok(r.view); assert.equal(calls, 1); assert.equal(sent.redirect, 'error'); assert.ok(sent.signal);
   assert.equal(await C.requestCompanion(q('Why should I upgrade my laptop?'), [], 'k', async () => new Response('{"error":{"message":"secret detail"}}', { status: 500 })), null);
   assert.equal(await C.requestCompanion(q('Why should I upgrade my laptop?'), [], 'k', async () => { throw new Error('network'); }), null);
+});
+
+test('a failed question leaves a fixed code to diagnose it, with nothing the person or provider wrote', async () => {
+  const secret = 'PRIVATE-WORDS';
+  const codes = [];
+  const run = send => C.requestCompanion(q('Why should I upgrade? ' + secret), [], 'k', send, c => codes.push(c));
+  await run(async () => new Response(JSON.stringify({ error: { message: secret } }), { status: 400 }));
+  await run(async () => new Response(JSON.stringify({ status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } })));
+  await run(async () => new Response(JSON.stringify({ status: secret })));
+  await run(async () => new Response(secret));
+  await run(async () => { throw Object.assign(new Error(secret), { name: 'TimeoutError' }); });
+  await run(async () => new Response(JSON.stringify(envelope(reply({ answer: ['It is $999.'] })))));
+  await run(async () => new Response(JSON.stringify(envelope(reply()))));
+  assert.deepEqual(codes, ['http_400', 'incomplete_max_output_tokens', 'unexpected_reply', 'request_or_parse_error', 'timeout', 'nothing_usable_after_checks']);
 });
 
 test('conversation: earlier turns are bounded and cleaned; follow-ups go through the same controls and count as questions', async () => {

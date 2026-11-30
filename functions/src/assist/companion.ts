@@ -63,6 +63,7 @@ export const COMPANION_INSTRUCTIONS = [
   'Never state a price, fee or amount of money unless the person gave it. For anything else current, say what to check instead of guessing.',
   'Never invent sources, citations, statistics, quotes, reviews or research. You have not looked anything up; do not claim to have.',
   'recommendation: verdict is a practical conclusion when the information supports one (otherwise null); depends_on lists what would change it.',
+  'Your knowledge stops at a cutoff date: do not say which model, plan or offer is the newest, and say that newer ones or changed terms may exist when it matters.',
   'to_check: specific facts worth verifying before deciding. question: at most one clarifying question, only if the answer would change your advice, otherwise null.',
   'follow_ups: up to 3 natural next questions they might ask.',
   'Be concise: keep the whole reply under about 600 words.',
@@ -194,16 +195,31 @@ export function parseCompanionResponse(response: unknown, inputs: Inputs, histor
   return view ? { view, usage: used } : { rejected: true as const, usage: used };
 }
 
+/** Why a reply couldn't be used, as a fixed code. Never contains anything the person or the provider wrote. */
+function failureCode(response: unknown): string {
+  const r = (response ?? {}) as { status?: unknown; incomplete_details?: { reason?: unknown } };
+  if (r.status === 'incomplete') return r.incomplete_details?.reason === 'max_output_tokens' ? 'incomplete_max_output_tokens' : 'incomplete_other';
+  return 'unexpected_reply';
+}
+const logCode = (code: string) => console.warn(`assist_reply_unusable ${code}`);
+
 /** One bounded request: no retries or redirects, bounded body and response, a deadline; no provider text is returned or logged. */
-export async function requestCompanion(inputs: Inputs, history: Turn[], apiKey: string, send: typeof fetch = fetch) {
+export async function requestCompanion(inputs: Inputs, history: Turn[], apiKey: string, send: typeof fetch = fetch, note: (code: string) => void = logCode) {
+  const fail = (code: string) => { note(code); return null; };
   const body = companionRequestBody(inputs, history);
-  if (Buffer.byteLength(body) > COMPANION_LIMITS.requestBytes) return null;
+  if (Buffer.byteLength(body) > COMPANION_LIMITS.requestBytes) return fail('request_too_large');
   try {
     const r = await send('https://api.openai.com/v1/responses', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(COMPANION_LIMITS.timeoutMs),
       headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' }, body });
-    if (!r.ok) return null;
+    if (!r.ok) return fail(`http_${r.status}`);
     const text = await r.text();
-    if (text.length > COMPANION_LIMITS.responseBytes) return null;
-    return parseCompanionResponse(JSON.parse(text), inputs, history);
-  } catch { return null; }
+    if (text.length > COMPANION_LIMITS.responseBytes) return fail('response_too_large');
+    const response: unknown = JSON.parse(text);
+    const result = parseCompanionResponse(response, inputs, history);
+    if (!result) return fail(failureCode(response));
+    if ('rejected' in result) note('nothing_usable_after_checks');
+    return result;
+  } catch (e) {
+    return fail((e as Error)?.name === 'TimeoutError' ? 'timeout' : 'request_or_parse_error');
+  }
 }

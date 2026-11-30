@@ -2,7 +2,10 @@
 // Uses the Firebase CLI login (`firebase login`). Makes only read requests (GET, and the read-only getIamPolicy
 // POSTs). Never prints tokens, secret values, uids or emails; prints PASS/FAIL lines and exits non-zero on any FAIL.
 //   node scripts/assist-release/verify.mjs before
-//   node scripts/assist-release/verify.mjs after  --hosting-version <expected live version id>
+//   node scripts/assist-release/verify.mjs after  --hosting-version <expected live version id> [--timeout 20] [--others-sha <sha256>]
+// --timeout: the assistDecision timeout to expect (60 for the companion; 20 for the release before it).
+// --others-sha: the fingerprint of every OTHER function's name and update time, printed by an earlier run.
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const auth = require('firebase-tools/lib/auth.js');
@@ -12,7 +15,8 @@ const P = 'ifyoumind-473fe', SA = `ifyoumind-ai-runtime@${P}.iam.gserviceaccount
 const DB = 'ai-assistant', CONDITION = `resource.name == "projects/${P}/databases/${DB}"`;
 const BASELINE_HOSTING = '313280cfec280f6b', BASELINE_FUNCTIONS = 35;
 const mode = process.argv[2];
-const expectHosting = process.argv.includes('--hosting-version') ? process.argv[process.argv.indexOf('--hosting-version') + 1] : null;
+const option = name => process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null;
+const expectHosting = option('--hosting-version'), expectTimeout = Number(option('--timeout') ?? 60), expectOthers = option('--others-sha');
 if (!['before', 'after'].includes(mode)) { console.error('usage: verify.mjs before|after [--hosting-version <id>]'); process.exit(2); }
 
 const acct = auth.getGlobalDefaultAccount();
@@ -37,6 +41,8 @@ const assist = functions.find(f => f.name.endsWith('/assistDecision'));
 const others = names.filter(n => n !== 'assistDecision');
 check(others.length === BASELINE_FUNCTIONS && !names.includes('evaluateDecisionAssistantRun') && !names.includes('assistPreviewExamples'),
   `existing functions unchanged in count (${others.length}/${BASELINE_FUNCTIONS}); no evaluation or preview function`);
+const othersSha = createHash('sha256').update(functions.filter(f => f !== assist).map(f => `${f.name.split('/').pop()} ${f.updateTime}`).sort().join('\n')).digest('hex');
+check(!expectOthers || othersSha === expectOthers, `other functions fingerprint ${othersSha}${expectOthers ? ' (expected unchanged)' : ''}`);
 const live = (await get(`https://firebasehosting.googleapis.com/v1beta1/sites/${P}/channels/live/releases?pageSize=1`)).body.releases?.[0];
 const liveVersion = live?.version?.name?.split('/').pop();
 check(liveVersion === (mode === 'before' ? BASELINE_HOSTING : expectHosting ?? liveVersion), `live Hosting version ${liveVersion}`);
@@ -78,7 +84,8 @@ if (mode === 'before') {
   const sc = assist?.serviceConfig ?? {};
   check(sc.serviceAccountEmail === SA, 'assistDecision runs as the runtime account');
   check(JSON.stringify((sc.secretEnvironmentVariables ?? []).map(s => s.key)) === JSON.stringify(['OPENAI_API_KEY']), 'assistDecision binds only OPENAI_API_KEY');
-  check(sc.maxInstanceCount === 1 && sc.timeoutSeconds === 20, 'one instance, 20 s timeout');
+  check(sc.maxInstanceCount === 1 && sc.timeoutSeconds === expectTimeout, `one instance, ${expectTimeout} s timeout`);
+  console.log(`INFO  assistDecision revision ${sc.revision}`);
   const env = sc.environmentVariables ?? {};
   check(env.ENABLE_DECISION_ASSISTANT === 'true' && env.ASSIST_QUOTA_DATABASE === DB && env.ASSIST_AI_RUNTIME_SERVICE_ACCOUNT === SA, 'release environment complete');
   const enrolled = (env.DECISION_ASSISTANT_ENROLLMENT || '').split(',').filter(Boolean);
