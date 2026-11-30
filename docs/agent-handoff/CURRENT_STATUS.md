@@ -1,5 +1,15 @@
 # ifYouMind — Current development status
 
+## November 30, 2026 — Founder mandate: answer-first decision companion (built; not deployed)
+
+**Status:** PR #148 `8f8c3f02`. Design: `docs/product/decision-assistant/COMPANION.md`.
+- **Change:** the decision-frame engine becomes a supporting capability. The companion answers in plain English with sourced points, a recommendation, things to check and follow-ups.
+- **Integrity:** no invented prices (deterministic removal), verbatim quotes, pasted instructions ignored, professional and harmful questions routed.
+- **Reused:** all existing controls (auth, consent, allowlist, $1 monthly cap, least-privilege account).
+- **Tests:** Functions 150/150; integration 3/3; assistant e2e 6/6; full e2e 283 passed.
+- **Next:** founder-only redeploy for real-model questions A–D (needs authorization); research tool is a separate decision.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 30, 2026 — Founder-only decision assistant RELEASED (production)
 
 **Status:** deployed and verified. Record: `docs/product/decision-assistant/RELEASE.md` §7 (PR #148, `241927ef`).
