@@ -1,4 +1,4 @@
-<a class="skip" href="#assist-main">Skip to the decision</a>
+<a class="skip" href="#assist-main">Skip to the conversation</a>
 <header class="top">
   <a class="brand" href="/" aria-label="ifYouMind home">ifyoumind</a>
   <span class="badge">Private preview</span>
@@ -6,156 +6,113 @@
 
 <main id="assist-main" tabindex="-1">
   @if (simulated) {
-    <p class="notice" role="note">Local preview: a simulated model that understands only the example questions below. Nothing is sent to OpenAI.</p>
+    <p class="notice" role="note">Local preview: a simulated model that only knows the example questions. Nothing is sent to OpenAI.</p>
   }
   <p class="sr" aria-live="polite">{{ status }}</p>
 
-  @if (view === 'ask' || view === 'working') {
+  @if (!entries.length) {
     <section aria-labelledby="ask-title">
-      <h1 id="ask-title">What are you <em>deciding</em>?</h1>
-      <p class="lede">Ask in your own words. I’ll show what I understood, ask at most one thing, and lay out the costs, trade-offs and what’s still unknown.</p>
-      <form class="ask" (submit)="$event.preventDefault(); think()">
+      <h1 id="ask-title">What’s on your <em>mind</em>?</h1>
+      <p class="lede">Ask anything you’re trying to figure out: a question, a comparison or a decision. I’ll explain what matters for you, be clear about what I’m not sure of, and you can keep asking.</p>
+      <form class="ask" (submit)="$event.preventDefault(); ask()">
         <label for="q" class="label">Your question</label>
         <textarea id="q" rows="2" maxlength="500" [value]="inputs.question" (input)="set('question', $any($event.target).value)"
-          placeholder="For example: Should I cancel my streaming bundle? It’s $22 a month." [attr.aria-invalid]="error ? 'true' : null" aria-describedby="ask-error"></textarea>
+          placeholder="For example: Why should I upgrade my laptop?" [attr.aria-invalid]="error ? 'true' : null" aria-describedby="ask-error"></textarea>
         @if (!showMore) {
-          <button class="link" type="button" (click)="showMore = true">Add details or pasted text (optional)</button>
+          <button class="link" type="button" (click)="showMore = true">Add your situation or pasted text (optional)</button>
         } @else {
-          <label for="ctx" class="label">More about your situation <span class="muted">(optional)</span></label>
-          <textarea id="ctx" rows="2" maxlength="1500" [value]="inputs.context" (input)="set('context', $any($event.target).value)" placeholder="Prices you pay, how often you use it, what matters to you"></textarea>
+          <label for="ctx" class="label">Your situation <span class="muted">(optional: what you have, use or pay)</span></label>
+          <textarea id="ctx" rows="2" maxlength="1500" [value]="inputs.context" (input)="set('context', $any($event.target).value)"></textarea>
           <label for="pasted" class="label">Text you copied from elsewhere <span class="muted">(optional, treated as unchecked)</span></label>
           <textarea id="pasted" rows="3" maxlength="4000" [value]="inputs.pasted" (input)="set('pasted', $any($event.target).value)"></textarea>
         }
         <div class="consent">
           <input id="consent" type="checkbox" [checked]="consent" (change)="consent = $any($event.target).checked">
-          <label for="consent">Send my question and the text above to OpenAI to structure the decision. ifYouMind doesn’t save it, and asks OpenAI not to store it. Please leave out names, account numbers and health details.</label>
+          <label for="consent">Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. Please leave out names, account numbers and health details.</label>
         </div>
         <p id="ask-error" class="error" role="alert">{{ error }}</p>
-        <button class="primary" type="submit" [disabled]="view === 'working'">{{ view === 'working' ? 'Thinking…' : 'Think it through' }}</button>
+        <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Ask' }}</button>
       </form>
+      @if (message) { <p class="error" role="alert">{{ message }}</p> }
       @if (examples.length) {
         <p class="muted small">Example questions for the local preview:</p>
-        <div class="chips">
-          @for (e of examples; track e.id) { <button class="chip" type="button" (click)="useExample(e)">{{ e.question }}</button> }
-        </div>
+        <div class="chips">@for (e of examples; track e.id) { <button class="chip" type="button" (click)="useExample(e)">{{ e.question }}</button> }</div>
       }
     </section>
-  }
+  } @else {
+    <div class="bar"><span class="muted small">This conversation stays on this page. Nothing is saved.</span><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
 
-  @if (view === 'message') {
-    <section aria-labelledby="msg-title" class="panel">
-      <h1 id="msg-title" tabindex="-1" #heading class="h-sm">{{ message }}</h1>
-      <button class="primary" type="button" (click)="editQuestion()">Back to your question</button>
-    </section>
-  }
+    @for (e of entries; track $index; let last = $last; let i = $index) {
+      <article class="turn" [attr.aria-labelledby]="'t' + i">
+        <p class="you"><span class="k">You asked</span>{{ e.question }}</p>
+        <h2 [id]="'t' + i" tabindex="-1" #turnHeading class="understood">{{ e.view.understood }}</h2>
 
-  @if (view === 'result' && analysis) {
-    <div class="qbar"><span class="k">Your question</span><span class="q">{{ inputs.question }}</span>
-      <span class="actions"><button class="link" type="button" (click)="editQuestion()">Edit question</button><button class="link" type="button" (click)="startAgain()">Start again</button></span></div>
-
-    <section class="step" aria-labelledby="s1">
-      <h2 id="s1" tabindex="-1" #heading><span class="n" aria-hidden="true">1</span>Here’s what I understood</h2>
-      @if (analysis.route === 'analyze') {
-        <p class="understood">{{ summary() }}</p>
-        @if (analysis.personal.length) {
-          <ul class="facts" aria-label="What you told me">@for (p of analysis.personal; track $index) { <li>{{ p.text }}</li> }</ul>
-        }
-        @if (fixes().length) {
-          <div class="fix" role="group" aria-labelledby="fix-label">
-            <p id="fix-label" class="muted small">Not quite right? Correct me:</p>
-            <div class="chips">
-              @for (f of fixes(); track f.label) { <button class="chip small" type="button" [attr.aria-pressed]="f.on" (click)="correct(f.cs)">{{ f.label }}</button> }
-            </div>
-            @if (refused.length) { <p class="muted small">I couldn’t apply that correction to this kind of decision.</p> }
-          </div>
-        }
-      } @else if (analysis.route === 'clarify') {
-        <p class="understood">{{ analysis.clarification?.question }}</p>
-        <p class="muted">{{ analysis.clarification?.why }}</p>
-        <button class="primary" type="button" (click)="editQuestion()">Add the options to your question</button>
-      } @else if (analysis.route === 'research' && analysis.claim) {
-        <p class="understood">You asked whether this is true: “{{ analysis.claim }}”.</p>
-        @for (line of analysis.conclusion; track $index) { <p>{{ line }}</p> }
-      } @else {
-        <p class="understood">{{ analysis.unsupported }}</p>
-      }
-    </section>
-
-    @if (analysis.route === 'analyze') {
-      <section class="step" aria-labelledby="s2">
-        <h2 id="s2"><span class="n" aria-hidden="true">2</span>One question</h2>
-        @if (analysis.clarification; as q) {
-          <p class="q">{{ q.question }}</p><p class="muted small">{{ q.why }}</p>
-          @switch (q.kind) {
-            @case ('price') {
-              <form class="row" (submit)="$event.preventDefault(); answer()">
-                <label for="amount" class="sr">Amount in dollars</label>
-                <span class="money"><span aria-hidden="true">$</span><input id="amount" type="text" inputmode="decimal" autocomplete="off" [value]="amount ?? ''" (input)="num($any($event.target).value)"></span>
-                <label for="per" class="sr">How often</label>
-                <select id="per" [value]="per" (change)="per = $any($event.target).value">@for (p of pers; track p.value) { <option [value]="p.value">{{ p.label }}</option> }</select>
-                <button class="primary" type="submit">Update</button>
-              </form>
-            }
-            @case ('usage') {
-              <form class="row" (submit)="$event.preventDefault(); answer()">
-                <label for="uses" class="sr">How many</label><input id="uses" class="num" type="text" inputmode="decimal" autocomplete="off" (input)="num($any($event.target).value)">
-                <label for="period" class="sr">Per</label>
-                <select id="period" [value]="period" (change)="period = $any($event.target).value"><option value="week">a week</option><option value="month">a month</option><option value="year">a year</option></select>
-                <button class="primary" type="submit">Update</button>
-              </form>
-            }
-            @case ('would_use') { <ng-container *ngTemplateOutlet="pick"></ng-container> }
-            @case ('priority') { <ng-container *ngTemplateOutlet="pick"></ng-container> }
-            @default { <button class="primary" type="button" (click)="editQuestion()">Add that to your question</button> }
-          }
-          <ng-template #pick>
-            <fieldset class="pick"><legend class="sr">{{ q.question }}</legend>
-              @for (c of q.choices ?? []; track c.id) {
-                <label class="check"><input type="checkbox" [checked]="picked.has(c.id)" (change)="toggle(c.id)"> {{ c.name }}</label>
-              }
-            </fieldset>
-            <button class="primary" type="button" (click)="answer()">Update</button>
-          </ng-template>
-          <p class="error" role="alert">{{ error }}</p>
+        @if (e.view.refusal) {
+          <p class="lead">{{ e.view.refusal }}</p>
         } @else {
-          <p class="muted">Nothing more needed. You’ve given me what this comparison needs.</p>
-        }
-        @if (told().length) { <p class="small told">You told me: {{ told().join('; ') }}.</p> }
-      </section>
+          <div class="answer">@for (p of e.view.answer; track $index; let first = $first) { <p [class.lead]="first">{{ p }}</p> }</div>
 
-      @if (analysis.table.length) {
-        <section class="step" aria-labelledby="s3">
-          <h2 id="s3"><span class="n" aria-hidden="true">3</span>Side by side</h2>
-          <div class="tablebox" tabindex="0" role="region" aria-label="Comparison table">
-            <table>
-              <thead><tr><th scope="col"><span class="sr">Consideration</span></th>@for (o of columns; track o.id) { <th scope="col">{{ o.name }}@if (o.id === current) { <span class="tag">{{ analysis.currentBasis === 'does_now' ? 'what you do now' : 'what you have' }}</span> }</th> }</tr></thead>
-              <tbody>
-                @for (r of analysis.table; track r.criterion.id) {
-                  <tr><th scope="row">{{ r.criterion.name }}</th>
-                    @for (o of columns; track o.id) {
-                      <td [class.unknown]="!r.cells[o.id] || r.cells[o.id].status === 'unknown'">{{ cell(r.cells[o.id], r.criterion.kind) }}
-                        @if (origin(r.cells[o.id]); as from) { <span class="src" [attr.data-origin]="r.cells[o.id].origin">{{ from }}@if (r.cells[o.id].quote) {: “{{ r.cells[o.id].quote }}”}</span> }
-                      </td>
-                    }
-                  </tr>
+          @if (e.view.recommendation.verdict) {
+            <section class="take" [attr.aria-labelledby]="'take' + i">
+              <h3 [id]="'take' + i">My take</h3>
+              <p>{{ e.view.recommendation.verdict }}</p>
+              @if (e.view.recommendation.depends_on.length) { <p class="muted small">It depends on: {{ e.view.recommendation.depends_on.join('; ') }}.</p> }
+            </section>
+          }
+
+          @if (e.view.points.length) {
+            <section [attr.aria-labelledby]="'pts' + i">
+              <h3 [id]="'pts' + i">What matters for you</h3>
+              <ul class="points">
+                @for (p of e.view.points; track $index) {
+                  <li [attr.data-kind]="p.kind">
+                    <span class="kind">{{ kindLabel(p.kind) }}</span>
+                    <strong>{{ p.title }}.</strong> {{ p.detail }}
+                    @if (p.for_you) { <span class="foryou">For you: {{ p.for_you }}</span> }
+                    <span class="src" [attr.data-basis]="p.basis">{{ source(p) }}@if (p.quote) {: “{{ p.quote }}”}</span>
+                  </li>
                 }
-              </tbody>
-            </table>
-          </div>
-        </section>
-      }
+              </ul>
+            </section>
+          }
 
-      <section class="step" aria-labelledby="s4">
-        <h2 id="s4"><span class="n" aria-hidden="true">{{ analysis.table.length ? 4 : 3 }}</span>What it means for you</h2>
-        @if (analysis.conclusion.length) { <p class="lead">{{ analysis.conclusion[0] }}</p> }
-        @if (analysis.conclusion.length > 1) {
-          <h3>Trade-offs</h3><ul class="list">@for (l of analysis.conclusion.slice(1); track $index) { <li>{{ l }}</li> }</ul>
+          @if (e.view.comparison; as c) {
+            <section [attr.aria-labelledby]="'cmp' + i">
+              <h3 [id]="'cmp' + i">Your figures</h3>
+              <div class="tablebox" tabindex="0" role="region" [attr.aria-label]="'Your figures for question ' + (i + 1)">
+                <table>
+                  <thead><tr><th scope="col"><span class="sr">Consideration</span></th>@for (o of c.options; track o.id) { <th scope="col">{{ o.name }}@if (o.id === c.current) { <span class="tag">what you have</span> }</th> }</tr></thead>
+                  <tbody>@for (r of c.table; track r.criterion.id) { <tr><th scope="row">{{ r.criterion.name }}</th>@for (o of c.options; track o.id) { <td [class.unknown]="!r.cells[o.id] || r.cells[o.id].status === 'unknown'">{{ cell(r.cells[o.id], r.criterion.kind) }}</td> }</tr> }</tbody>
+                </table>
+              </div>
+              @for (l of c.conclusion; track $index) { <p>{{ l }}</p> }
+              <p class="muted small">Worked out only from figures you gave.</p>
+            </section>
+          }
+
+          @if (e.view.to_check.length) {
+            <section [attr.aria-labelledby]="'chk' + i">
+              <h3 [id]="'chk' + i">Worth checking before you decide</h3>
+              <ul class="list">@for (t of e.view.to_check; track $index) { <li>{{ t }}</li> }</ul>
+            </section>
+          }
+          @if (e.view.removed) { <p class="muted small">I left out {{ e.view.removed }} statement{{ e.view.removed === 1 ? '' : 's' }} I couldn’t stand behind, for example a price you didn’t give me.</p> }
+          <p class="muted small">I haven’t looked anything up. General knowledge may be out of date, so check current details before deciding.</p>
+
+          @if (last && e.view.question) { <p class="ask-back"><span class="k">One thing that would help</span>{{ e.view.question }}</p> }
+          @if (last && e.view.follow_ups.length) {
+            <div class="chips" role="group" aria-label="Suggested follow-ups">@for (f of e.view.follow_ups; track $index) { <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(f)">{{ f }}</button> }</div>
+          }
         }
-        @if (analysis.uncertain.length) {
-          <h3>Still unknown</h3><ul class="list">@for (l of analysis.uncertain; track $index) { <li>{{ l }}</li> }</ul>
-        }
-        <p class="muted small">Every figure above comes from your words, your answers or text you pasted. I don’t look anything up, and I don’t invent prices.</p>
-      </section>
+      </article>
     }
+
+    @if (message) { <p class="error" role="alert">{{ message }}</p> }
+    <form class="follow" (submit)="$event.preventDefault(); askFollowUp()">
+      <label for="fu" class="label">Ask a follow-up or correct me</label>
+      <textarea id="fu" rows="2" maxlength="500" [value]="followUp" (input)="followUp = $any($event.target).value" placeholder="For example: Actually, I mostly use it for video editing."></textarea>
+      <p class="error" role="alert">{{ error }}</p>
+      <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Ask' }}</button>
+    </form>
   }
 </main>
