@@ -184,3 +184,16 @@ The alternative is a CLI Hosting-only deploy of the verified build. It is not re
 3. **IAM:** remove the two bindings and delete the account.
 4. **Database:** delete the `ai-assistant` database.
 5. `verify.mjs before` passes again.
+
+### Founder smoke test and fixes (2026-11-30)
+- **First smoke test:** no request reached the function, so no question was sent. **Retry 05:11–05:13Z:** 4 new readings and 1 follow-up (not counted), recorded in the `ai-assistant` counters (hashed user; 4 of 6 today). Nothing in `(default)`. Logs contained no question, context, frame or key.
+- **Findings:** a "difference between what I own and X" question got "what matters most?" instead of the alternative's price; the stated "$595" wasn't used as a cost; the page called the preview-only examples function in production (console CORS error).
+- **Fixes** (`de81cf11`):
+  - comparing an owned option asks the alternative's price first, inviting its benefits too;
+  - a price the person stated for the owned option is used as its cost when a period is stated, and otherwise only the period is asked, with the amount pre-filled;
+  - preview examples are requested only on localhost.
+- **Tests:** Functions 140/140; integration 3/3; assistant e2e 6/6; full e2e 282 passed plus 1 flaky (passed 57/57 on rerun).
+- **Function redeployed:**
+  - **What happened:** the first redeploy at 05:20Z ran from the old release worktree after a refused checkout. It redeployed the unchanged engine, so live behaviour didn't change.
+  - **The fix:** corrected at 05:22–05:23Z from `de81cf11`, revision **`assistdecision-00003-jej`**; the built code was checked for the fix.
+- **Page:** PR #152 merged as `2d5b902d`. Hosting run `46359461481` passed, including live-file verification. **Live Hosting `9298f522ade9d413`.** `verify.mjs after` passes.
