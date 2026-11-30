@@ -318,7 +318,7 @@ Roll back **both** halves together.
 **Rollback targets now:** function source `de81cf11` (was revision `00003-jej`, 20 s); Hosting `9298f522ade9d413`; revert merge `d64c14ab`. Kill switch unchanged (§8.5).
 **Not changed:** IAM, secrets, databases, rules, access list, daily and monthly limits, billing, pricing, public access, services.
 
-## 10. Founder testing allowance: release candidate (prepared 2026-11-30; NOT DEPLOYED)
+## 10. Founder testing allowance (prepared 2026-11-30; DEPLOYED the same day, see §10.1)
 **Request:** raise the founder's daily questions from 6 to 20 so testing isn't blocked. Preparation only; deploying needs a separate authorization.
 **Provider/agent:** Anthropic / Claude Code (Sonnet 5.5).
 
@@ -371,3 +371,22 @@ node scripts/assist-release/verify.mjs after --hosting-version 2306dbb49121ddf2 
 **Rollback:** redeploy `423afb55` with the same commands **without** the `DECISION_ASSISTANT_FOUNDER` line; verify without `--founder-allowance`. The limit returns to 6 and counters are kept, so a day already past 6 is refused until it resets. The kill switch (§8.5) is unchanged. No IAM, database, secret or page change to undo.
 
 **Note:** any later redeploy of `assistDecision` must include `DECISION_ASSISTANT_FOUNDER`, or the founder silently returns to 6.
+
+### 10.1 Deployment record (2026-11-30, UTC)
+**Authorization:** founder, "deploy the founder testing allowance, commit `be19c4e8`, as documented in PR #155".
+
+| Step | Result |
+|---|---|
+| Commit (15:42) | `be19c4e8`, `functions/` tree `8114b728…`; later PR #155 commits are documentation only; Functions 154/154; compiled hashes as above |
+| Quota hierarchy, emulator, real transaction, on this build | 200 concurrent requests from ten accounts, then sequential fill: exactly 50 granted (shared daily limit), no account past its own limit, month count and reservation consistent; a month count of 400 (spend cap) or 600 refuses. Plus the 4/4 allowance tests. The 600 monthly count cannot be reached first: the $1 cap binds at 400. The scratch test was not committed. |
+| Founder identity | The single enrolled uid is a verified, enabled account under the operator's email (yes/no check; nothing printed) |
+| Pre-flight | `verify.mjs` all pass; revision `00004-xep`; no allowance configured |
+| Deploy (15:43:08 to 15:44:12) | `--only functions:assistDecision`, CLI 15.28.2. Revision **`assistdecision-00005-wug`**, build `f9d854cc-a0bc-45bd-a589-b006a68353a2`. Environment file removed |
+| Post-deploy | `verify.mjs --founder-allowance` all pass: same account, one secret, 1 instance, 60 s, one enrolled person, allowance names that person, unauthenticated 401, IAM and rules unchanged, 35 other functions unchanged, Hosting `2306dbb49121ddf2` unchanged. Deployed source identical to `be19c4e8` (6 files) |
+| Limits with the live settings | founder 20; any other id 6 and not enabled; shared 50 a day, 600 a month, 2,500 µ$ a question, $1 a month |
+| Counters | Byte-for-byte unchanged by the deploy: founder 6 and all users 6 for 2026-11-30; November 6. So 14 more are available that day |
+| Logs | No warnings or errors since the deploy |
+| Rollback readiness | `423afb55` builds in a clean worktree; commands above (omit `DECISION_ASSISTANT_FOUNDER`) |
+| **Not yet verified** | a signed-in question under the new allowance; any real-model answer |
+
+**Source note:** the live function is built from `be19c4e8` on `claude/assist-founder-limit` (PR #155, not merged). Until it is merged into PR #148's branch, deploying from that branch would return the founder to 6.
