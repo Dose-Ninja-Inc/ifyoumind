@@ -73,3 +73,30 @@ The four founder questions, all asked on the founder-only page after authorizati
 2. **Research (separate decision):** a web-search tool with cited sources for current prices and specifications. This adds per-search cost and sends the query to a search provider, so it needs its own privacy and cost decision.
 3. **Evaluation methodology:** replace frame-schema scoring with answer-usefulness reviews (founder-rated plus a rubric), keeping the integrity checks as hard gates.
 4. **Not in this increment:** saved conversations, accounts beyond the founder, charts.
+
+## 6. Addendum 2026-11-29: review fixes before founder release review
+**Provider/agent:** Anthropic / Claude Code (Sonnet 5.5). Code: `7cbbad1f`; `master` merged at `0c9fa946` (its four assistant files equalled `de81cf11`, so the branch versions were kept and nothing was lost). **Not deployed.**
+
+A code review of `8f8c3f02` found, and reproduced, defects that would have damaged good real-model answers. The earlier tests passed because the simulated replies never exercised them.
+
+| Defect | Effect | Fix |
+|---|---|---|
+| Sentence splitting broke at decimal points | "$12.99 a month…" became "99 a month…" | Split only where punctuation ends a sentence |
+| The pasted-text injection check ran on the answer itself | "you must have a clear view of the sky" or "ignore the marketing" discarded the whole answer | Replies drop only unmistakable injection sentences; pasted quotes keep the broad check |
+| Amounts matched too loosely | "$16k" passed because of "16 GB"; "USD 999" passed; "M2" allowed "$2" | Handle k/m and currency codes; digits inside names don't count |
+| The "understood" headline was unchecked | It could show an invented price | Same checks as the rest |
+| The assistant's own question wasn't sent back | A reply such as "mostly coding" or "no" lost its meaning; "No" was rejected | Follow-ups carry `asked` and `told`, never counted as the person's words; 2-character replies accepted |
+
+Also added: an instruction to keep replies under about 600 words, to reduce the risk of truncation at the 2,500-token limit. The effect is not measured.
+
+**Verification:** Functions 152/152; emulator integration 3/3; assistant browser tests 6/6 (desktop and mobile); lint clean on the assistant files. Repo-wide `ng lint` reports 122 errors, none in `src/app/assist`. The full browser suite last ran on `8f8c3f02` (283 passed, per that commit) and was not rerun locally; see the PR's hosted checks.
+
+**Still not measured:** answer usefulness with the real model. Scenarios A to D are **not run**, neither passed nor failed.
+
+**Founder release review, if authorized**
+1. Deploy the founder-only `assistDecision` and the `/assist` page together: each side's reply shape is incompatible with the other's old version. Same identity, allowlist, quota database and $1 cap; follow `RELEASE.md`.
+2. The page goes out through a Hosting-only branch from `master` carrying `src/app/assist/*` (merging this PR would also bring the backend source to `master`).
+3. The limit is 6 questions a day: A, A's follow-up ("I mainly use it for software development, and it has 16 GB"), B, C, D, and one spare.
+4. Judge each answer by §4.
+
+**Known limits:** no research; only the last 4 turns are carried; an amount the assistant derives itself (for example a monthly equivalent) is removed, along with its sentence.
