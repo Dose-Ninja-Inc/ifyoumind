@@ -1,5 +1,7 @@
 # Founder-only decision assistant: release proposal and runbook
 
+> **Deploying `assistDecision`? Use §11 only.** The commands in §3, §8.4 and §10 are historical records; §3 and §8.4 omit the founder allowance setting and would silently return the founder to 6 questions a day.
+
 **Status:** prepared and tested; **nothing applied**.
 - No IAM change, no new database, no function deployed, no Hosting change.
 - PR #148 and the frontend branch are not merged.
@@ -390,3 +392,30 @@ node scripts/assist-release/verify.mjs after --hosting-version 2306dbb49121ddf2 
 | **Not yet verified** | a signed-in question under the new allowance; any real-model answer |
 
 **Source note:** the live function is built from `be19c4e8` on `claude/assist-founder-limit` (PR #155, not merged). Until it is merged into PR #148's branch, deploying from that branch would return the founder to 6.
+
+## 11. Standing deploy procedure for `assistDecision` (current from 2026-11-30)
+**Needs the founder's authorization for each deploy.** Live now: revision `assistdecision-00005-wug`, built from `be19c4e8`.
+
+**Source:** `claude/decision-assistant-prototype` at or after merge `1482a5428d8b82d89070dc149fb8f6c8a539c773` (PR #155). Before deploying, `functions/src/assist/assist-request.ts` must contain `userDayLimit` and `founderDay: 20`.
+
+**Required settings** (a deploy replaces them all, so every one must be written): `ENABLE_DECISION_ASSISTANT`, `DECISION_ASSISTANT_ENROLLMENT`, **`DECISION_ASSISTANT_FOUNDER`**, `ASSIST_QUOTA_DATABASE`, `ASSIST_AI_RUNTIME_SERVICE_ACCOUNT`.
+
+```
+P=ifyoumind-473fe
+# From a clean worktree of the commit being released, after npm ci in the root and in functions/.
+npm --prefix functions test
+grep -q 'founderDay: 20' functions/src/assist/assist-request.ts || echo "STOP: no founder allowance in this source"
+HOSTING=<current live Hosting version>     # 2306dbb49121ddf2 as of 2026-11-30
+node scripts/assist-release/verify.mjs after --hosting-version $HOSTING --founder-allowance   # --timeout defaults to 60
+
+ENROLL=$(gcloud functions describe assistDecision --gen2 --region us-central1 --project $P --format='value(serviceConfig.environmentVariables.DECISION_ASSISTANT_ENROLLMENT)')
+case "$ENROLL" in ''|*,*) echo "STOP: expected exactly one enrolled person";; esac
+printf 'ENABLE_DECISION_ASSISTANT=true\nDECISION_ASSISTANT_ENROLLMENT=%s\nDECISION_ASSISTANT_FOUNDER=%s\nASSIST_QUOTA_DATABASE=ai-assistant\nASSIST_AI_RUNTIME_SERVICE_ACCOUNT=ifyoumind-ai-runtime@%s.iam.gserviceaccount.com\n' "$ENROLL" "$ENROLL" "$P" > functions/.env.$P
+rm -rf .firebase && firebase deploy --only functions:assistDecision --project $P --non-interactive
+rm functions/.env.$P; unset ENROLL
+node scripts/assist-release/verify.mjs after --hosting-version $HOSTING --founder-allowance
+```
+- `verify.mjs --founder-allowance` fails if the allowance is missing or names anyone but the one enrolled person. Without the flag it fails if an allowance **is** set, so always pass it while the allowance is wanted.
+- Add `--others-sha <fingerprint>` (printed by the first run) to the second run to prove no other function changed.
+- Enrolling anyone else needs a revised procedure: this one assumes exactly one person.
+- **Removing the allowance** is a deliberate act: deploy without the `DECISION_ASSISTANT_FOUNDER` line and verify without the flag (§10 rollback).
