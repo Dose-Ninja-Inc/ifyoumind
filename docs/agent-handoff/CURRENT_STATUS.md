@@ -1,5 +1,18 @@
 # ifYouMind — Current development status
 
+## November 30, 2026 — Founder-only assistant: secure release prepared (Option A); nothing applied
+
+**Status:** runbook `docs/product/decision-assistant/RELEASE.md` (PR #148 at `dca4423c`, docs `272780ad`); frontend draft PR #151 (`48b9f3b3`). Cross-agent summary in `docs/AGENT_CONTINUITY.md` (`1ce38d9f`).
+- **Least privilege:**
+  - a dedicated `ai-assistant` quota database;
+  - `datastore.user` conditioned to that database;
+  - `secretAccessor` on `OPENAI_API_KEY` only;
+  - an as-the-account proof script.
+- **Not exposed:** `assistDecision` exports only with the full release environment; `verify.mjs before` passes on live.
+- **Tests:** e2e 283 passed, 0 failed; Functions 138/138; rules 9/9; organisations 5/5; assistant integration 3/3; quota and rules 6/6. The Karma suite fails on master (pre-existing).
+- **Needs:** release authorization, the founder uid, and the founder login for the as-the-account check.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 30, 2026 — Founder-only decision assistant prototype (built locally; not deployed)
 
 **Status:** committed on PR #148 (`3bf5156e`, docs `c1dd9a11`). Cross-agent summary in `docs/AGENT_CONTINUITY.md` (PR #149, `d4913f9e`).
