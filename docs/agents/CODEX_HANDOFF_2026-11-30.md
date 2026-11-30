@@ -3,6 +3,12 @@
 
 > **Start here, then read** [AGENTS.md](../../AGENTS.md), [AGENT_CONTINUITY.md](../AGENT_CONTINUITY.md), and the relevant product docs. This checkpoint supersedes older status lines for the topics it names, not historical test evidence or release controls. Independently verify GitHub, live Firebase/Hosting and exact refs at takeover. Do not assume this docs branch is already merged to master.
 
+## Founder directive — Codex-only development going forward (2026-11-30)
+
+**New standing decision:** OpenAI Codex is the **sole active development agent** for ifYouMind. This supersedes the prior temporary Claude ↔ Codex switching arrangement. ChatGPT remains the founder's product and technical strategy partner; Codex owns code implementation, investigation, test/QA, PRs and ongoing technical documentation. Existing Claude Code work and evidence must be preserved and attributed accurately, but **do not assign, reopen or return new engineering tasks to Claude** unless the founder explicitly reverses this decision.
+
+Codex should continue autonomously on authorized development, using this checkpoint and the existing shared docs, and record status in GitHub/Notion. Nothing in this standing choice widens permissions: production deployment, merges requiring approval, IAM/security changes, API usage/budget increases, price changes or public access remain individually gated. Existing scheduled marketing/operations workflows are not altered by this engineering-agent decision.
+
 ## 1. Product mandate (founder)
 **Someone has something on their mind. ifYouMind helps them figure it out.** Brand: **AI for everyone, AI made for you.**
 - The product is an accessible, general-purpose **decision companion**, NOT a price calculator or a form disguised as a chatbot. User asks in natural language → assistant understands circumstances → explains useful reasoning → gathers trustworthy evidence where authorized → recommends with qualifications → continues the conversation naturally.
