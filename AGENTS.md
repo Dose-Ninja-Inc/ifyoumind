@@ -1,5 +1,7 @@
 # ifYouMind — Agent Instructions
 
+> **FOUNDATION AGENT POLICY — 2026-11-30:** Founder directs **Codex-only future engineering work for ifYouMind**. Claude Code is a historical contributor only unless the founder explicitly changes this directive. ChatGPT leads product strategy and approvals; Codex owns future code, testing, debugging, and release preparation. See [dated Codex handoff](docs/agents/CODEX_HANDOFF_2026-11-30.md). This does not relax review, deployment, spend, IAM or privacy gates.
+
 > **CURRENT CROSS-AGENT TAKEOVER (2026-11-30):** Read [Codex / Claude handoff](docs/agents/CODEX_HANDOFF_2026-11-30.md) before changing the decision companion. The dated October 10 historical attribution below does not describe late-November Claude Code contributions. Verify live versus draft status and production approvals; this docs branch is not a release authorization.
 
 > **Current agent entry point (2026-11-29):** Read [docs/AGENT_CONTINUITY.md](docs/AGENT_CONTINUITY.md) before starting work or making a handoff. It contains the latest dated product/release/evaluation/growth snapshot, the source-of-truth map, and the mandatory update template. Older status language below is historical when superseded by newer dated founder decisions; security and release approvals are not superseded implicitly. All agents, including Claude, Codex and ChatGPT, must leave self-contained evidence-backed handoffs after meaningful changes.
