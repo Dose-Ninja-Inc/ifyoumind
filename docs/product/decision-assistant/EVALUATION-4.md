@@ -145,3 +145,31 @@ One more run of `decision-assistant-v4` from `2fb66914`, with the same controls 
   - turn every refused frame into "Tell me a bit more about the options" instead of nothing.
   
   Keep the frozen thresholds as the bar for any audience beyond the founder. **No further paid evaluation is proposed.**
+
+
+## Readiness decision and remaining blockers (2026-11-30, after the founder's "Resume Execution" directive)
+**No further paid run.** The founder's authorization (PR #148 comment 7266635251) covered the recovery and exactly one more run, and **explicitly not a third paid attempt**. That run is `eval4-run-2` above. Checks repeated today:
+- Functions **132/132**; emulator persistence and rules **4/4**;
+- lint clean on every file this PR changes;
+- no secrets in source or docs.
+
+**Pre-existing, not from this PR** (separate hygiene work):
+- 47 lint errors in 18 untouched Functions files;
+- `npm audit` high findings in transitive dependencies (`@fastify/busboy`, `@grpc/grpc-js`); this PR changes no dependencies.
+
+**GO/NO-GO for a founder-only interactive prototype: NO-GO under the frozen readiness bar.**
+- New questions scored 12/16 against 13/16; every other bar was met.
+- Interpretation 64/68; clarification 18/18; integrity 0/0/0; routing 18/18; one non-material silent misunderstanding.
+
+**Blockers fixed since the run** (commit `29d2e4cc21699b44` engine; not deployed; checked with simulated replies only):
+1. **A refused reading showed nothing:** the request path returned `unavailable`, exactly as for an outage. It now asks one question: "Tell me a bit more: what are the options you're choosing between?" This covers the m1, d02, d13 and d14 outcomes.
+2. **Stated habits weren't "what you do now":** "taking … every day" and "I … twice a month" were missed (d14, d04). They now count; wishes and plans ("I would want…", "thinking of…") still don't.
+3. **Cancelling didn't imply having:** "Thinking of ditching the … add-on" now counts as having it (d02), except when the question is about someone else's thing (tested).
+
+**Remaining blockers before any founder-only use:**
+1. **Founder decision on the readiness bar:** proceed under a recorded exception for the one-question shortfall, or not. No engineering can settle this without another paid run, and none is proposed.
+2. **Interactive interface:** only the static preview exists. A signed-in page must call the existing (unexported) `assistDecisionRequest`. Its "Here's what I understood" corrections send a corrected frame back, which the existing follow-up path re-validates against the person's words.
+3. **Deployment authorization:** exporting and deploying the callable is a new production function with secret access. It needs separate authorization, ideally with the least-privilege AI service account (proposal ready), the founder's uid in the enrollment allowlist, and the existing quotas (6 per user per day, $1 per month).
+4. **Engine traceability:** the engine now differs from the evaluated version by the three narrow fixes above. Founder-only use is the next real check; any wider audience needs a fresh measured run.
+
+**Already measured as fine:** latency (max 3.07 s, under the 5 s production deadline), output size (max 340 tokens) and the count-first cost (about $0.015 per 68 questions).
