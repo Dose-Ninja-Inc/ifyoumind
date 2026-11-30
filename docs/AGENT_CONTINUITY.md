@@ -26,18 +26,35 @@
 
 **Working branch / PR:** [Draft #148](https://github.com/alwat83/ifyoumind/pull/148), **not merged, not public**. Do not assume draft development represents deployed functionality.
 
-Design: bounded OpenAI structure extraction of user-provided questions, verbatim grounding and deterministic comparison, one relevant clarification, explicit provenance for figures, no fabricated research. Current development has a private illustrative static preview, not a connected customer service: https://claude.ai/artifact/NqDpLwP2pG26gmybzaQ6d7 .
+Design: bounded OpenAI structure extraction of user-provided questions, verbatim grounding and deterministic comparison, one relevant clarification, explicit provenance for figures, no fabricated research. Static illustrative preview: https://claude.ai/artifact/NqDpLwP2pG26gmybzaQ6d7 .
 
 Evaluation history, reported by Claude:
 - **Eval 1:** 13/20 successful; guarded groundings and unsafe routing; about $0.0035 estimated.
 - **Eval 2:** 22/36; over-strict validation and clarification failures; about $0.0072 estimated.
 - **Eval 3:** 42/52 (80.8%), 15/15 unsupported correctly routed, 10/13 clarifications, **4 silent misunderstandings**; about $0.011 estimated.
-- **Eval 4:** 68-case suite frozen. Initial authorized attempt stopped before deployment because the entire suite was not provably under $0.10. Count-first and evaluation-only 800-token output cap were built. The subsequent **single run failed to persist results**, so there is **no valid Eval 4 score or confirmed usage bill**. Most likely explanation is missing API usage on timeout/error yielding an undefined Firestore field, but root cause was not proven by logs. The temporary function/documents were reportedly removed and live services unchanged.
-- A local follow-up fix at reported commit `2fb66914` introduced storable error outcomes, an evaluation-only 30-second call timeout, and text-free diagnostic stages (128 Functions tests reported green). **This fix has not been verified via a successful live rerun**.
+- **Eval 4:** the first run failed to persist results (no score; that run's billed amount remains **unknown**). After recovery (per-case checkpoints, storable failure outcomes, emulator-reproduced save bug; `38522525`), the **single authorized rerun completed on 2026-11-30**:
+  - **63/68 (92.6%)**; regression 51/52; **new 12/16 against a 13/16 threshold**;
+  - interpretation 64/68; routing 18/18; clarification 18/18;
+  - integrity 0/0/0; 1 non-material silent misunderstanding;
+  - 0 timeouts, truncations or API errors;
+  - about $0.015 estimated at the published rate.
+  
+  **The readiness criteria were not met**, and they are not retroactively passed. Record: `docs/product/decision-assistant/EVALUATION-4.md`.
+- **Post-evaluation fixes** (`eb42ecc5`): a refused reading asks a question; stated habits count as current behaviour; cancelling implies having. **Not verified by a real-model run.**
 
-**Current authorized direction:** [Founder directive on PR #148](https://github.com/alwat83/ifyoumind/pull/148#issuecomment-7266635251) approves LOCAL recovery verification and **one additional conditional Evaluation 4 execution only if gates pass**. Preserve all 68 frozen questions/scoring, checkpoint each completed case independently, verify total execution deadline, duplicate/run protections, security rules, token counting and conservative <= $0.10 per-run cap. Verify local failure paths and privacy before deployment. No further paid retries after that without separate approval. Do not merge, enable public access, change IAM or create permanent AI features under this authorization. Report score and actual/bounded cost; unknown provider billing remains unknown.
+**Founder decision (2026-11-30):** a documented, narrowly scoped exception to the 13/16 threshold, **only for developing a founder-only interactive prototype**. It does not authorize public access, a production release, a permanent AI function deployment, IAM changes or merging #148.
 
-**Future separate decision:** dedicated least-privilege service account for OpenAI functions; currently only a proposal, **not approved**. Existing shared compute account also serves unrelated backend functions. A founder-only signed-in interactive assistant would require its own release/security authorization, even if Evaluation 4 passes.
+**Current state (2026-11-30):** the founder-only prototype is **built and tested locally, not deployed** (`3bf5156e`, `c1dd9a11`; `docs/product/decision-assistant/PROTOTYPE.md` §0).
+- **The page:** `/assist`, with verified sign-in, consent, what was understood plus corrections, one question, a comparison with provenance, and revise.
+- **The callable:** `assistDecision` is exported only inside the Functions emulator; deployment discovery finds no assistant function.
+- **Local preview:** simulated model, no key: `npm run emulators`, `npm run assist:preview-account`, `npm run start:local`, then `/assist`.
+- **Tests:** Functions 138/138; emulator integration 3/3; Playwright desktop and mobile 6/6 with axe; rules and persistence 4/4.
+
+**Minimum authorization for founder-only deployment** (each item separate):
+1. Deploy only `assistDecision`, with the founder uid enrolled.
+2. Identity: (a) the dedicated `ifyoumind-ai-runtime` account (IAM change; plan in `AI_SERVICE_ACCOUNT_PROPOSAL.md`) or (b) the existing compute account, as the live report-explanation AI function uses today.
+3. A Hosting deploy of the `/assist` route (Hosting-only from a reviewed commit, or a merge).
+4. Smoke test and rollback as documented.
 
 ## Active growth, SEO and public measurement
 
