@@ -219,6 +219,7 @@ The alternative is a CLI Hosting-only deploy of the verified build. It is not re
 | Full browser suite, local macOS, fresh `build:local` | **283 passed, 0 failed, 15 skipped** (includes the assistant journey with axe, desktop and mobile) |
 | Full browser suite, hosted Linux, run `46380577518` | 283 passed, **14 failed**, 1 skipped. All 14 are `visual-journeys.mjs` screenshot tests that also failed before the companion (run `46360145117`). |
 | Hosted production build and launch check | pass |
+| Release page PR #154 (`e87262ee`), hosted browser suite, run `46380621888` | 277 passed, the same 14 screenshot failures, 1 skipped (`master` has no assistant spec, so the assistant journey is covered by the `423afb55` runs) |
 | Lint, assistant files | clean. Repo-wide `ng lint` has 122 pre-existing errors elsewhere. |
 | `npm run test:e2e` note | it does **not** rebuild the app; run `npm run build:local` first, or it tests a stale page |
 | **Real model with the companion prompt** | **never run** |
