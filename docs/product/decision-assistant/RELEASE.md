@@ -198,7 +198,7 @@ The alternative is a CLI Hosting-only deploy of the verified build. It is not re
   - **The fix:** corrected at 05:22–05:23Z from `de81cf11`, revision **`assistdecision-00003-jej`**; the built code was checked for the fix.
 - **Page:** PR #152 merged as `2d5b902d`. Hosting run `46359461481` passed, including live-file verification. **Live Hosting `9298f522ade9d413`.** `verify.mjs after` passes.
 
-## 8. Companion 2.0: founder release candidate (prepared 2026-11-30; NOTHING APPLIED)
+## 8. Companion 2.0: founder release candidate (prepared 2026-11-30; released the same day, see §9)
 **Directive:** founder GO for release preparation and verification only. Deploying and merging need a separate authorization.
 **Provider/agent:** Anthropic / Claude Code (Sonnet 5.5). Sections 1–7 describe the earlier release.
 
@@ -294,3 +294,23 @@ Roll back **both** halves together.
 - **Labels:** each point names its source; the answer paragraphs and "My take" rely on the general "I haven't looked anything up" note.
 - **"Your figures"** can show a single value, with the other option off-screen on a phone: low value, not harmful.
 - Amounts the assistant works out itself are removed with their sentence.
+
+## 9. Companion 2.0 release record (2026-11-30, UTC)
+**Authorization:** founder, "release ifYouMind Decision Companion 2.0, founder-only": function `423afb55` (PR #148), page `e87262ee` (PR #154).
+**Provider/agent:** Anthropic / Claude Code (Sonnet 5.5).
+
+| Step | Result |
+|---|---|
+| Source recheck (15:17) | PR #154 head `e87262ee`; `master` `2d5b902d` unchanged; no non-documentation change after `423afb55`; page files identical to the candidate |
+| 14 hosted failures | Runs `46380577518` (`423afb55`) and `46380621888` (`e87262ee`) fail the same 14 tests, with the same error kinds, as pre-companion run `46360145117` (`6a8d074f`): none added, none removed |
+| Clean worktree | `423afb55`; Functions 153/153; compiled hashes match §8.1 |
+| Pre-flight | `verify.mjs` all pass (timeout 20, revision `00003-jej`, other-functions fingerprint unchanged) |
+| Function (15:18:51 to 15:19:56) | `firebase deploy --only functions:assistDecision`, CLI 15.28.2. Revision **`assistdecision-00004-xep`**, build `9c77b02a-a874-486d-b7e0-5667768dffb1`. Environment file removed after the deploy |
+| Post-deploy | `verify.mjs` all pass with timeout 60: same runtime account, only `OPENAI_API_KEY`, 1 instance, one enrolled person, unauthenticated 401, same IAM grants, deny-all rules, 35 other functions unchanged. Deployed source identical to `423afb55` (5 files compared). Only warnings in the logs: the 401 probes |
+| Page (15:20:31) | PR #154 merged at `e87262ee` as **`d64c14abf00e32e35ff174c687d426b8d8fa3f8c`** (4 files) |
+| Hosting | Run `46449197143`: verify and deploy succeeded; 89/89 files served as built; manifest sha256 `54ceb342…50822f`, identical to the reviewed build. Live version **`2306dbb49121ddf2`** |
+| Live checks (15:24:48) | `/assist` 200, `noindex,nofollow`, not in the sitemap, not linked from the homepage; `/`, `/pricing`, `/think/`, `/discover/`, `/privacy-policy` 200; new page text present |
+| Real-model smoke test (§8.6) | **Pending.** Waits for the allowance reset at 00:00 UTC on 2026-12-01 (4 pm Pacific, 2026-11-30) |
+
+**Rollback targets now:** function source `de81cf11` (was revision `00003-jej`, 20 s); Hosting `9298f522ade9d413`; revert merge `d64c14ab`. Kill switch unchanged (§8.5).
+**Not changed:** IAM, secrets, databases, rules, access list, daily and monthly limits, billing, pricing, public access, services.
