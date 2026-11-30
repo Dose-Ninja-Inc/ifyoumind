@@ -1,5 +1,6 @@
 import { Component, ElementRef, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit } from '@angular/core';
-import { AssistResult, AssistService, Cell, CompanionView, Inputs, Point, PreviewExample, Turn } from './assist.service';
+import { AssistAnswerComponent } from './assist-answer.component';
+import { AssistResult, AssistService, CompanionView, Inputs, PreviewExample, Turn } from './assist.service';
 
 // Founder-only decision companion: Ask -> Understand -> Reason -> Explain -> Explore.
 // The person asks in their own words; the answer leads, every point says where it comes from, and follow-ups continue
@@ -10,9 +11,8 @@ const MESSAGES: Record<string, string> = {
   limit: 'You’ve reached today’s limit for questions. Please come back tomorrow.',
   unavailable: 'The assistant couldn’t respond just now. Nothing was saved. Please try again in a moment.',
 };
-const PER_WORDS: Record<string, string> = { once: ' one-off', hour: ' an hour', use: ' each time', week: ' a week', month: ' a month', year: ' a year' };
 
-@Component({ selector: 'app-assist', standalone: true, templateUrl: './assist.component.html', styleUrls: ['./assist.component.scss'] })
+@Component({ selector: 'app-assist', standalone: true, imports: [AssistAnswerComponent], templateUrl: './assist.component.html', styleUrls: ['./assist.component.scss'] })
 export class AssistComponent implements OnInit {
   @ViewChildren('turnHeading') turnHeadings?: QueryList<ElementRef<HTMLElement>>;
   private readonly api = inject(AssistService);
@@ -65,17 +65,4 @@ export class AssistComponent implements OnInit {
   }
 
   startAgain() { this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.message = ''; this.status = ''; }
-
-  // ---------- presentation ----------
-  source(p: Point): string {
-    return p.basis === 'your_words' ? 'From what you told me' : p.basis === 'pasted_text' ? 'From text you pasted, not checked' : p.verify ? 'General knowledge · check current details' : 'General knowledge';
-  }
-  kindLabel(k: Point['kind']) { return { benefit: 'In favour', drawback: 'Against', consideration: 'To consider', cost: 'Cost' }[k]; }
-  cell(c: Cell | undefined, kind: string): string {
-    if (!c || c.status === 'unknown') return 'Not stated';
-    if (c.status === 'included') return 'Yes';
-    if (c.status === 'not_included') return 'No';
-    const v = c.value ?? 0, money = kind === 'cost' || /^(usd|\$)$/i.test(c.unit ?? '');
-    return (money ? '$' + v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : `${v}${c.unit ? ' ' + c.unit : ''}`) + (c.per ? PER_WORDS[c.per] ?? '' : '');
-  }
 }

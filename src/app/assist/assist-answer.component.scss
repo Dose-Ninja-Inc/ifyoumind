@@ -1,0 +1,45 @@
+:host { display:grid; gap:12px; min-width:0; }
+:host > * { min-width:0; }
+h3 { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--iy-muted); margin:8px 0 6px; }
+.take { border-left:3px solid var(--iy-periwinkle); padding:2px 0 2px 14px; }
+.take h3 { margin-top:0; }
+.verdict { margin:0; font-size:21px; font-weight:600; line-height:1.4; max-width:60ch; }
+.para { margin:0; max-width:68ch; } .lead { font-size:20px; line-height:1.45; font-weight:600; }
+.note { margin:0; font-size:14px; color:var(--iy-muted); }
+// What could change the recommendation, drawn as a path from it.
+.path { list-style:none; margin:0; padding:0; }
+.path li { position:relative; padding:0 0 10px 24px; }
+.path li::before { content:''; position:absolute; left:3px; top:9px; width:9px; height:9px; border:2px solid var(--iy-periwinkle); border-radius:50%; }
+.path li:not(:last-child)::after { content:''; position:absolute; left:8px; top:23px; bottom:2px; border-left:1px solid var(--iy-line); }
+.cards { list-style:none; margin:0 0 6px; padding:0; display:grid; gap:8px; }
+@media (min-width:620px) {
+  .cards.paired { grid-template-columns:1fr 1fr; grid-auto-flow:row dense; align-items:start; }
+  .paired li[data-kind="benefit"] { grid-column:1; } .paired li[data-kind="drawback"] { grid-column:2; }
+  .paired li[data-kind="cost"], .paired li[data-kind="consideration"] { grid-column:1 / -1; }
+}
+.cards li { border:1px solid var(--iy-line); border-radius:var(--iy-panel-radius); min-width:0; overflow-wrap:anywhere; --mark:var(--iy-muted); border-left:3px solid var(--mark); }
+.cards li[data-kind="benefit"] { --mark:var(--iy-good); } .cards li[data-kind="drawback"] { --mark:var(--iy-warn); }
+summary { cursor:pointer; min-height:var(--iy-touch); }
+summary:focus-visible { outline:3px solid var(--iy-focus); outline-offset:2px; }
+.cards summary { display:flex; gap:10px; padding:10px 12px; list-style:none; }
+.cards summary::-webkit-details-marker { display:none; }
+.cards summary::after { content:''; margin:4px 3px 0 auto; flex:none; width:7px; height:7px; border:solid var(--iy-periwinkle); border-width:0 2px 2px 0; transform:rotate(45deg); }
+.cards details[open] summary::after { margin-top:8px; transform:rotate(-135deg); }
+.cards details > p { margin:0; padding:0 12px 10px 42px; font-size:16px; }
+svg { width:20px; height:20px; flex:none; margin-top:2px; fill:none; stroke:var(--mark); stroke-width:1.8; stroke-linecap:round; }
+.body { display:grid; gap:2px; min-width:0; }
+.kind { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--mark); }
+.title { font-weight:700; line-height:1.35; }
+.foryou { font-size:15px; }
+.src { font-size:13px; color:var(--iy-muted); }
+.src[data-basis="your_words"] { color:var(--iy-good); } .src[data-basis="pasted_text"] { color:var(--iy-warn); }
+.fold > summary { color:var(--iy-periwinkle); padding:10px 0; }
+.fold > .para, .fold .list { margin:0 0 10px; }
+.list { padding-left:20px; display:grid; gap:6px; }
+.tablebox { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; min-width:420px; }
+th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--iy-line); vertical-align:top; }
+thead th { font-size:14px; } tbody th { font-size:16px; }
+td { font-weight:600; } td.unknown { color:var(--iy-muted); font-weight:400; }
+.tag { display:block; font-size:12px; color:var(--iy-periwinkle); }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
