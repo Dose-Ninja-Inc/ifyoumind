@@ -81,7 +81,13 @@ Evaluation history, reported by Claude:
   - founder-only redeploy, then real-model questions A–D (MacBook upgrade, add a second membership, replace or keep an internet service, a new question);
   - a research tool with cited sources, as a separate cost and privacy decision.
 
-### Latest: Companion 2.0 release candidate (2026-11-30; prepared, NOT deployed)
+### Latest: Companion 2.0 RELEASED founder-only (2026-11-30); real-model smoke test pending
+- **Live:** `assistDecision` revision `assistdecision-00004-xep` (from `423afb55`); page via PR #154, merge `d64c14ab`, Hosting `2306dbb49121ddf2`. Post-deploy `verify.mjs` all pass; 35 other functions unchanged; no IAM, limit, billing or access change.
+- **Not yet verified:** any real-model answer or signed-in use. Issue #153 stays open.
+- **Next three steps:** (1) after 00:00 UTC 2026-12-01 (4 pm Pacific), run the RELEASE.md 8.6 questions, stopping at the first unexplained failure; (2) check logs and counters for privacy and failure codes; (3) let the answers drive the next change.
+- **Rollback and evidence:** `docs/product/decision-assistant/RELEASE.md` sections 8.5 and 9 on PR #148.
+
+### Earlier: the release candidate as prepared (superseded by the release above)
 This supersedes the "Next" bullets above.
 - **Decision requested:** founder-only release of the answer-first companion. Preparation was authorized; deploy and merge are **not** yet authorized.
 - **Candidate:** backend PR #148 at `423afb55`; page draft [PR #154](https://github.com/alwat83/ifyoumind/pull/154) at `e87262ee`. **Do not merge #154 on its own** (merging deploys Hosting, and the page needs the matching function).
