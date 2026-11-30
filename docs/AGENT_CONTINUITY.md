@@ -98,6 +98,8 @@ Evaluation history, reported by Claude:
 
 **First real-model requests (observed 2026-11-30 15:51 and 15:52 UTC):** two, HTTP 200 in 8.2 s and 6.1 s, no failure codes; founder count 8 of 20, so the allowance works in real use. Answer quality: awaiting the founder's judgement.
 
+**PRIORITY: issue #157, conversation direction (founder directive 2026-11-30): fixed in development, not deployed.** The assistant's own question was sent back as the person's message. `claude/assist-direction-fix` at `d82d8d89`, draft PR into PR #148's branch. Local: engine 32/32, browser 285 passed / 15 skipped, quota 4/4, build and lint pass; no real-model check. Next: founder authorization to merge into the PR #148 branch and release (function, then page). Fix before further visual polish; PR #156 then needs rebasing. The missing external research capability is documented (COMPANION.md §8 on that branch) and not authorized.
+
 **Visual intelligence Phase 1 (2026-11-30): approved as a development direction; not merged or deployed.** `claude/assist-visuals-poc` at `a74ceca6`, draft PR #156 into PR #148's branch. Recommendation first, icon cards with detail on a tap, cost bars only from comparable figures; page only. Local: rules 8/8, browser 285 passed / 15 skipped, build and lint pass. Details and risks: `docs/product/decision-assistant/VISUALS.md` on that branch. **Priority stays the founder's real-model smoke test of the current release;** while testing, note whether anything essential appears only in the long text.
 
 ### Earlier: the release candidate as prepared (superseded by the release above)
