@@ -1,5 +1,6 @@
 # Context-aware visuals for the decision companion: proposal and proof of concept
-**Direction (founder, 2026-11-30):** visuals that make an answer easier to understand, never decoration.
+**Direction (founder, 2026-11-30):** replace unnecessary reading with meaningful visual communication. *Understand more, read less.*
+**Priority:** the founder's real-model smoke test of the **current release** comes first; this branch does not change it.
 **Status:** proof of concept built and tested locally on `claude/assist-visuals-poc`. **Not deployed or merged.**
 **Provider/agent:** Anthropic / Claude Code (Sonnet 5.5).
 
@@ -11,19 +12,31 @@ The answer already carries structured data (points, intent, and a comparison bui
 
 Rejected for now: asking the model to choose or describe visuals (a schema change before the real model has been evaluated, and a new route for invented values); a chart library (more weight than a few bars need); AI image generation (cost, and pictures of products that may be wrong).
 
-## 2. What the proof of concept does
-| Visual | Appears when | Otherwise |
-|---|---|---|
-| **Cost bars** | at least two real options have a stated cost on the same footing. Weekly and monthly figures become yearly, with the original shown. | text, or the table |
-| **Never charted** | one-off mixed with recurring; hourly or per use; an implied "$0 without it" (issue #153); a single value; all zeros | |
-| **Table** | at least two options have figures and the bars can't show them all (gaps, features, non-cost measures) | no table when the bars say it all |
-| **One figure** | only one option has figures: a sentence | previously a one-column table |
-| **For and against** | the question is "should I" or "why" (`recommend`, `explain`), there are at least 5 points, both sides exist and total at least 3 | the point list alone |
+## 2. Phase 1: how an answer is laid out
+Order: what I understood (small) → **My take** → cost picture, if any → **What could change this** → **cards** → full explanation and other checks on a tap → disclaimer.
 
-Comparisons of several options get no for/against picture: a point doesn't say **which** option it favours.
+| Part | Rule |
+|---|---|
+| **My take** | the reply's recommendation, largest text on the answer |
+| **Explanation** | folded when there is a recommendation and at least two cards. `explain` ("why") keeps its first paragraph in view. Otherwise shown in full |
+| **What could change this** | the recommendation's own `depends_on`, drawn as a simple path. No weights or ranking |
+| **Cards** | one per point: icon and word for its kind, title, short "for you" (up to 90 characters), source label. Detail, longer "for you" and the quote open on a tap or Enter. Order: upside, downside, cost, consider |
+| **Two columns** | upside against downside, wide screens only, only for `recommend` and `explain`, where those words have one meaning |
+| **Other things to check** | folded; an item that only restates a "what could change this" line (same meaningful words, give or take one) is not repeated |
+| **Cost bars** | at least two real options with a stated cost on the same footing; weekly and monthly become yearly with the original shown |
+| **Never charted** | one-off mixed with recurring; hourly or per use; an implied "$0 without it" (issue #153); a single value; all zeros |
+| **Table** | only when at least two options have figures and the bars can't show them all |
+| **One figure** | a sentence |
+| **Calculator's conclusion lines** | always shown: they carry differences, what would be lost, and what can't be worked out |
+| **Not an ordinary answer** (referral, limit) | shown whole, nothing folded or drawn |
 
-**Accessibility:** plain HTML; every value is text; bars are hidden from screen readers; sides are labelled in words, not only colour; forced-colours support; checked with axe and for sideways scrolling from 320 px. One colour for one measure, no legend; no hover layer, since every value is printed.
-**Size:** the assistant page's script is 29.14 kB (8.10 kB transferred), up from about 23 kB.
+Nothing in a reply is removed except an exact-meaning repeat in the check list. No scores, confidence, weights or counts.
+The Phase 0 "at a glance" two-box summary was **removed**: it repeated the points. Cards replace both.
+
+**Measured** on one hand-written sample reply, collapsed, against the first proof of concept (not against the live page): visible words in the answer **459 → 227**; phone height of the answer **2,868 → 1,878 px**. One sample; real replies will differ.
+
+**Accessibility:** native disclosure elements (keyboard and screen reader); icons are hidden from screen readers and each kind is also named in words; every value is text; axe passes closed and fully opened; no sideways scrolling from 320 px.
+**Size:** assistant page script 32.19 kB (9.08 kB transferred), up from about 23 kB. No new dependency or network request.
 
 ## 3. Product imagery: not built
 No source found that is free, licensed for this use, covers current products and needs no new integration.
@@ -45,24 +58,24 @@ This is a first look, not legal advice.
 4. **Cost and limits:** cache by product name, cap size, set a timeout.
 5. Needs separate approval: it is a new external integration.
 
-## 4. Verification
+## 4. Verification (local, 2026-11-30)
 | Check | Result |
 |---|---|
-| Rule tests: `node --test test/assist-visuals.test.mjs` (Node 22.18+; not wired into `npm test` or CI) | 6/6 |
-| Assistant browser tests, desktop and mobile, with axe (`npm run build:local` first) | 8/8 |
+| Rule tests: `node --test test/assist-visuals.test.mjs` (Node 22.18+; not wired into `npm test` or CI) | 8/8 |
+| Full browser suite (`npm run build:local`, then `npm run test:e2e`) | 285 passed, 15 skipped |
 | Production build, lint of assistant files | pass |
 | Functions | untouched |
-| Not run | full browser suite, hosted CI, **any real-model reply** |
+| Not run | hosted CI (this PR targets a feature branch), screen reader by hand, real devices, **any real-model reply** |
 
-The visual test uses a hand-written reply. It shows the layout works, **not** that the real model produces data that triggers these visuals, or that they help.
+Layout tests use hand-written replies (`e2e/support/assist-sample-reply.mjs` and the local simulated examples). They show the layout works, **not** that real replies suit it or that it helps.
 
-## 5. Limitations and next steps
-- A chart needs the person to have given at least two comparable figures, so many answers will stay text. That is intended; how often it happens is unknown.
-- "At least 5 points" is a judgement to test with the founder.
-- The chart sits under the points, in the existing "Your figures" place.
+## 5. Risks and next steps
+- **Main risk:** folding the explanation could hide a caveat that exists only in the prose. The recommendation, "what could change this" and cards must carry the message on their own; only real replies can show whether they do.
+- "General knowledge · check" is shorter than before; the page disclaimer still says to check current details.
+- Cards cannot say which option a point favours. Comparisons such as "replace or keep both" would need a small schema addition.
+- Many answers will have no cost chart, by design.
 
 Next:
-1. Finish the real-model smoke test of the current release first.
-2. Founder reviews the screenshots; then release the page change on its own (Hosting only).
-3. Later, if wanted: a small schema addition naming which option each point favours, which would allow an honest diagram for "replace or keep both".
-4. Separately decide on imagery.
+1. **Finish the real-model smoke test of the current release.** For each answer, note: does the recommendation alone make sense, and is anything essential only in the long text?
+2. Decide on releasing this page change on its own (Hosting only; the function and allowance are unaffected).
+3. Later, if wanted: the schema addition above; separately, imagery.

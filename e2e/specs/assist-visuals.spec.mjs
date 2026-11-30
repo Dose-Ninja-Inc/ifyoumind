@@ -2,16 +2,9 @@
 // and don't scroll sideways. The rules themselves are tested in test/assist-visuals.test.mjs.
 import { test, expect, expectAccessible, expectNoHorizontalScroll, signInThroughUi } from '../support/test.mjs';
 import { createFixture, cleanupFixture } from '../support/fixtures.mjs';
+import { sampleReply as answer } from '../support/assist-sample-reply.mjs';
 
-const cost = (value, per) => ({ status: 'value', value, unit: 'USD', per, origin: 'yours' });
-const point = (kind, title) => ({ kind, title, detail: 'Illustrative detail for this test.', for_you: null, basis: 'general_knowledge', quote: null, verify: true });
-const answer = { route: 'answer', intent: 'recommend', understood: 'Whether to switch from your current internet service.', answer: ['Illustrative reply used to test the layout.'],
-  points: [point('benefit', 'Works where cables don’t reach'), point('benefit', 'A second, independent connection'), point('drawback', 'Needs a clear view of the sky'), point('consideration', 'How often you lose service now'), point('consideration', 'Whether both are worth keeping')],
-  recommendation: { verdict: 'Illustrative view.', depends_on: [] }, to_check: [], question: null, follow_ups: [], removed: 0,
-  comparison: { current: 'a', conclusion: [], options: [{ id: 'a', name: 'Current provider', quote: 'q', source: 'context' }, { id: 'b', name: 'Satellite service', quote: 'q', source: 'question' }],
-    table: [{ criterion: { id: 'cost', name: 'Cost', kind: 'cost', better: 'lower' }, cells: { a: cost(70, 'month'), b: cost(120, 'month') } }] } };
-
-test('visuals appear under the answer, with values in text', async ({ page }, info) => {
+test('the recommendation and picture lead; detail and sources open on a tap', async ({ page }, info) => {
   const f = await createFixture('T93-assist-visuals');
   try {
     await page.route('**/assistDecision', route => {
@@ -26,14 +19,32 @@ test('visuals appear under the answer, with values in text', async ({ page }, in
     await page.getByLabel(/Send my questions/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     const turn = page.getByRole('article').first();
-    await expect(turn.getByRole('region', { name: 'For and against at a glance' })).toContainText('Needs a clear view of the sky');
+    await expect(turn.getByRole('heading', { level: 2 })).toBeVisible();
+    // The recommendation leads and the explanation waits.
+    await expect(turn.locator('.verdict')).toContainText('find the cause of the drops');
+    await expect(turn.getByText('A satellite service is most useful')).toBeHidden();
+    await expect(turn.getByRole('list').filter({ hasText: 'How costly an outage is for you' }).first()).toBeVisible();
+    await expect(turn.getByText('Whether you have a clear view of the sky')).toHaveCount(1);   // said once, not twice
+    // Cards: title and source in view; detail on a tap, by keyboard too.
+    const card = turn.locator('.cards details').filter({ hasText: 'Needs a clear view of the sky' });
+    await expect(card.getByText('General knowledge · check')).toBeVisible();
+    await expect(card.getByText('Trees, roofs and tall buildings')).toBeHidden();
+    await card.locator('summary').focus(); await page.keyboard.press('Enter');
+    await expect(card.getByText('Trees, roofs and tall buildings')).toBeVisible();
+    await page.keyboard.press('Enter'); await expect(card.getByText('Trees, roofs and tall buildings')).toBeHidden();
+    await turn.getByText('Read the full explanation').click();
+    await expect(turn.getByText('A satellite service is most useful')).toBeVisible();
+    await turn.getByText('Read the full explanation').click();
+    await expect(turn.getByRole('table')).toHaveCount(0);
+    await expect(turn.getByText('about $600 a year cheaper')).toBeVisible();   // the calculator's own sentence stays
     const chart = turn.getByRole('figure');
     await expect(chart).toContainText('Cost, per year'); await expect(chart).toContainText('$840'); await expect(chart).toContainText('$1,440');
     await expect(chart).toContainText('from $70 a month');
-    await expect(turn.getByRole('table')).toHaveCount(0);   // the chart already says it all
     const widths = await chart.locator('.fill').evaluateAll(els => els.map(e => e.getBoundingClientRect().width));
     expect(Math.abs(widths[0] / widths[1] - 840 / 1440)).toBeLessThan(0.02);
     await page.screenshot({ path: `test-results/assist-visuals/visuals-${info.project.name}.png`, fullPage: true });
+    await expectAccessible(page);
+    for (const d of await turn.locator('details > summary').all()) await d.click();   // everything opened: still accessible
     await expectAccessible(page);
     for (const w of [320, 390, 820, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await expectNoHorizontalScroll(page); }
   } finally { await cleanupFixture(f).catch(() => {}); }

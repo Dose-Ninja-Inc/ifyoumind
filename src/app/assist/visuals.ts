@@ -1,12 +1,24 @@
-// Decides whether a visual helps, and builds its data, from the reply already on screen. Pure and deterministic: no
-// model call, no network, no new facts. When the rules are not met the answer stays as text.
-import type { Cell, CompanionView, Per } from './assist.service';
+// Decides how an answer is laid out so it can be understood with less reading: what leads, what is drawn, what waits
+// behind a tap. Pure and deterministic: no model call, no network, no new facts, scores, weights or counts. Everything
+// in the reply stays reachable; only an exact restatement is left out.
+import type { Cell, CompanionView, Per, Point } from './assist.service';
 
 export interface Bar { name: string; current: boolean; value: number; share: number; given: string; converted: boolean; pasted: boolean }
 export interface CostChart { title: string; bars: Bar[] }
-export interface Balance { favour: string[]; against: string[] }
 export interface FigureLine { name: string; facts: string }
-export interface VisualPlan { balance: Balance | null; charts: CostChart[]; table: boolean; lines: FigureLine[] }
+export interface Card { kind: Point['kind']; label: string; title: string; forYou: string | null; detail: string; source: string; basis: Point['basis']; quote: string | null }
+export interface AnswerPlan {
+  /** The recommendation, when there is one. */
+  verdict: string | null;
+  /** Answer paragraphs read straight away, and those behind "Read the full explanation". */
+  shown: string[]; more: string[];
+  /** What could change the recommendation (a path, not a score), and further things to check. */
+  changers: string[]; checks: string[];
+  cards: Card[];
+  /** Two columns only when upside and downside have one clear meaning (should I, or why). */
+  paired: boolean;
+  charts: CostChart[]; table: boolean; lines: FigureLine[];
+}
 
 const PER_WORDS: Record<Per, string> = { once: ' one-off', hour: ' an hour', use: ' each time', week: ' a week', month: ' a month', year: ' a year' };
 /** Only costs that can honestly share one scale: recurring ones become yearly; one-off stays apart; hourly and per-use never chart. */
@@ -45,19 +57,40 @@ function costCharts(c: NonNullable<CompanionView['comparison']>): { charts: Cost
   return { charts, complete };
 }
 
-export function planVisuals(view: CompanionView): VisualPlan {
-  const plan: VisualPlan = { balance: null, charts: [], table: false, lines: [] };
-  if (view.route !== 'answer') return plan;
-  // For and against: only where "in favour" has one clear meaning (should I do this, or why). In a comparison of
-  // several options the reply doesn't say which option a point favours, so no diagram is drawn.
-  if (view.intent === 'recommend' || view.intent === 'explain') {
-    const favour = view.points.filter(p => p.kind === 'benefit').map(p => p.title);
-    const against = view.points.filter(p => p.kind === 'drawback').map(p => p.title);
-    // A summary earns its space only when the list below is long; with a few points it just repeats them.
-    if (view.points.length >= 5 && favour.length && against.length && favour.length + against.length >= 3) plan.balance = { favour, against };
-  }
+const LABELS: Record<Point['kind'], string> = { benefit: 'Upside', drawback: 'Downside', cost: 'Cost', consideration: 'Consider' };
+const ORDER: Point['kind'][] = ['benefit', 'drawback', 'cost', 'consideration'];
+/** Short enough to name where a point comes from on the closed card; the full wording and quote are inside. */
+const sourceLabel = (p: Point) => p.basis === 'your_words' ? 'You told me' : p.basis === 'pasted_text' ? 'Pasted, not checked' : p.verify ? 'General knowledge · check' : 'General knowledge';
+const SHORT_FOR_YOU = 90;
+
+const SMALL = new Set('a an the of to for on in is are your you whether if how what and or do does will be it its with'.split(' '));
+const keyWords = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w && !SMALL.has(w)));
+/** The same item said twice: the same meaningful words, give or take one. Anything more different is kept. */
+function restates(a: string, b: string): boolean {
+  const x = keyWords(a), y = keyWords(b);
+  const common = [...x].filter(w => y.has(w)).length;
+  return common >= 2 && Math.max(x.size, y.size) - common <= 1;
+}
+
+export function planAnswer(view: CompanionView): AnswerPlan {
+  const verdict = view.recommendation.verdict;
+  const cards: Card[] = [...view.points].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)).map(p => ({
+    kind: p.kind, label: LABELS[p.kind], title: p.title, forYou: p.for_you, detail: p.detail, source: sourceLabel(p), basis: p.basis, quote: p.quote }));
+  // The explanation waits behind a tap only when a recommendation and cards carry the message without it. "Why" keeps
+  // its first paragraph: the explanation is what was asked for.
+  // Anything other than an ordinary answer (a referral, a limit) is shown whole and never drawn.
+  const ordinary = view.route === 'answer';
+  const carried = ordinary && !!verdict && cards.length >= 2;
+  const keep = !carried ? view.answer.length : view.intent === 'explain' ? 1 : 0;
+  const changers = verdict ? view.recommendation.depends_on : [];
+  const checks = view.to_check.filter(c => !changers.some(d => restates(c, d)));
+  const plan: AnswerPlan = {
+    verdict, shown: view.answer.slice(0, keep), more: view.answer.slice(keep), changers, checks, cards,
+    paired: (view.intent === 'recommend' || view.intent === 'explain') && cards.some(c => c.kind === 'benefit') && cards.some(c => c.kind === 'drawback'),
+    charts: [], table: false, lines: [],
+  };
   const c = view.comparison;
-  if (!c) return plan;
+  if (!c || !ordinary) return plan;
   const { charts, complete } = costCharts(c);
   plan.charts = charts;
   const known = c.options.map(o => ({ o, facts: o.implicit ? [] : c.table.filter(r => stated(r.cells[o.id]))
@@ -68,3 +101,5 @@ export function planVisuals(view: CompanionView): VisualPlan {
   else plan.lines = known.map(x => ({ name: x.o.name, facts: x.facts.join(', ') }));
   return plan;
 }
+
+export const cardShowsForYou = (c: Card) => !!c.forYou && c.forYou.length <= SHORT_FOR_YOU;
