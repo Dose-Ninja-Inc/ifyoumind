@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 const source = fs.readFileSync(new URL('../src/app/assist/visuals.ts', import.meta.url), 'utf8');
-const calc = fs.readFileSync(new URL('../src/app/assist/calculations.ts', import.meta.url), 'utf8');
+const calc = fs.readFileSync(new URL('../src/app/assist/money.ts', import.meta.url), 'utf8');
 const calcJs = ts.transpileModule(calc, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const calcUrl = 'data:text/javascript;base64,' + Buffer.from(calcJs).toString('base64');
-const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText.replace("'./calculations'", JSON.stringify(calcUrl));
+const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText.replace("'./money'", JSON.stringify(calcUrl));
 const { planAnswer, cardShowsForYou } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 
 const view = over => ({ route: 'answer', intent: 'recommend', understood: 'u', answer: ['a'], points: [], recommendation: { verdict: null, depends_on: [] }, to_check: [], question: null, follow_ups: [], removed: 0, ...over });

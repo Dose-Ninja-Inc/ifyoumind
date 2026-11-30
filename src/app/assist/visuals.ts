@@ -2,7 +2,7 @@
 // behind a tap. Pure and deterministic: no model call, no network, no new facts, scores, weights or counts. Everything
 // in the reply stays reachable; only an exact restatement is left out.
 import type { Cell, CompanionView, Per, Point } from './assist.service';
-import { annualizeMoney } from './calculations';
+import { annualizeMoney } from './money';
 
 export interface Bar { name: string; current: boolean; value: number; share: number; given: string; converted: boolean; pasted: boolean }
 export interface CostChart { title: string; bars: Bar[] }

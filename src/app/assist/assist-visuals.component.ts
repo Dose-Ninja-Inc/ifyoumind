@@ -17,6 +17,6 @@ import { CostChart, money } from './visuals';
   ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; } li { display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; }
   .name { font-size:15px; } .value { font-weight:700; font-variant-numeric:tabular-nums; }
   .note { font-weight:400; font-size:13px; color:var(--iy-muted); }
-  .track { display:block; height:10px; } .fill { display:block; height:100%; min-width:2px; background:var(--iy-chart); border-radius:0 4px 4px 0; }
+  .track { display:block; height:10px; } .fill { display:block; height:100%; min-width:0; background:var(--iy-chart); border-radius:0 4px 4px 0; }
   @media (forced-colors: active) { .fill { background:CanvasText; } }`] })
 export class AssistCostChartComponent { @Input({ required: true }) data!: CostChart; readonly amount = money; }

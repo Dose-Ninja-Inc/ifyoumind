@@ -79,3 +79,70 @@ for (const scenario of decisionCases) {
     } finally { await cleanupFixture(f).catch(() => {}); }
   });
 }
+
+test('a stated zero cost draws no positive-width bar', async ({ page }) => {
+  const f = await createFixture('T97-zero-cost');
+  const zero = structuredClone(answer);
+  zero.comparison.table[0].cells.a.value = 0;
+  zero.comparison.conclusion = [];
+  try {
+    await page.route('**/assistDecision', route => {
+      const headers = { 'access-control-allow-origin':'*', 'access-control-allow-headers':'*', 'access-control-allow-methods':'POST, OPTIONS' };
+      return route.request().method() === 'OPTIONS' ? route.fulfill({ status:204, headers }) : route.fulfill({ status:200, headers, contentType:'application/json', body:JSON.stringify({ result:{ state:'ok', answer:zero } }) });
+    });
+    await signInThroughUi(page, f, '/login?returnUrl=' + encodeURIComponent('/assist'));
+    await page.addStyleTag({ content:'.firebase-emulator-warning{display:none}' });
+    const reject = page.getByRole('button', { name:'Reject analytics' });
+    if (await reject.isVisible().catch(() => false)) await reject.click();
+    await page.getByLabel('Your question').fill('Compare the figures I supplied.');
+    await page.getByLabel(/Send my questions/).check();
+    await page.getByRole('button', { name:'Ask' }).click();
+    const figure = page.getByRole('figure');
+    await expect(figure).toContainText('$0');
+    await expect(figure.locator('.fill').first()).toHaveCSS('width', '0px');
+  } finally { await cleanupFixture(f).catch(() => {}); }
+});
+
+test('clearing during a follow-up prevents its late reply from restoring private context', async ({ page }) => {
+  const f = await createFixture('T98-clear-pending');
+  let release, started;
+  const pending = new Promise(resolve => { release = resolve; });
+  const requested = new Promise(resolve => { started = resolve; });
+  let count = 0;
+  try {
+    await page.route('**/assistDecision', async route => {
+      const headers = { 'access-control-allow-origin':'*', 'access-control-allow-headers':'*', 'access-control-allow-methods':'POST, OPTIONS' };
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status:204, headers });
+      const n = ++count;
+      if (n === 2) { started(); await pending; }
+      const response = { ...decisionCases[2].answer, understood:n === 2 ? 'Stale private decision' : n === 3 ? 'Your new decision' : 'Initial decision', question:null };
+      await route.fulfill({ status:200, headers, contentType:'application/json', body:JSON.stringify({ result:{ state:'ok', answer:response } }) });
+    });
+    await signInThroughUi(page, f, '/login?returnUrl=' + encodeURIComponent('/assist'));
+    await page.addStyleTag({ content:'.firebase-emulator-warning{display:none}' });
+    const reject = page.getByRole('button', { name:'Reject analytics' });
+    if (await reject.isVisible().catch(() => false)) await reject.click();
+    await page.getByLabel('Your question').fill('My initial private decision.');
+    await page.getByLabel(/Send my questions/).check();
+    await page.getByRole('button', { name:'Ask' }).click();
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await page.getByLabel('Ask a follow-up or correct me').fill('Old private follow-up.');
+    await page.getByRole('button', { name:'Ask' }).click();
+    await requested;
+    await page.getByRole('button', { name:'Start a new question' }).click();
+    await expect(page.getByRole('article')).toHaveCount(0);
+    await expect(page.getByLabel(/Send my questions/)).not.toBeChecked();
+    await page.getByLabel('Your question').fill('A different new question.');
+    await page.getByLabel(/Send my questions/).check();
+    await page.getByRole('button', { name:'Ask' }).click();
+    await expect(page.getByRole('heading', { name:'Your new decision', exact:true })).toBeVisible();
+    const done = page.waitForResponse(r => r.url().endsWith('/assistDecision') && r.request().postDataJSON()?.data?.question === 'Old private follow-up.');
+    release(); await (await done).finished();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name:'Your new decision', exact:true })).toBeVisible();
+    await expect(page.getByText('Stale private decision')).toHaveCount(0);
+    expect(count).toBe(3);
+    await expectAccessible(page);
+  } finally { release(); await page.unrouteAll({ behavior:'wait' }); await cleanupFixture(f).catch(() => {}); }
+});

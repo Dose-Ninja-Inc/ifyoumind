@@ -38,7 +38,7 @@ The regression uses $85,000 as the wage operand in two explicitly invented juris
 
 Fresh commands on the development worktree:
 
-- `node --test test/assist-calculations.test.mjs`: **28 passed**, zero failed/skipped. Tests compile TypeScript with `ts.transpileModule`; they do not import `.ts` directly, preserving Node20 compatibility.
+- `node --test test/assist-calculations.test.mjs`: **24 passed**, zero failed/skipped. Tests compile TypeScript with `ts.transpileModule`; they do not import `.ts` directly, preserving Node20 compatibility.
 - `./node_modules/.bin/tsc --noEmit --strict --noPropertyAccessFromIndexSignature --target es2022 --module es2022 --skipLibCheck src/app/assist/calculations.ts`: **PASS**.
 - `./node_modules/.bin/eslint src/app/assist/calculations.ts`: **PASS**.
 - An initial non-strict standalone compiler run exposed union-return narrowing; changed to explicit `ok === false` error forwarding and reran strict compilation successfully. No application test failure was suppressed.
@@ -50,3 +50,5 @@ Next: independently review official component and whole-scenario tax fixtures; a
 ## Official $85,000 reference continuation
 
 The offline JSON `test/fixtures/assist-tax-reference-2025.json` now records a narrowly defined2025 Single W2 reference with authoritative federal, Alabama, California and payroll components and explicit source/year assumptions. It is not a personalized estimate or approved rules catalog. Missing local/applicability evidence leaves all total/take-home/difference fields null. See [tax methodology and gaps](TAX_METHODOLOGY.md). Tests cover exact table boundary inclusivity, year/status mismatch, unverified components and the invariant `readyForPersonalEstimate:false`, even when a caller marks component metadata complete. No tax evaluator is connected to the page or callable; only generic annualization is reused by cost bars.
+
+Generic money types/primitives now live in `src/app/assist/money.ts`; `calculations.ts` reexports their public contracts for offline consumers. The page imports only `money.ts`, so a visual-only release can omit the entire tax prototype. Four money tests moved intact to `test/assist-money.test.mjs` (no assertion removal); combined arithmetic coverage is unchanged.

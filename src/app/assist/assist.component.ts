@@ -23,6 +23,7 @@ export class AssistComponent implements OnInit {
   consent = false;
   showMore = false;
   working = false;
+  private generation = 0;
   error = '';
   status = '';
   message = '';
@@ -71,18 +72,22 @@ export class AssistComponent implements OnInit {
   }
 
   private async send(inputs: Inputs, history: Turn[], answered?: string) {
+    if (this.working) return;
+    const generation = ++this.generation;
     this.working = true; this.status = 'Thinking it through…';
     try {
       const r: AssistResult = history.length ? await this.api.followUp(inputs, history) : await this.api.start(inputs);
+      if (generation !== this.generation) return;
       if (r.preview === 'simulated') this.simulated = true;
       if (r.state !== 'ok' || !r.answer) { this.message = MESSAGES[r.state] ?? MESSAGES['unavailable']; this.status = this.message; return; }
       this.entries = [...this.entries, { question: inputs.question, view: r.answer, ...(answered ? { answered } : {}) }];
       this.followUp = ''; this.reply = ''; this.message = ''; this.status = 'Answer ready.';
-      afterNextRender(() => this.turnHeadings?.last?.nativeElement.focus(), { injector: this.injector });
+      afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });
     } catch {
+      if (generation !== this.generation) return;
       this.message = MESSAGES['unavailable']; this.status = this.message;
-    } finally { this.working = false; }
+    } finally { if (generation === this.generation) this.working = false; }
   }
 
-  startAgain() { this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.reply = ''; this.replyError = ''; this.message = ''; this.status = ''; }
+  startAgain() { this.generation++; this.working = false; this.error = ''; this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.reply = ''; this.replyError = ''; this.message = ''; this.status = ''; }
 }
