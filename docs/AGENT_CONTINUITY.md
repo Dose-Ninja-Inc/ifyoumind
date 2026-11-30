@@ -50,11 +50,12 @@ Evaluation history, reported by Claude:
 - **Local preview:** simulated model, no key: `npm run emulators`, `npm run assist:preview-account`, `npm run start:local`, then `/assist`.
 - **Tests:** Functions 138/138; emulator integration 3/3; Playwright desktop and mobile 6/6 with axe; rules and persistence 4/4.
 
-**Minimum authorization for founder-only deployment** (each item separate):
-1. Deploy only `assistDecision`, with the founder uid enrolled.
-2. Identity: (a) the dedicated `ifyoumind-ai-runtime` account (IAM change; plan in `AI_SERVICE_ACCOUNT_PROPOSAL.md`) or (b) the existing compute account, as the live report-explanation AI function uses today.
-3. A Hosting deploy of the `/assist` route (Hosting-only from a reviewed commit, or a merge).
-4. Smoke test and rollback as documented.
+**Secure release preparation (2026-11-30): prepared and tested, NOTHING APPLIED.** The founder chose Option A, the dedicated least-privilege runtime account. Runbook: `docs/product/decision-assistant/RELEASE.md` on PR #148.
+- **Frozen candidate:** backend PR #148 at `dca4423c`; frontend draft PR [#151](https://github.com/alwat83/ifyoumind/pull/151) at `48b9f3b3` (master plus 7 files; do not merge without release authorization).
+- **Least privilege, verified rather than taken from role names:** `roles/datastore.user` grants create, read, update, delete and list on every document in the database it's bound to. So the quota counters move to a new `ai-assistant` database, and the account gets `datastore.user` only with an IAM condition for that database, plus `secretAccessor` on `OPENAI_API_KEY` only.
+- `scripts/assist-release/least-privilege-check.mjs` proves this **as the account** during release, including 403 on `(default)` and no other secrets or buckets.
+- **Fail-closed:** `assistDecision` is exported for deployment only with the full release environment (tested). Without it, nothing is exposed; `verify.mjs before` passes today.
+- **Release authorization still required** for production IAM, the database and rules, the function deploy and publishing the page. Open items: founder uid, founder login for the temporary as-the-account check, and logging permission if function logs don't appear.
 
 ## Active growth, SEO and public measurement
 
