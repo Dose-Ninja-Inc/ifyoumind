@@ -1,5 +1,23 @@
 # ifYouMind — Current development status
 
+## November 30, 2026 — Decision assistant: readiness decision and post-evaluation blockers (no new paid run)
+
+**Status:** committed on PR #148 (`eb42ecc5`, `a5401d3f`); not deployed.
+- **No new run:** the founder's authorization (comment 7266635251) covered exactly one more run, explicitly not a third paid attempt. Evaluation 4 (`eval4-run-2`) is complete.
+- **Checks repeated:** Functions 132/132; emulator 4/4; lint clean on changed files.
+- **Pre-existing, not from this PR:** 47 lint errors in untouched files; high npm-audit findings in transitive dependencies.
+- **Decision:** founder-only prototype **NO-GO** under the frozen bar (new questions 12/16 against 13).
+- **Fixed** (simulated tests only):
+  - a refused reading now asks a question instead of returning `unavailable`;
+  - stated habits count as current behaviour;
+  - cancelling implies having (except for someone else's).
+- **Remaining blockers:**
+  - founder exception decision;
+  - an interactive signed-in page;
+  - separate deployment authorization (callable, least-privilege service account, allowlist, quotas);
+  - post-evaluation engine changes are unmeasured.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 30, 2026 — Decision assistant Evaluation 4 complete: 63/68; 8 of 9 thresholds met
 
 **Status:** complete (rerun `eval4-run-2`, 01:48–01:51Z). Record: `docs/product/decision-assistant/EVALUATION-4.md` on PR #148.
