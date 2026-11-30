@@ -87,6 +87,8 @@ Evaluation history, reported by Claude:
 - **Next three steps:** (1) after 00:00 UTC 2026-12-01 (4 pm Pacific), run the RELEASE.md 8.6 questions, stopping at the first unexplained failure; (2) check logs and counters for privacy and failure codes; (3) let the answers drive the next change.
 - **Rollback and evidence:** `docs/product/decision-assistant/RELEASE.md` sections 8.5 and 9 on PR #148.
 
+**Founder testing allowance (2026-11-30): prepared, NOT deployed.** 20 questions a day for the named founder, 6 for anyone else, $1 monthly cap unchanged. Candidate `be19c4e8` (`claude/assist-founder-limit`, draft PR into PR #148's branch). Needs separate authorization; RELEASE.md section 10 on that branch. Any later redeploy after it ships must keep `DECISION_ASSISTANT_FOUNDER`.
+
 ### Earlier: the release candidate as prepared (superseded by the release above)
 This supersedes the "Next" bullets above.
 - **Decision requested:** founder-only release of the answer-first companion. Preparation was authorized; deploy and merge are **not** yet authorized.
