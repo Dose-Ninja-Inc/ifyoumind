@@ -164,3 +164,23 @@ The alternative is a CLI Hosting-only deploy of the verified build. It is not re
 5. **Compute account:** it keeps its existing access to `OPENAI_API_KEY`, which `explainDecisionReport` uses. Moving that function to the runtime account is a separate, later change.
 6. **Callable invocation:** Firebase callables are invocable over HTTPS by design; access is enforced in the function (sign-in, verification, allowlist, consent). App Check is not enforced and is optional for later.
 7. **Unmeasured fixes:** the three post-Evaluation 4 fixes haven't been checked by a real-model run; founder use is their first real test.
+
+## 7. Release record (2026-11-30; founder authorization "Founder-Only Intelligent Assistant Release")
+| Step | Result (UTC) |
+|---|---|
+| 1. Drift and pre-flight | The operator `gcloud` account equals the Firebase CLI operator (project Owner). Master `58511b4c`; PR #148 and PR #151 were 0 commits behind; code unchanged since `dca4423c`. `verify.mjs before` passed. |
+| 2. Quota database | `ai-assistant` (Native, `nam5`) created 04:46:10Z. Deny-all rules released as `cloud.firestore/ai-assistant`, ruleset `838703d3-bc7f-49e0-a354-7588c0ba4967`, byte-identical to `firestore.ai-assistant.rules`. The `(default)` rules release is unchanged (`647dc780…`, last updated 2026-11-17). |
+| 3. Identity | `ifyoumind-ai-runtime` created. `secretAccessor` on `OPENAI_API_KEY`; `datastore.user` conditioned to `projects/ifyoumind-473fe/databases/ai-assistant` (title `ai-assistant-only`). |
+| 4. As-the-account proof | **21/21 PASS**: reads `ai-assistant`; 403 on `(default)` for four collections and on write; cannot list secrets; of 7 secrets only `OPENAI_API_KEY` `versions.access`; no sensitive project permissions; no access to 3 buckets. The temporary token-creator grant was removed and the account's policy is empty. |
+| 5. Function | `assistDecision` deployed 04:48:38–04:49:53Z from a clean worktree at `57c301d2` (functions identical to `dca4423c`), CLI 15.28.2, `--only functions:assistDecision`. Revision `assistdecision-00001-soj`, build `21e03349…`, Node.js 22. The release environment file was git-ignored and deleted after the deploy. |
+| 6. Pre-publish verification | `verify.mjs after`: **17/17**. Runs as the runtime account; binds only `OPENAI_API_KEY`; 1 instance, 20 s; release environment complete; exactly one enrolled person; unauthenticated call returns 401 `UNAUTHENTICATED`; 35 other functions unchanged; no keys and no leftover grants. The first run failed one check because of a verification-script URL-encoding bug (fixed in `b437a742`); the rules themselves were correct. Function logs (Cloud Run request logs and the function's own debug lines) arrive without `logging.logWriter`. Cloud Run invoker is `allUsers`, as for every callable; access is enforced in the function. |
+| 7. Page | PR #151 merged (merge commit `5a775eb4`). Hosting workflow run `46355911582`: build, manifest, Hosting-only deploy and live-file verification all passed. **Live Hosting `b5309bea8f652ae7`** (source `5a775eb4`), released 04:55:29Z. CI `qa` showed 14 visual-snapshot failures, identical on a docs-only branch: pre-existing and unrelated. |
+| 8. Live checks | `verify.mjs after --hosting-version b5309bea8f652ae7`: all pass. `/assist` returns 200 with the app shell, `noindex,nofollow`, not in the sitemap, not linked from the homepage. Public pages keep `index,follow`. |
+| 8. Founder smoke test | **Pending the founder.** Signed-in use can only be done by the founder; no production accounts were created and no sign-in was performed for them. |
+
+**Rollback (unchanged, ready):**
+1. **Kill switch:** `firebase functions:delete assistDecision --region us-central1 --project ifyoumind-473fe --force`.
+2. **Page:** revert merge `5a775eb4` (the workflow redeploys), or clone Hosting version `313280cfec280f6b` to live.
+3. **IAM:** remove the two bindings and delete the account.
+4. **Database:** delete the `ai-assistant` database.
+5. `verify.mjs before` passes again.
