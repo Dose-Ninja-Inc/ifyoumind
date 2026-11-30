@@ -1,5 +1,16 @@
 # ifYouMind — Current development status
 
+## November 30, 2026 — Founder-only decision assistant RELEASED (production)
+
+**Status:** deployed and verified. Record: `docs/product/decision-assistant/RELEASE.md` §7 (PR #148, `241927ef`).
+- **Function:** `assistDecision` revision `assistdecision-00001-soj`, running as `ifyoumind-ai-runtime` (least privilege proven as the account, 21/21).
+- **Quota:** stored in the `ai-assistant` database (deny-all rules).
+- **Page:** PR #151 merged as `5a775eb4`; live Hosting `b5309bea8f652ae7`; `/assist` is founder-only and `noindex`.
+- **Unrelated services:** the 35 other functions are unchanged.
+- **Pending:** the founder's smoke test.
+- **Rollback:** delete `assistDecision`.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 30, 2026 — Founder-only assistant: secure release prepared (Option A); nothing applied
 
 **Status:** runbook `docs/product/decision-assistant/RELEASE.md` (PR #148 at `dca4423c`, docs `272780ad`); frontend draft PR #151 (`48b9f3b3`). Cross-agent summary in `docs/AGENT_CONTINUITY.md` (`1ce38d9f`).
