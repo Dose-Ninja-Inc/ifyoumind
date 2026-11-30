@@ -29,6 +29,9 @@ export function claimDecision(run: Record<string, unknown> | undefined, ledger: 
   return { action: 'claim', ledger: { reservedMicroUsd: reserved + run.maxMicroUsd, runs: runs + 1 } };
 }
 
+/** Firestore refuses undefined values: the structured result is normalised to plain JSON before it is stored. */
+export function storable<T>(value: T): T { return JSON.parse(JSON.stringify(value)); }
+
 export const evaluateDecisionAssistantRun = onDocumentCreated(
   { document: 'internalDecisionAssistantEval/{runId}', secrets: [apiKey], maxInstances: 1, concurrency: 1, timeoutSeconds: 540, retry: false },
   async event => {
@@ -44,12 +47,17 @@ export const evaluateDecisionAssistantRun = onDocumentCreated(
     });
     if (decision.action !== 'claim') return;
     const max = (await ref.get()).data()?.maxMicroUsd as number;
+    let stage = 'run';
     try {
-      const result = await runEvaluation(apiKey.value().trim(), fetch, max);
+      const result = storable(await runEvaluation(apiKey.value().trim(), fetch, max));
+      stage = 'store';
       await ref.update({ state: 'complete', result, finishedAt: FieldValue.serverTimestamp() });
+      stage = 'ledger';
       await ledgerRef.update({ spentMicroUsd: result.spentMicroUsd });
-    } catch {
-      await ref.update({ state: 'failed', finishedAt: FieldValue.serverTimestamp() });   // no provider, key or content details
+    } catch (e) {
+      // Only the stage and the error's class or code are recorded: never a message, provider, key or content detail.
+      const code = e && typeof e === 'object' && 'code' in e && /^[A-Za-z0-9_-]{1,40}$/.test(String((e as { code: unknown }).code)) ? String((e as { code: unknown }).code) : null;
+      await ref.update({ state: 'failed', failedStage: stage, errorType: e instanceof Error ? e.constructor.name.slice(0, 40) : 'unknown', ...(code ? { errorCode: code } : {}), finishedAt: FieldValue.serverTimestamp() });
     }
   },
 );

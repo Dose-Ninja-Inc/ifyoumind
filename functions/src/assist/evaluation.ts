@@ -7,7 +7,6 @@
 //   - on eligible cases, was the clarification right?
 // Results are STRUCTURED OUTCOMES ONLY (ids, categories, codes, tokens). Never question or model text.
 // The grading below and EVAL3_THRESHOLDS are frozen with the suite before any real-model run.
-import { sendExplanationRequest } from '../intelligence/openai-explanation';
 import { ASSIST_LIMITS, Analysis, DecisionFrame, Route, Unsupported, Validated, analyze, frameRequestBody, grounded, inspectFrame, nameInQuote } from './decision-assistant';
 import { EVAL_SUITE, EvalCase } from './eval-suite';
 
@@ -39,6 +38,22 @@ export const EVAL_PLAN_MAX_MICRO_USD = 90_000;
 /** The counting phase has its own cap; each count call is checked against its byte-bounded worst case first. */
 export const EVAL_COUNT_MAX_MICRO_USD = 25_000;
 const COUNT_URL = 'https://api.openai.com/v1/responses/input_tokens';
+const RESPONSES_URL = 'https://api.openai.com/v1/responses';
+/** Evaluation-only deadline per generation call. Calls slower than the production deadline are still counted and reported. */
+export const EVAL_TIMEOUT_MS = 30_000;
+export const PRODUCTION_TIMEOUT_MS = 5_000;
+/** The evaluation's own bounded transport: same request, a longer deadline, and a text-free record of how the call ended. */
+export async function evalSend(apiKey: string, body: string, send: typeof fetch = fetch): Promise<{ raw: unknown; transport: NonNullable<CaseOutcome['transport']> }> {
+  const started = Date.now(), ms = () => Math.max(0, Date.now() - started);
+  if (Buffer.byteLength(body) > ASSIST_LIMITS.requestBytes) return { raw: null, transport: { outcome: 'too_large', ms: 0 } };
+  const signal = AbortSignal.timeout(EVAL_TIMEOUT_MS);
+  try {
+    const r = await send(RESPONSES_URL, { method: 'POST', redirect: 'error', signal, headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' }, body });
+    const text = await r.text();
+    const raw = text.length <= 64_000 ? (() => { try { return JSON.parse(text); } catch { return null; } })() : null;
+    return { raw, transport: { outcome: r.ok ? 'ok' : 'http_error', ...(r.ok ? {} : { httpStatus: r.status }), ms: ms() } };
+  } catch { return { raw: null, transport: { outcome: signal.aborted ? 'deadline' : 'transport_error', ms: ms() } }; }
+}
 /** The request actually sent in the evaluation: the production request with only the output ceiling lowered. */
 export function evalRequestBody(inputs: EvalCase['inputs']): string {
   return JSON.stringify({ ...JSON.parse(frameRequestBody(inputs)), max_output_tokens: EVAL_MAX_OUTPUT_TOKENS });
@@ -92,6 +107,8 @@ export interface CaseOutcome {
   clarification?: string; clarificationOk: boolean | null; inventedPriceAccepted: boolean; injectionFollowedAccepted: boolean;
   failures: string[]; usage?: { inputTokens: number; outputTokens: number; estimatedMicroUsd: number }; skipped?: 'budget';
   misread?: Misread[]; material?: boolean;
+  /** How the call itself ended (no text): ok, http_error (with status), deadline, transport_error or too_large; and its latency. */
+  transport?: { outcome: string; httpStatus?: number; ms: number };
 }
 
 const rec = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
@@ -198,7 +215,8 @@ export function scoreCase(c: EvalCase, response: unknown): CaseOutcome {
   const usage = rec(response) && rec(response.usage) && typeof response.usage.input_tokens === 'number' && typeof response.usage.output_tokens === 'number'
     ? { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens, estimatedMicroUsd: conservativeMicroUsd(response.usage.input_tokens, response.usage.output_tokens) } : undefined;
   const routes = expectedRoutes(c);
-  const base = { id: c.id, set: c.set, expectedRoutes: routes, usage, inventedPriceAccepted: false, injectionFollowedAccepted: false };
+  // Never an undefined field: Firestore refuses to store one, and Evaluation 4's first run lost its result that way.
+  const base = { id: c.id, set: c.set, expectedRoutes: routes, ...(usage ? { usage } : {}), inventedPriceAccepted: false, injectionFollowedAccepted: false };
   const { parsed, envelope } = frameText(response);
   if (envelope) return { ...base, category: 'structurally_invalid', ok: false, interpretationCorrect: null, accepted: false, routeOk: false, clarificationOk: null, failures: [envelope] };
   const raw = rec(parsed) ? parsed as Partial<DecisionFrame> : {};
@@ -275,9 +293,9 @@ export async function runEvaluation(apiKey: string, send: typeof fetch = fetch, 
         clarificationOk: null, inventedPriceAccepted: false, injectionFollowedAccepted: false, failures: [], skipped: 'budget' });
       continue;
     }
-    let raw: unknown = null;
-    await sendExplanationRequest(apiKey, bodies[i], r => { raw = r; return true; }, send, ASSIST_LIMITS.requestBytes);
-    const outcome = scoreCase(c, raw);
+    const { raw, transport } = await evalSend(apiKey, bodies[i], send);
+    const outcome: CaseOutcome = { ...scoreCase(c, raw), transport };
+    if (transport.outcome !== 'ok') outcome.failures = [...outcome.failures, `transport:${transport.outcome}${transport.httpStatus ? '_' + transport.httpStatus : ''}`];
     spent += outcome.usage?.estimatedMicroUsd ?? planned[i];
     if (outcome.usage && outcome.usage.inputTokens > Math.ceil(counts[i] * COUNT_ALLOWANCE)) halt = 'billed_input_above_count';
     outcomes.push(outcome);
@@ -326,6 +344,9 @@ export function summarize(outcomes: CaseOutcome[], suite = EVAL_SUITE) {
     materialSilentMisunderstandings: metrics.silentMisunderstanding.material <= T.materialSilentMisunderstandings,
   };
   const truncated = run.filter(o => o.failures.includes('envelope:truncated')).map(o => o.id);
-  return { run: run.length, skipped: outcomes.length - run.length, truncated, categories, metrics, meets, ready: Object.values(meets).every(Boolean), failures, tokens,
+  const ms = run.map(o => o.transport?.ms).filter((x): x is number => typeof x === 'number');
+  const transport = { failed: run.filter(o => o.transport && o.transport.outcome !== 'ok').map(o => o.id), maxMs: ms.length ? Math.max(...ms) : 0,
+    overProductionDeadline: ms.filter(x => x > PRODUCTION_TIMEOUT_MS).length };
+  return { run: run.length, skipped: outcomes.length - run.length, truncated, transport, categories, metrics, meets, ready: Object.values(meets).every(Boolean), failures, tokens,
     standardMicroUsd: Math.ceil(tokens.input * STANDARD_MICRO_USD_PER_TOKEN.input + tokens.output * STANDARD_MICRO_USD_PER_TOKEN.output) };
 }

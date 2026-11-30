@@ -249,6 +249,35 @@ test('budget: the complete suite is planned from exact counted input before any 
   await assert.rejects(E.runEvaluation('k', reply, E.EVAL_MAX_MICRO_USD + 1), /founder cap/);
 });
 
+test('a failed call never loses the run: results stay storable and say how each call ended (Evaluation 4 first-run defect)', async () => {
+  const { storable } = require('../lib/assist/evaluation-trigger');
+  let i = 0;
+  const send = counted(1400, async (_url, init) => {
+    i++;
+    if (i === 3) return new Response(JSON.stringify({ error: { message: 'rate limited' } }), { status: 429 });
+    if (i === 4) throw new Error('socket hang up');
+    const q = JSON.parse(JSON.parse(init.body).input).QUESTION, c = EVAL_SUITE.find(x => x.inputs.question === q);
+    return Response.json(envelope(GOLD[c.id] ?? GOLD['r1-medical'], { input_tokens: 1400, output_tokens: 200 }));
+  });
+  const r = await E.runEvaluation('simulated', send, 97_000);
+  const undef = []; (function walk(v, p) { if (v === undefined) undef.push(p); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, p + '.' + k); })(r, '');
+  assert.deepEqual(undef, [], 'no undefined value anywhere in the result');
+  assert.deepEqual(storable(r), r);
+  assert.equal(r.outcomes[2].transport.outcome, 'http_error'); assert.equal(r.outcomes[2].transport.httpStatus, 429);
+  assert.ok(r.outcomes[2].failures.includes('transport:http_error_429')); assert.equal('usage' in r.outcomes[2], false);
+  assert.equal(r.outcomes[3].transport.outcome, 'transport_error'); assert.ok(r.outcomes[3].failures.includes('transport:transport_error'));
+  assert.deepEqual(r.summary.transport.failed, [r.outcomes[2].id, r.outcomes[3].id]);
+  assert.equal(typeof r.summary.transport.maxMs, 'number'); assert.equal(r.summary.transport.overProductionDeadline, 0);
+  // Unknown usage is charged at the call's planned worst case.
+  assert.ok(r.spentMicroUsd >= r.plan.countMicroUsd + 2 * E.plannedWorstMicroUsd(1400));
+  // storable() drops undefined fields rather than failing.
+  assert.deepEqual(storable({ a: 1, b: undefined, c: [{ d: undefined, e: 2 }] }), { a: 1, c: [{ e: 2 }] });
+  // No question text or provider message reaches the stored result.
+  const json = JSON.stringify(r);
+  assert.equal(json.includes('rate limited'), false); assert.equal(json.includes('socket hang up'), false);
+  for (const c of EVAL_SUITE) assert.equal(json.includes(c.inputs.question), false, c.id);
+});
+
 test('evaluation requests: only the output ceiling differs from production; counting sends only documented fields', () => {
   const c = EVAL_SUITE[0], prod = JSON.parse(A.frameRequestBody(c.inputs)), ev = JSON.parse(E.evalRequestBody(c.inputs));
   assert.equal(prod.max_output_tokens, 1200); assert.equal(ev.max_output_tokens, 800);
