@@ -1,5 +1,26 @@
 # ifYouMind — Current development status
 
+## November 30, 2026 — Decision assistant Evaluation 4 complete: 63/68; 8 of 9 thresholds met
+
+**Status:** complete (rerun `eval4-run-2`, 01:48–01:51Z). Record: `docs/product/decision-assistant/EVALUATION-4.md` on PR #148.
+- **Recovery (`38522525`):**
+  - first-run save failure reproduced in the Firestore emulator;
+  - per-case durable checkpoints;
+  - run deadline within the 540 s function timeout;
+  - every failure mode tested; Functions 131/131.
+- **Scores:** **63/68 (92.6%)**. Regression 51/52; new 12/16 (bar 13: missed by one).
+- **Bars met:**
+  - silent misunderstandings 1, not material;
+  - integrity 0/0/0;
+  - routing 18/18; clarification 18/18;
+  - false rejects 2.
+- **Calls:** 0 timeouts, truncations or API errors.
+- **Cost:** 97,941 input (counted input equalled billed input) and 10,709 output tokens. About $0.0151 at the published rate; up to $0.025 if counting is billed. First run's billed amount unknown.
+- **Cleanup verified:** function, run document, ledger and 68 checkpoints deleted; 35 functions and Hosting unchanged; secret policy unchanged; 0/68 questions in logs.
+- **Verdict:** formally not ready.
+- **Recommendation:** prepare, without deploying, the founder-only prototype under a recorded exception for the set-D shortfall; fix the two over-narrow checks there; no further paid evaluation.
+- **Provider/agent:** Anthropic / Claude Code.
+
 ## November 30, 2026 — Decision assistant Evaluation 4: first run failed without a result (cleaned up; fix committed)
 
 **Status:** run `eval4-run-1` ended `failed` (00:01–00:03Z); no result stored. Record: `docs/product/decision-assistant/EVALUATION-4.md` on PR #148.
