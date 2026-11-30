@@ -40,10 +40,11 @@ test('corrections change only how the decision is read, and are refused when the
 test('the request handler: corrections only on an existing reading, never a model call, always re-checked against the person\'s words', async () => {
   let generated = 0;
   const c = byId('d12-laptop-dying');
-  const deps = { enabled: () => true, readKey: () => 'k', reserve: async () => true, generate: async inputs => { generated++; return { ...A.validateFrame(clone(GOLD[c.id]), inputs), usage: {} }; } };
+  const deps = { enabled: () => true, readKey: () => 'k', reserve: async () => true, generate: async () => { generated++; return { view: R.NEED_MORE, usage: {} }; } };
   const auth = { uid: 'u1', token: { email_verified: true } }, data = { consent: A.ASSIST_CONSENT, ...c.inputs };
-  const first = await R.assistDecisionRequest({ auth, data }, deps);
-  assert.equal(first.state, 'ok'); assert.equal(generated, 1);
+  assert.equal((await R.assistDecisionRequest({ auth, data }, deps)).state, 'ok'); assert.equal(generated, 1);
+  // The frame follow-up path (kept for the supporting comparison) starts from a validated reading.
+  const first = { frame: A.validateFrame(clone(GOLD[c.id]), c.inputs).frame };
   await assert.rejects(R.assistDecisionRequest({ auth, data: { ...data, corrections: [{ field: 'current', option: 'new' }] } }, deps), /existing reading/);
   const next = await R.assistDecisionRequest({ auth, data: { ...data, frame: first.frame, corrections: [{ field: 'current', option: 'new' }] } }, deps);
   assert.equal(generated, 1, 'no model call for a correction');
@@ -105,7 +106,7 @@ test('deployment discovery: nothing without the release environment; with it, on
     process.env.FUNCTIONS_EMULATOR = 'true'; fresh();
     const emu = (await loader.loadStack(path.join(__dirname, '..'))).endpoints;
     assert.ok(emu.assistDecision?.callableTrigger); assert.ok(emu.assistPreviewExamples?.callableTrigger);
-    assert.equal(emu.assistDecision.maxInstances, 1); assert.equal(emu.assistDecision.concurrency, 1); assert.equal(emu.assistDecision.timeoutSeconds, 20);
+    assert.equal(emu.assistDecision.maxInstances, 1); assert.equal(emu.assistDecision.concurrency, 1); assert.equal(emu.assistDecision.timeoutSeconds, 60);
   } finally {
     for (const k of ['ENABLE_DECISION_ASSISTANT', 'ASSIST_QUOTA_DATABASE', 'ASSIST_AI_RUNTIME_SERVICE_ACCOUNT']) delete process.env[k];
     if (before === undefined) delete process.env.FUNCTIONS_EMULATOR; else process.env.FUNCTIONS_EMULATOR = before; fresh();
@@ -119,18 +120,18 @@ test('when authorized for deployment: only the OpenAI secret, one instance, and 
   const o = load({ FUNCTIONS_EMULATOR: undefined, ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: 'ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com' });
   assert.deepEqual(o.secrets.map(s => s.name), ['OPENAI_API_KEY']);
   assert.equal(o.serviceAccount, 'ifyoumind-ai-runtime@ifyoumind-473fe.iam.gserviceaccount.com');
-  assert.equal(o.maxInstances, 1); assert.equal(o.timeoutSeconds, 20);
+  assert.equal(o.maxInstances, 1); assert.equal(o.timeoutSeconds, 60);
   assert.equal('serviceAccount' in load({ FUNCTIONS_EMULATOR: undefined, ASSIST_AI_RUNTIME_SERVICE_ACCOUNT: undefined }), false);
   assert.deepEqual(load({ FUNCTIONS_EMULATOR: 'true' }).secrets, [], 'the emulator never binds the key');
 });
 
-test('the simulated provider understands only the example questions, through the real envelope check and validator', async () => {
-  const { simulatedFrame, previewExamples } = require('../lib/preview/simulated-provider');
+test('the simulated provider: hand-written example answers pass the same integrity checks; anything else gets an honest simulated reply', async () => {
+  const { simulatedAnswer, previewExamples } = require('../lib/preview/simulated-provider');
   const ex = previewExamples();
-  assert.equal(ex.length, 8);
-  for (const e of ex) { const r = await simulatedFrame(e); assert.ok(r && !('rejected' in r), e.id); }
-  const other = await simulatedFrame({ question: 'Should I learn the cello or the violin?', context: '', pasted: '' });
-  assert.equal(other.rejected, true);
+  assert.equal(ex.length, 4);
+  for (const e of ex) { const r = await simulatedAnswer(e); assert.ok(r && r.view && r.view.answer.length, e.id); assert.equal(r.view.removed, 0, e.id); }
+  const other = await simulatedAnswer({ question: 'Should I learn the cello or the violin?', context: '', pasted: '' });
+  assert.match(other.view.answer[0], /only answer the example questions/);
 });
 
 test('founder smoke test: comparing what you own with an alternative asks the alternative\'s price first and never re-asks a price you gave', () => {

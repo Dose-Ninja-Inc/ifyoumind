@@ -11,7 +11,7 @@
 // simulated provider and never reads the key. Responses are marked preview: 'simulated'.
 import { onCall } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
-import { assistDecisionRequest, assistEnabled, generateFrame, reserveAssist } from './assist-request';
+import { assistDecisionRequest, assistEnabled, generateAnswer, reserveAssist } from './assist-request';
 
 const apiKey = defineSecret('OPENAI_API_KEY');
 const emulator = process.env.FUNCTIONS_EMULATOR === 'true';
@@ -26,20 +26,20 @@ export function localPreviewEnabled(env: NodeJS.ProcessEnv, email: unknown, veri
 }
 
 export const ASSIST_CALLABLE_OPTIONS = {
-  secrets: emulator ? [] : [apiKey], timeoutSeconds: 20, maxInstances: 1, concurrency: 1, memory: '256MiB' as const,
+  secrets: emulator ? [] : [apiKey], timeoutSeconds: 60, maxInstances: 1, concurrency: 1, memory: '256MiB' as const,
   ...(process.env.ASSIST_AI_RUNTIME_SERVICE_ACCOUNT ? { serviceAccount: process.env.ASSIST_AI_RUNTIME_SERVICE_ACCOUNT } : {}),
 };
 
 export const assistDecision = onCall(ASSIST_CALLABLE_OPTIONS, async request => {
   if (localPreview(process.env)) {
-    const { simulatedFrame } = await import('../preview/simulated-provider');
+    const { simulatedAnswer } = await import('../preview/simulated-provider');
     const result = await assistDecisionRequest(request, {
       enabled: () => localPreviewEnabled(process.env, request.auth?.token.email, request.auth?.token.email_verified),
-      readKey: () => 'local-preview-no-key', reserve: reserveAssist, generate: inputs => simulatedFrame(inputs),
+      readKey: () => 'local-preview-no-key', reserve: reserveAssist, generate: (inputs, _key, history) => simulatedAnswer(inputs, history),
     });
     return { ...result, preview: 'simulated' };
   }
-  return assistDecisionRequest(request, { enabled: uid => assistEnabled(process.env, uid), readKey: () => apiKey.value().trim(), reserve: reserveAssist, generate: generateFrame });
+  return assistDecisionRequest(request, { enabled: uid => assistEnabled(process.env, uid), readKey: () => apiKey.value().trim(), reserve: reserveAssist, generate: generateAnswer });
 });
 
 /** Local preview only: the example questions the simulated provider understands. Verified, allowlisted callers only. */

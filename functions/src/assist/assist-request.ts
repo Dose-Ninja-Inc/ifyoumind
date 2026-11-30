@@ -5,10 +5,11 @@
 import { createHash } from 'node:crypto';
 import { getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, CallableRequest } from 'firebase-functions/v2/https';
-import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Correction, Inputs, MAX_CORRECTIONS, Validated, analyze, applyCorrections, needMoreAnalysis, requestFrame, validCorrection, validateFrame } from './decision-assistant';
+import { ASSIST_CONSENT, ASSIST_LIMITS, Answer, Correction, Inputs, MAX_CORRECTIONS, analyze, applyCorrections, validCorrection, validateFrame } from './decision-assistant';
+import { CompanionView, Turn, cleanHistory, requestCompanion } from './companion';
 
-/** About $0.0016 reserved per call; $1 a month in total. Prices follow the existing explanation estimate. */
-export const ASSIST_QUOTA = { userDay: 6, globalDay: 50, globalMonth: 600, reservedMicroUsd: 1_600, monthlyMicroUsd: 1_000_000 } as const;
+// About $0.0025 reserved per new question (a fuller answer than a frame); $1 a month in total, so at most 400 a month.
+export const ASSIST_QUOTA = { userDay: 6, globalDay: 50, globalMonth: 600, reservedMicroUsd: 2_500, monthlyMicroUsd: 1_000_000 } as const;
 
 /** The quota counters live in their own database, so the runtime account never needs access to the (default) database. */
 export const ASSIST_QUOTA_DATABASE = 'ai-assistant';
@@ -53,7 +54,7 @@ export interface AssistDeps {
   enabled: (uid: string) => boolean;
   readKey: () => string;
   reserve: (uid: string) => Promise<boolean>;
-  generate: (inputs: Inputs, key: string) => Promise<(Validated & { usage: unknown }) | { rejected: true; usage: unknown } | null>;
+  generate: (inputs: Inputs, key: string, history: Turn[]) => Promise<{ view: CompanionView; usage: unknown } | { rejected: true; usage: unknown } | null>;
 }
 const text = (v: unknown, max: number) => typeof v === 'string' && v.length <= max ? v : null;
 
@@ -68,7 +69,7 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   const d = request.data;
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw new HttpsError('invalid-argument', 'Invalid request.');
   const data = d as Record<string, unknown>;
-  const allowed = ['answers', 'consent', 'context', 'corrections', 'frame', 'pasted', 'question'];
+  const allowed = ['answers', 'consent', 'context', 'corrections', 'frame', 'history', 'pasted', 'question'];
   if (Object.keys(data).some(k => !allowed.includes(k)) || data.consent !== ASSIST_CONSENT) throw new HttpsError('invalid-argument', 'Explicit consent is required.');
   const question = text(data.question, ASSIST_LIMITS.questionChars), context = text(data.context ?? '', ASSIST_LIMITS.contextChars), pasted = text(data.pasted ?? '', ASSIST_LIMITS.pastedChars);
   if (!question || question.trim().length < 5 || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
@@ -91,10 +92,11 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   if (!key) return { state: 'unavailable' };
   if (!await deps.reserve(uid)) return { state: 'limit' };
   try {
-    const result = await deps.generate(inputs, key);
+    // Earlier turns of this conversation come from the person's own browser; nothing is stored here.
+    const result = await deps.generate(inputs, key, cleanHistory(data.history));
     if (!result) return { state: 'unavailable' };   // no raw provider content is ever returned or logged
-    if ('rejected' in result) return { state: 'ok', source: 'model', frame: null, analysis: needMoreAnalysis(), usage: result.usage };
-    return { state: 'ok', source: 'model', frame: result.frame, analysis: analyze(result, answers), usage: result.usage };
+    if ('rejected' in result) return { state: 'ok', source: 'model', answer: NEED_MORE, usage: result.usage };
+    return { state: 'ok', source: 'model', answer: result.view, usage: result.usage };
   } catch {
     return { state: 'unavailable' };
   }
@@ -110,5 +112,10 @@ function validAnswer(a: unknown): a is Answer {
   return (x.kind === 'would_use' || x.kind === 'priority') && Array.isArray(x.criteria) && x.criteria.length <= 8 && x.criteria.every(id);
 }
 
-/** The bounded provider call used when the prototype is enabled. */
-export const generateFrame = (inputs: Inputs, key: string) => requestFrame(inputs, key);
+/** The bounded provider call used when the assistant is enabled. */
+export const generateAnswer = (inputs: Inputs, key: string, history: Turn[]) => requestCompanion(inputs, history, key);
+
+/** When a reply can't be used, the person is asked for a little more rather than shown a hollow answer. */
+export const NEED_MORE: CompanionView = { route: 'answer', intent: 'other', understood: 'I couldn’t put together an answer I can stand behind from that.',
+  answer: ['Could you say a little more about what’s on your mind: what you’re weighing, what you already have, or what prompted the question?'],
+  points: [], recommendation: { verdict: null, depends_on: [] }, to_check: [], question: null, follow_ups: [], removed: 0 };

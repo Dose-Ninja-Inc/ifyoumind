@@ -372,10 +372,10 @@ test('post-evaluation blockers: habits, cancelling as ownership, and a question 
   const R = require('../lib/assist/assist-request');
   const auth = { uid: 'u1', token: { email_verified: true } }, c = byId('d13-annual-plan');
   const data = { consent: A.ASSIST_CONSENT, ...c.inputs };
-  const deps = { enabled: () => true, readKey: () => 'k', reserve: async () => true, generate: async inputs => A.parseFrameResponse(envelope({ ...clone(GOLD['d13-annual-plan']), options: [{ id: 'm', name: 'monthly plan', quote: 'The app is $8 a month', source: 'context' }, GOLD['d13-annual-plan'].options[1]] }), inputs) };
+  // (Answer-first companion: an unusable reply becomes "say a little more", never "unavailable".)
+  const deps = { enabled: () => true, readKey: () => 'k', reserve: async () => true, generate: async () => ({ rejected: true, usage: { inputTokens: 10, outputTokens: 5 } }) };
   const r = await R.assistDecisionRequest({ auth, data }, deps);
-  assert.equal(r.state, 'ok'); assert.equal(r.frame, null); assert.equal(r.analysis.route, 'clarify');
-  assert.equal(r.analysis.clarification.question, 'Tell me a bit more: what are the options you’re choosing between?');
+  assert.equal(r.state, 'ok'); assert.deepEqual(r.answer, R.NEED_MORE); assert.match(r.answer.answer[0], /say a little more/);
   assert.ok(r.usage.inputTokens > 0);
   assert.deepEqual(await R.assistDecisionRequest({ auth, data }, { ...deps, generate: async () => null }), { state: 'unavailable' });
   // The invented name itself is still rejected by grounding.

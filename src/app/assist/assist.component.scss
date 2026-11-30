@@ -61,3 +61,21 @@ td { font-weight:600; } td.unknown { color:var(--iy-muted); font-weight:400; }
 .lead { font:600 21px/1.4 var(--iy-body); margin:0; text-wrap:balance; }
 .list { margin:0; padding-left:20px; display:grid; gap:6px; }
 .told { margin:0; color:var(--iy-periwinkle); }
+// Answer-first conversation.
+.bar { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; align-items:baseline; }
+.turn { background:var(--iy-panel); border:1px solid var(--iy-line); border-radius:var(--iy-panel-radius); padding:20px; display:grid; gap:12px; min-width:0; }
+.you { margin:0; font:italic 400 20px/1.3 var(--iy-display); }
+.you .k, .ask-back .k { display:block; font:700 12px/1.4 var(--iy-body); letter-spacing:.12em; text-transform:uppercase; color:var(--iy-periwinkle); margin-bottom:4px; }
+h2.understood { font-size:17px; font-weight:500; color:var(--iy-muted); margin:0; display:block; }
+.answer { display:grid; gap:10px; } .answer p { margin:0; max-width:68ch; } .answer p.lead { font-size:20px; line-height:1.45; }
+.take { border-left:3px solid var(--iy-periwinkle); padding:2px 0 2px 14px; } .take h3 { margin-top:0; } .take p { margin:0; }
+.points { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.points li { border-top:1px solid var(--iy-line); padding-top:10px; }
+.points .kind { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-right:6px; color:var(--iy-muted); }
+.points li[data-kind="benefit"] .kind { color:var(--iy-good); } .points li[data-kind="drawback"] .kind { color:var(--iy-warn); }
+.foryou { display:block; margin-top:4px; font-size:16px; }
+.src[data-basis="your_words"] { color:var(--iy-good); } .src[data-basis="pasted_text"] { color:var(--iy-warn); } .src[data-basis="general_knowledge"] { color:var(--iy-muted); }
+.ask-back { margin:0; background:var(--iy-page); border-radius:var(--iy-radius); padding:10px 14px; }
+.follow { display:grid; gap:8px; }
+// Grid children may shrink below their content (the figures table scrolls inside its own region instead).
+main > *, .turn > * { min-width:0; }

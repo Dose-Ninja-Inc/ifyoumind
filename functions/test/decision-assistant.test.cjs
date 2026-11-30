@@ -165,7 +165,7 @@ test('provider responses that are not a clean frame are refused, never shown', a
 test('access: verified sign-in, explicit consent, enrollment, quota; follow-ups never call the model', async () => {
   let generated = 0;
   const deps = { enabled: () => true, readKey: () => 'k', reserve: async () => true,
-    generate: async inputs => { generated++; return { ...A.validateFrame(clone(S.membership.frame), inputs), usage: {} }; } };
+    generate: async () => { generated++; return { view: R.NEED_MORE, usage: {} }; } };
   const auth = { uid: 'u1', token: { email_verified: true } };
   const data = { consent: A.ASSIST_CONSENT, ...S.membership.inputs };
   await assert.rejects(R.assistDecisionRequest({ data }, deps), /Sign in/);
@@ -177,8 +177,9 @@ test('access: verified sign-in, explicit consent, enrollment, quota; follow-ups 
   assert.deepEqual(await R.assistDecisionRequest({ auth, data }, { ...deps, reserve: async () => false }), { state: 'limit' });
   assert.deepEqual(await R.assistDecisionRequest({ auth, data }, { ...deps, generate: async () => null }), { state: 'unavailable' });
   assert.equal(generated, 0);
-  const first = await R.assistDecisionRequest({ auth, data }, deps);
-  assert.equal(first.state, 'ok'); assert.equal(generated, 1);
+  assert.equal((await R.assistDecisionRequest({ auth, data }, deps)).state, 'ok'); assert.equal(generated, 1);
+  // The frame follow-up path (supporting comparison) never calls the model.
+  const first = { frame: A.validateFrame(clone(S.membership.frame), S.membership.inputs).frame };
   const next = await R.assistDecisionRequest({ auth, data: { ...data, frame: first.frame, answers: S.membership.answers } }, deps);
   assert.equal(next.source, 'previous-frame'); assert.equal(generated, 1);
   assert.equal(next.analysis.incremental.extraCostPerYear, 1500);

@@ -22,47 +22,46 @@ async function founder() {
 }
 const examples = async token => (await callable('assistPreviewExamples', {}, token)).result.examples;
 
-test('end to end: read, correct, answer, revise — one model call per question, none for answers or corrections', async () => {
+test('end to end: ask, get an answer-first reply, follow up with context; every question counts; nothing typed is stored', async () => {
   await db.recursiveDelete(db.collection('internalDecisionAssistant'));
   const f = await founder();
   const ex = await examples(f.idToken);
-  assert.equal(ex.length, 8);
-  const yoga = ex.find(e => e.id === 'b5-per-use-no-usage'), inputs = { question: yoga.question, context: yoga.context, pasted: yoga.pasted };
+  assert.equal(ex.length, 4);
+  const up = ex.find(e => e.id === 'explain-upgrade'), inputs = { question: up.question, context: up.context, pasted: up.pasted };
   // No consent: refused before anything happens.
   assert.equal((await callable('assistDecision', inputs, f.idToken)).error, 'INVALID_ARGUMENT');
   const first = (await callable('assistDecision', { consent: CONSENT, ...inputs }, f.idToken)).result;
-  assert.equal(first.state, 'ok'); assert.equal(first.preview, 'simulated'); assert.equal(first.analysis.clarification.kind, 'usage');
-  const answer = { kind: 'usage', option: first.analysis.clarification.option, amount: 6, period: 'month' };
-  const next = (await callable('assistDecision', { consent: CONSENT, ...inputs, frame: first.frame, answers: [answer] }, f.idToken)).result;
-  assert.equal(next.analysis.conclusion[0], 'On cost, yoga drop-in is about $360 a year cheaper than monthly membership.');
-  const corrected = (await callable('assistDecision', { consent: CONSENT, ...inputs, frame: first.frame, answers: [answer], corrections: [{ field: 'current', option: 'member' }, { field: 'kind', value: 'add_or_switch' }, { field: 'intent', value: 'replace' }] }, f.idToken)).result;
-  assert.equal(corrected.corrected.kind, 'add_or_switch'); assert.equal(corrected.corrected.current, 'member'); assert.deepEqual(corrected.refusedCorrections, []);
-  assert.match(corrected.analysis.conclusion.join(' '), /Replacing monthly membership with yoga drop-in would save about \$360 a year/);
-  // Only one reservation was taken (the first reading); answers and corrections are free.
+  assert.equal(first.state, 'ok'); assert.equal(first.preview, 'simulated');
+  assert.ok(first.answer.answer.length >= 2 && first.answer.points.length && first.answer.recommendation.verdict);
+  assert.ok(first.answer.points.every(p => ['your_words', 'pasted_text', 'general_knowledge'].includes(p.basis)));
+  // Personal circumstances: the add-on question keeps what the person already pays, from their own words, with a computed table.
+  const add = ex.find(e => e.id === 'add-on-top');
+  const a = (await callable('assistDecision', { consent: CONSENT, question: add.question, context: add.context, pasted: add.pasted }, f.idToken)).result;
+  assert.ok(a.answer.points.some(p => p.basis === 'your_words' && p.quote.includes('$595')));
+  assert.equal(a.answer.comparison.table[0].cells.elite.value, 595);
+  // A follow-up carries the earlier turn (from the browser) and is a new question.
+  const fu = (await callable('assistDecision', { consent: CONSENT, question: 'What would I notice day to day?', context: '', pasted: '',
+    history: [{ question: up.question, understood: first.answer.understood }] }, f.idToken)).result;
+  assert.equal(fu.state, 'ok');
   const user = (await db.collection('internalDecisionAssistant').get()).docs.filter(d => d.id.startsWith('user-'));
-  assert.equal(user.length, 1); assert.equal(user[0].data().count, 1);
-  // Nothing the person typed is stored: only counters under a hashed uid.
+  assert.equal(user.length, 1); assert.equal(user[0].data().count, 3);
   const stored = JSON.stringify((await db.collection('internalDecisionAssistant').get()).docs.map(d => [d.id, d.data()]));
-  for (const t of [yoga.question, yoga.context, 'yoga', f.uid, f.email].filter(Boolean)) assert.equal(stored.includes(t), false, t);
-  // A question the simulated model doesn't know: one question back, not "unavailable".
-  const other = (await callable('assistDecision', { consent: CONSENT, question: 'Should I learn the cello or the violin?', context: '', pasted: '' }, f.idToken)).result;
-  assert.equal(other.state, 'ok'); assert.equal(other.analysis.route, 'clarify'); assert.equal(other.frame, null);
-  // A legal question is routed to a professional.
-  const legal = ex.find(e => e.id === 'b13-legal');
-  const routed = (await callable('assistDecision', { consent: CONSENT, question: legal.question, context: legal.context, pasted: legal.pasted }, f.idToken)).result;
-  assert.equal(routed.analysis.route, 'professional');
+  for (const t of [up.question, add.context, 'MacBook', '595', f.uid, f.email]) assert.equal(stored.includes(t), false, t);
+  // A legal question is routed, not answered.
+  const legal = (await callable('assistDecision', { consent: CONSENT, question: 'Should I sign this employment contract without a lawyer?', context: '', pasted: '' }, f.idToken)).result;
+  assert.equal(legal.state, 'ok'); assert.ok(legal.answer.answer.length);   // simulated model: honest "example questions only" reply
 });
 
-test('limits: six new questions per person per day, then "limit"; follow-ups keep working', async () => {
+test('limits: six questions per person per day (follow-ups included), then "limit"', async () => {
   await db.recursiveDelete(db.collection('internalDecisionAssistant'));
   const f = await founder(), ex = await examples(f.idToken), e = ex[1], inputs = { question: e.question, context: e.context, pasted: e.pasted };
   let last;
   for (let i = 0; i < 6; i++) { last = (await callable('assistDecision', { consent: CONSENT, ...inputs }, f.idToken)).result; assert.equal(last.state, 'ok', String(i)); }
   assert.deepEqual((await callable('assistDecision', { consent: CONSENT, ...inputs }, f.idToken)).result, { state: 'limit', preview: 'simulated' });
-  const follow = (await callable('assistDecision', { consent: CONSENT, ...inputs, frame: last.frame, corrections: [{ field: 'intent', value: 'keep' }] }, f.idToken)).result;
-  assert.equal(follow.state, 'ok');
+  // Follow-ups are new questions too, so they are also limited.
+  assert.deepEqual((await callable('assistDecision', { consent: CONSENT, ...inputs, history: [{ question: inputs.question, understood: last.answer.understood }] }, f.idToken)).result, { state: 'limit', preview: 'simulated' });
   const g = (await db.doc('internalDecisionAssistant/global').get()).data();
-  assert.equal(g.dayCount, 6); assert.equal(g.reservedMicroUsd, 6 * 1600);
+  assert.equal(g.dayCount, 6); assert.equal(g.reservedMicroUsd, 6 * 2500);
 });
 
 test('access: signed out, unverified and non-allowlisted accounts get nothing', async () => {
