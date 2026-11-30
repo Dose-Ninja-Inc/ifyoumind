@@ -1,5 +1,7 @@
 # ifYouMind — Agent continuity and current handoff
 
+> **Latest fast restart (2026-11-30):** [Codex / Claude handoff — live release, branches, verified founder feedback, open issues, next actions](agents/CODEX_HANDOFF_2026-11-30.md). This dated checkpoint supersedes older state assertions below; historical evidence remains for reference. **Do not interpret this continuity document as deployment permission.**
+
 **Owner:** Founder | **Repository:** `alwat83/ifyoumind` | **Website:** https://ifyoumind.com
 **Snapshot date:** 2026-11-29 (America/Los_Angeles) | **Status:** living handoff, not a release authorization
 
