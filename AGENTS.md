@@ -1,5 +1,7 @@
 # ifYouMind — Agent Instructions
 
+> **Current founder directive — November30:** Codex is the exclusive future engineering owner; historical Claude work stays attributed. This branch is only the [visual release candidate](docs/product/decision-assistant/visual-release-20261130/REVIEW.md), not the full offline foundations. Continue broader Decision Intelligence2.0 work and shared handoff via [PR161](https://github.com/alwat83/ifyoumind/pull/161). No merge/deploy, IAM, paid research/evaluation, spending-cap, billing or public-access change is authorized.
+
 ## Scope and identity
 This file applies ONLY to the **ifYouMind** repository `alwat83/ifyoumind` and website `ifyoumind.com`.
 **Never confuse ifYouMind with Dose Ninja.** They have separate codebases, product plans, credentials, Notion spaces, release histories and agent attribution.
