@@ -173,3 +173,69 @@ test('generality (simulated replies): four unrelated questions produce full answ
     assert.deepEqual(C.unknownMoney(all, [e.question, e.context, e.pasted].join(' ')), [], e.id);
   }
 });
+
+// ---------- who is asking whom (issue #157) ----------
+// The conversation reported by the founder: Elite already held at a grandfathered $595 a year, considering adding
+// SELECT, and the assistant's price question coming back as if the person had asked it.
+const FC = q('Is SELECT worth adding if I already have FoundersCard Elite?', 'I have FoundersCard Elite at a grandfathered rate of $595 a year.');
+const PRICE = 'What Select price were you quoted?';
+
+test('FoundersCard: the assistant\'s price question is never offered as something the person asks', () => {
+  for (const question of [PRICE, null]) {   // whether or not the model also put it in the right place
+    const v = C.inspectCompanion(reply({ intent: 'recommend', question, follow_ups: [PRICE, 'Should I switch to SELECT instead of adding it?'] }), FC);
+    assert.equal(v.question, PRICE);
+    assert.deepEqual(v.follow_ups, ['Should I switch to SELECT instead of adding it?']);
+  }
+});
+
+test('questions aimed at the person are told apart from messages the person would send', () => {
+  for (const s of [PRICE, 'How often do you travel for work?', 'Do you already use the hotel benefits?', 'Which of your benefits matter most?', 'Have you been quoted a price?', 'Can you tell me your SELECT quote?', 'Tell me what you pay now.'])
+    assert.equal(C.asksThePerson(s), true, s);
+  for (const s of ['Should I switch to SELECT instead?', 'How do I work out which benefits I use?', 'Can you compare the two for me?', 'What would you do in my position?', 'Would you keep Elite?', 'Do you think it is worth it?', 'Is it worth waiting?'])
+    assert.equal(C.asksThePerson(s), false, s);
+  // The reverse slip: a question in the person's voice is not something to ask them to answer.
+  assert.deepEqual(C.directQuestions('Should I keep my Elite rate?', []), { question: null, follow_ups: ['Should I keep my Elite rate?'] });
+});
+
+test('FoundersCard: answering keeps the decision, tells the model it is an answer, and does not ask again', () => {
+  const history = C.cleanHistory([{ question: FC.question, understood: 'Adding SELECT on top of Elite at $595 a year.', asked: PRICE, told: 'Add only for benefits you would use.', replying: true }]);
+  const answer = { ...FC, question: 'About $300 a year' };
+  const sent = JSON.parse(JSON.parse(C.companionRequestBody(answer, history)).input);
+  assert.equal(sent.ANSWERING, PRICE); assert.equal(sent.QUESTION, 'About $300 a year'); assert.equal(sent.CONTEXT, FC.context);
+  assert.equal(sent.EARLIER[0].question, FC.question); assert.equal('replying' in sent.EARLIER[0], false);
+  const v = C.inspectCompanion(reply({ answer: ['Adding it costs $300 a year on top of your $595.'], question: 'What SELECT price were you quoted?', follow_ups: [PRICE, FC.question, 'How do I value the benefits I would use?'] }), answer, history);
+  assert.deepEqual(v.answer, ['Adding it costs $300 a year on top of your $595.']);   // both figures are the person's own
+  assert.equal(v.question, null);
+  assert.deepEqual(v.follow_ups, ['How do I value the benefits I would use?']);
+  // "I don't know" is also an answer: the same question isn't put back.
+  assert.equal(C.inspectCompanion(reply({ question: PRICE }), { ...FC, question: 'I don’t know.' }, history).question, null);
+  // An ordinary follow-up is not marked as an answer.
+  assert.equal('ANSWERING' in JSON.parse(JSON.parse(C.companionRequestBody(answer, C.cleanHistory([{ question: 'q', understood: 'u', asked: PRICE }]))).input), false);
+});
+
+test('instructions: both directions are defined, the companion leads, and a one-character answer is accepted', async () => {
+  const body = JSON.parse(C.companionRequestBody(FC));
+  for (const rule of [/question: YOU ask THE PERSON/, /follow_ups: what THE PERSON might ask YOU/, /Lead the investigation/, /Never reply only that they have not told you/, /Do not restate facts already established/, /Never ask again/])
+    assert.match(body.instructions, rule);
+  assert.match(C.COMPANION_SCHEMA.properties.follow_ups.description, /THE PERSON could send to YOU/);
+  assert.match(C.COMPANION_SCHEMA.properties.question.description, /asking THE PERSON/);
+  assert.doesNotMatch(body.instructions + JSON.stringify(C.COMPANION_SCHEMA), /FoundersCard|SELECT/);   // general rules only
+  const deps = { enabled: () => true, readKey: () => 'k', reserve: async () => true, generate: async () => ({ view: R.NEED_MORE, usage: {} }) };
+  const call = history => R.assistDecisionRequest({ auth: { uid: 'u1', token: { email_verified: true } }, data: { consent: 'decision-assistant-v1', question: '3', context: '', pasted: '', history } }, deps);
+  assert.equal((await call([{ question: 'q', understood: 'u', asked: 'How many trips a year?', replying: true }])).state, 'ok');
+  await assert.rejects(call([{ question: 'q', understood: 'u', asked: 'How many trips a year?' }]));
+});
+
+test('a price given in an earlier answer still reaches the comparison; the assistant\'s own words never do', () => {
+  const history = [{ question: 'SELECT was quoted to me at $300 a year', understood: 'u', answered: PRICE }, { question: 'go on', understood: 'u', told: 'Gold costs $999 a year' }];
+  const frame = evidence => ({ kind: 'add_or_switch', unsupported_reason: null, intent: 'add', current: 'elite', current_quote: 'I have FoundersCard Elite', current_basis: 'owns', claim_quote: null,
+    options: [{ id: 'elite', name: 'FoundersCard Elite', quote: 'I have FoundersCard Elite', source: 'context' }, { id: 'sel', name: 'SELECT', quote: 'SELECT', source: 'question' }],
+    personal_facts: [], preferences: [], criteria: [{ id: 'fee', name: 'Annual fee', kind: 'cost', better: 'lower' }], usage: [], evidence });
+  const owned = { option: 'elite', criterion: 'fee', status: 'value', value: 595, unit: 'USD', per: 'year', quote: 'grandfathered rate of $595 a year', source: 'context' };
+  const added = { option: 'sel', criterion: 'fee', status: 'value', value: 300, unit: 'USD', per: 'year', quote: 'SELECT was quoted to me at $300 a year', source: 'question' };
+  const now = { ...FC, question: 'So is SELECT worth it?' };
+  const cells = C.inspectCompanion(reply({ frame: frame([owned, added]) }), now, history).comparison.table[0].cells;
+  assert.deepEqual([cells.elite.value, cells.sel.value], [595, 300]);
+  const invented = { ...added, value: 999, quote: 'Gold costs $999 a year' };
+  assert.notEqual(C.inspectCompanion(reply({ frame: frame([owned, invented]) }), now, history).comparison?.table[0].cells.sel.value, 999);
+});

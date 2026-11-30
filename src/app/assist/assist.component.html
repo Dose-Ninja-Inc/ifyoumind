@@ -44,7 +44,7 @@
 
     @for (e of entries; track $index; let last = $last; let i = $index) {
       <article class="turn" [attr.aria-labelledby]="'t' + i">
-        <p class="you"><span class="k">You asked</span>{{ e.question }}</p>
+        <p class="you"><span class="k">{{ e.answered ? 'You answered' : 'You asked' }}</span>@if (e.answered) { <span class="to">{{ e.answered }}</span> }{{ e.question }}</p>
         <h2 [id]="'t' + i" tabindex="-1" #turnHeading class="understood">{{ e.view.understood }}</h2>
 
         @if (e.view.refusal) {
@@ -99,9 +99,17 @@
           @if (e.view.removed) { <p class="muted small">I left out {{ e.view.removed }} statement{{ e.view.removed === 1 ? '' : 's' }} I couldn’t stand behind, for example a price you didn’t give me.</p> }
           <p class="muted small">I haven’t looked anything up. General knowledge may be out of date, so check current details before deciding.</p>
 
-          @if (last && e.view.question) { <p class="ask-back"><span class="k">One thing that would help</span>{{ e.view.question }}</p> }
+          @if (last && e.view.question) {
+            <form class="ask-back" (submit)="$event.preventDefault(); answerQuestion()">
+              <label for="reply"><span class="k">A question for you</span>{{ e.view.question }}</label>
+              <textarea id="reply" rows="2" maxlength="500" [value]="reply" (input)="reply = $any($event.target).value; replyError = ''" placeholder="Your answer" [attr.aria-invalid]="replyError ? 'true' : null" aria-describedby="reply-error"></textarea>
+              <p id="reply-error" class="error" role="alert">{{ replyError }}</p>
+              <div class="chips"><button class="primary" type="submit" [disabled]="working">Send answer</button><button class="link" type="button" [disabled]="working" (click)="answerQuestion('I don’t know.')">I don’t know</button></div>
+            </form>
+          }
           @if (last && e.view.follow_ups.length) {
-            <div class="chips" role="group" aria-label="Suggested follow-ups">@for (f of e.view.follow_ups; track $index) { <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(f)">{{ f }}</button> }</div>
+            <p class="muted small" [id]="'next' + i">You could ask me:</p>
+            <div class="chips" role="group" [attr.aria-labelledby]="'next' + i">@for (f of e.view.follow_ups; track $index) { <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(f)">{{ f }}</button> }</div>
           }
         }
       </article>
