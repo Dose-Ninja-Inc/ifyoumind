@@ -1,5 +1,12 @@
 # ifYouMind — Zero-to-One Launch Command Center
 
+## November 30, 2026 — Decision usefulness before expansion
+
+[Codex continuation](../agent-handoff/CURRENT_STATUS.md) verified the founder-only release and prepared a [bounded research proposal](../product/decision-assistant/RESEARCH_DESIGN.md), without provider calls, product changes or distribution. Founder observations identify an actual current-fact gap (memberships and tax); no conversion or retention improvement measured. No new scoped commercial/visitor records were queried; all scoreboard values and unknowns remain unchanged. Engineering QA is excluded from traction.
+
+Next opportunities ranked: (1) complete the existing #157 founder conversation acceptance—direct observed friction, low effort/cost, immediate learning; (2) reconcile the already-approved visual draft with that conversation—less reading, modest local effort, comprehension benefit unproven; (3) approve and evaluate a tightly bounded research slice only after consent/cost review—strong relevance to observed questions, higher integrity/operational risk. No new outreach or spend is authorized. Recommended next independent coding assignment is PR156 reconciliation, while research implementation waits for its separate gate.
+
+
 ## November 23, 2026 — GA4 local correction prepared after verified rollback
 
 [Draft corrective PR130](https://github.com/alwat83/ifyoumind/pull/130) is stacked on PR129; no master merge or analytics deployment.
