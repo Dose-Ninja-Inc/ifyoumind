@@ -1,5 +1,10 @@
 # ifYouMind — Master Project Record and Roadmap
 
+## November30 — Permanent conversation-first judgment direction
+
+The founder makes natural conversation and informed opinion the primary product: understand circumstances, recommend with reasons, challenge unsupported premises, calibrate uncertainty and preserve autonomy. Data/research/calculations/visuals support judgment. [Architecture inspection, smallest prompt-only implementation and acceptance limits](docs/product/decision-assistant/CONVERSATION_JUDGMENT.md). Existing companion architecture reused; no rewrite, provider activation or production release. Build/18 focused tests pass; meaningful behavior remains unverified until an authorized real conversation.
+
+
 ## November30 — Decision Intelligence2.0 offline implementation
 
 [Founder directive](docs/agents/DECISION_INTELLIGENCE_2026-11-30.md) authorizes Codex implementation/testing/release preparation. [Implementation and independent release decisions](docs/product/decision-assistant/IMPLEMENTATION_20261130.md) reconcile existing visual work with the conversation fix, add exact arithmetic reused by charts and offline evidence/research contracts. Tax component references stay explicitly incomplete and methodology-unapproved; no personal tax totals or external research activated. Security, budget, public access, Business/billing and production gates remain. Exact current source/test status stays in the shared checkpoint rather than another roadmap. Development PR161 is separate from master-based visual-only PR162 d80eb9a5:19 selected local checks/753 tests passed,15 skipped; overall native PARTIAL and no production approval.

@@ -1,5 +1,11 @@
 # ifYouMind — Current development status
 
+## November30 — Conversation-first judgment prompt candidate (development only)
+
+New permanent founder direction: informed, reasoned opinions and recommendations, respectful challenge, conversational context/clarification, calibrated uncertainty and autonomy. Existing one-call companion/schema already supports this; [inspection/minimal change/acceptance](../product/decision-assistant/CONVERSATION_JUDGMENT.md). PR161 branch has a prompt-only refinement in `functions/src/assist/companion.ts`: explicit judgment/challenge and optional support sections, short answer by default. No parser/schema/history/UI/limits change; PR162 d80eb9a5 stays frozen.
+
+Fresh Functions build +18 companion tests PASS; no full-suite rerun, paid model call, human acceptance or production action. Earlier production/visual observations below are reused, not reverified or claimed to qualify the new prompt. GO for prompt review only; NO-GO behavior/production claims without focused real-model evidence and existing authorization. #157/#153 remain open. One recommended next action: separately authorize a small founder-only judgment/context behavior check.
+
 ## November30 — Decision Intelligence2.0 committed; visual candidate verified locally
 
 OpenAI/Codex exclusively. [Development PR161](https://github.com/alwat83/ifyoumind/pull/161) on `codex/decision-intelligence-20261130`, implementation5565616269a19fb41fe54344700f1e73bbd4aea5 plus checkpoint/test-isolation follow-up. [Visual-only draft PR162](https://github.com/alwat83/ifyoumind/pull/162) is separate, master-based exact **d80eb9a55f698b8d31cda4bd77d799c1f04c0fbd**, base7dc77b6f; not merged/deployed. Both preserve all prior Claude work.
