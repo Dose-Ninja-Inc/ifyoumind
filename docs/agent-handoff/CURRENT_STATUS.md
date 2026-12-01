@@ -1,5 +1,11 @@
 # ifYouMind — Current development status
 
+## December1 — Evaluation credential repair PASS; unpaid preflight only
+
+[Exact repair and readiness](../product/decision-assistant/EVAL_1_CREDENTIAL_PREFLIGHT.md), [single preflight receipt](../product/decision-assistant/EVAL_1_CREDENTIAL_PREFLIGHT.json). Evaluation-only runner now reuses existing Firebase CLI token for Auth and explicit GoogleAuth on the default named Firestore client; no new credentials/IAM or product changes. One unpaid run13:21UTC passed existing verified/enrolled identity, named `ai-assistant` quota reads, same client as reserveAssist and unchanged ten-turn quota projection. 0 provider/secret/reservation/write/spend. Original failed receipt and source5249038c/cases unchanged. No app tests or architecture rerun; syntax/frozen compile/case equality/diff checked.
+
+**READY for separately authorized resumption; paid run NOT RESUMED.** Headroom must be rechecked and atomically reserved at execution. Key/API/model behavior remains untested; no intelligence claim. Next three: review exact repair/receipt; separately authorize original evaluation resumption; run original cases once under unchanged controls and stop. No production configuration, deployment, IAM, budget, billing or public access changes. PR161/Notion synchronized at final exact commit.
+
 ## December1 — Authorized real evaluation 1 STOPPED before model calls
 
 Founder authorized the documented run. [Actual failed-run report](../product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESULTS.md), [untouched ledger](../product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESULTS.json). Frozen application source5249038c unchanged. Evaluation runner authenticated existing enrolled/verified founder, then local Firestore initialization rejected its custom OAuth adapter (SDK requires compatible ADC/certificate). **Runner setup failure; quota headroom UNKNOWN.** No model request/retry/token/tool/secret retrieval/quota read or reservation; modeled charges$0. All five journeys and ten turns NOT RUN. No actual conversation or intelligence score exists. Stopped immediately under approved fail-closed rule; no alternate credential/identity or retry.

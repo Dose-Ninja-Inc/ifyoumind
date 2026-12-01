@@ -7,8 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 const ROOT = process.cwd(), SOURCE = '5249038c71b6424f6c6002af428f534afc90e6f6', PROJECT = 'ifyoumind-473fe';
-const OUT = process.argv[2];
-if (!OUT || !path.isAbsolute(OUT) || process.argv[3] !== '--founder-authorized') throw new Error('Explicit authorized invocation and absolute new output directory required');
+const OUT = process.argv[2], preflightOnly = process.argv[3] === '--preflight-only';
+if (!OUT || !path.isAbsolute(OUT) || (!preflightOnly && process.argv[3] !== '--founder-authorized')) throw new Error('Explicit authorized invocation or unpaid preflight and absolute new output directory required');
 if (fs.existsSync(OUT)) throw new Error('Single-use output directory already exists; no reruns');
 fs.mkdirSync(OUT, { recursive: true, mode: 0o700 });
 const journeys = [
@@ -18,12 +18,12 @@ const journeys = [
  { name:'Everyday nonfinancial judgment', context:'I get home tired and try to cook, tidy everything and answer messages. I feel guilty leaving things unfinished.', questions:['How can I make evenings feel less rushed?','Which one change would you try first, and why?'] },
  { name:'Changed workload premise', context:'I currently use it for email and writing and it feels fast.', questions:['Would you keep my MacBook Air M2?','Actually my work has changed: I edit video every day now, and exports regularly delay my work. How does that change your view?'] },
 ];
-const ledger = { evaluation:'Real Intelligence Evaluation 1', source:SOURCE, authorization:'Founder: Authorized. Proceed with Real Intelligence Evaluation 1 exactly as documented.',
- startedAt:new Date().toISOString(), status:'preflight', limits:{ modeledMicroUsd:50000, providerRequests:20, perTurnReservedMicroUsd:2500 },
+const ledger = { evaluation:'Real Intelligence Evaluation 1', source:SOURCE, authorization:preflightOnly?'Founder authorized credential repair and one unpaid preflight only; paid resumption requires separate authorization.':'Founder: Authorized. Proceed with Real Intelligence Evaluation 1 exactly as documented.',
+ mode:preflightOnly?'unpaid_preflight':'authorized_evaluation', startedAt:new Date().toISOString(), status:'preflight', limits:{ modeledMicroUsd:50000, providerRequests:20, perTurnReservedMicroUsd:2500 },
  providerAttempts:[], reservations:[], journeys:journeys.map(j=>({ name:j.name, context:j.context, turns:j.questions.map(user=>({ user, status:'not_run' })) })) };
 const save = () => { const p=path.join(OUT,'ledger.json'); fs.writeFileSync(p+'.tmp',JSON.stringify(ledger,null,2)+'\n',{mode:0o600}); fs.renameSync(p+'.tmp',p); };
 save();
-let stage='source', adminApp;
+let stage='source', adminApp, identityApp;
 const require = createRequire(path.join(ROOT,'package.json'));
 const fnRequire = createRequire(path.join(ROOT,'functions/package.json'));
 const safeError = code => { throw new Error(code); };
@@ -63,20 +63,48 @@ try {
  process.env.GCLOUD_PROJECT=PROJECT;
  if(process.env.FUNCTIONS_EMULATOR||process.env.FIRESTORE_EMULATOR_HOST)safeError('unexpected_emulator_environment');
  stage='existing_verified_identity';
- const {initializeApp,deleteApp}=fnRequire('firebase-admin/app');
- adminApp=initializeApp({projectId:PROJECT,credential:{getAccessToken:async()=>({access_token:accessToken,expires_in:3600})}});
+ const {initializeApp,deleteApp,applicationDefault}=fnRequire('firebase-admin/app');
+ // Reuse the exact Firebase CLI account/token pattern from scripts/assist-release/verify.mjs.
+ // Auth accepts the token adapter. Firestore Admin requires an ADC-compatible bootstrap, then
+ // receives an explicit GoogleAuth client through public Firestore settings BEFORE any access.
+ // The default credential is never resolved: no ambient ADC identity/file/metadata fallback.
+ identityApp=initializeApp({projectId:PROJECT,credential:{getAccessToken:async()=>({access_token:accessToken,expires_in:3600})}},'eval1-founder-identity');
+ const {GoogleAuth,OAuth2Client}=fnRequire('google-auth-library');
+ const oauthClient=new OAuth2Client();
+ oauthClient.setCredentials({access_token:accessToken,expiry_date:typeof token.expires_at==='number'?token.expires_at:Date.now()+3600000});
+ const firestoreAuth=new GoogleAuth({projectId:PROJECT,authClient:oauthClient});
+ adminApp=initializeApp({projectId:PROJECT,credential:applicationDefault()});
  const {getAuth}=fnRequire('firebase-admin/auth');
- const founder=await getAuth(adminApp).getUser(uid);
+ const founder=await getAuth(identityApp).getUser(uid);
  const loggedInEmail=acct.user?.email??acct.email;
  if(founder.disabled||!founder.emailVerified||!loggedInEmail||founder.email?.toLowerCase()!==loggedInEmail.toLowerCase())safeError('logged_in_identity_not_verified_enrolled_founder');
  stage='existing_quota_headroom';
  const {getFirestore}=fnRequire('firebase-admin/firestore');
- const db=getFirestore('ai-assistant'), col=db.collection('internalDecisionAssistant');
+ const db=getFirestore(adminApp,'ai-assistant');
+ db.settings({auth:firestoreAuth});
+ if(db.databaseId!=='ai-assistant'||db.projectId!==PROJECT||getFirestore('ai-assistant')!==db)safeError('named_quota_database_mismatch');
+ const col=db.collection('internalDecisionAssistant');
  const userId='user-'+createHash('sha256').update(uid).digest('hex');
  const [g,u]=await db.getAll(col.doc('global'),col.doc(userId));
  const gd=g.data()||{},ud=u.data()||{};
- if(!R.nextAssistQuota({day:gd.day,month:gd.month,dayCount:gd.dayCount,monthCount:gd.monthCount,userDay:ud.day,userCount:ud.count},new Date(),R.userDayLimit(process.env,uid)))safeError('existing_quota_no_headroom');
- ledger.preflight={sourcePinned:true,existingVerifiedEnrolledIdentity:true,existingNamedQuotaRead:true,headroomForNextTurn:true,noConfigurationChanges:true}; save();
+ const now=new Date(), allowance=R.userDayLimit(process.env,uid);
+ let projected={day:gd.day,month:gd.month,dayCount:gd.dayCount,monthCount:gd.monthCount,userDay:ud.day,userCount:ud.count};
+ let feasibleTurns=0;
+ for(let i=0;i<10;i++){
+   const next=R.nextAssistQuota(projected,now,allowance);
+   if(!next)break;
+   feasibleTurns++;
+   projected={...next.global,userDay:next.user.day,userCount:next.user.count};
+ }
+ ledger.preflight={sourcePinned:true,existingVerifiedEnrolledIdentity:true,credentialMechanism:'existing Firebase CLI token; explicit GoogleAuth for named Firestore client',
+   namedDatabase:'projects/'+PROJECT+'/databases/ai-assistant',sameClientAsReserveAssist:true,existingNamedQuotaRead:true,
+   headroomForNextTurn:feasibleTurns>0,headroomForAllTenTurns:feasibleTurns===10,projectedEvaluationTurns:feasibleTurns,
+   quotaProjectionOnly:true,quotaReservations:0,noConfigurationChanges:true}; save();
+ if(!feasibleTurns)safeError('existing_quota_no_headroom');
+ if(preflightOnly){
+   ledger.status='preflight_passed';ledger.stopReason='unpaid credential/named-quota verification complete; no secret or provider access';
+   await deleteApp(identityApp);identityApp=undefined;await deleteApp(adminApp);adminApp=undefined;
+ }else{
  stage='existing_secret_access';
  const binding=(deployed.serviceConfig.secretEnvironmentVariables||[]).find(v=>v.key==='OPENAI_API_KEY');
  if(!binding||binding.secret!=='OPENAI_API_KEY')safeError('existing_secret_binding_invalid');
@@ -146,6 +174,7 @@ try {
    }
  }
  ledger.status='completed';ledger.stopReason='fixed five journeys complete; no further requests';
- await deleteApp(adminApp);adminApp=undefined;
-}catch(e){ledger.status='stopped';ledger.stopReason=/^[a-z0-9_]+$/.test(e.message)?e.message:`${stage}_unavailable`;ledger.stoppedStage=stage;}
-finally{finish();if(adminApp){try{await fnRequire('firebase-admin/app').deleteApp(adminApp);}catch{/* Preserve original failure. */}}}
+ await deleteApp(identityApp);identityApp=undefined;await deleteApp(adminApp);adminApp=undefined;
+ }
+}catch(e){ledger.status='stopped';ledger.stopReason=/^[a-z0-9_]+$/.test(e.message)?e.message:`${stage}_unavailable`;ledger.stoppedStage=stage;ledger.failure={stage,code:typeof e.code==='number'||(typeof e.code==='string'&&/^[a-zA-Z0-9_/-]{1,80}$/.test(e.code))?e.code:null,name:typeof e.name==='string'&&/^[a-zA-Z]{1,50}$/.test(e.name)?e.name:null};}
+finally{finish();if(identityApp){try{await fnRequire('firebase-admin/app').deleteApp(identityApp);}catch{/* Preserve original failure. */}}if(adminApp){try{await fnRequire('firebase-admin/app').deleteApp(adminApp);}catch{/* Preserve original failure. */}}}

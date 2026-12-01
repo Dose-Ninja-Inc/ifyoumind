@@ -1,5 +1,7 @@
 # ifYouMind — Agent continuity and current handoff
 
+> **Evaluation credential repair / one unpaid preflight PASS:** [Readiness receipt](product/decision-assistant/EVAL_1_CREDENTIAL_PREFLIGHT.md). Existing CLI identity works for Auth and named ai-assistant reads; unchanged quota projection supports ten turns. Source5249038c/cases/failed receipt preserved. Zero model calls/reservations/writes. Paid evaluation NOT RESUMED; separate authorization required.
+
 > **Authorized real evaluation 1 stopped in preflight:** [Actual report](product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESULTS.md). Source5249038c unchanged. Runner used an unsupported Firestore credential adapter; quota headroom unknown. Zero model calls/charges/reservations; all five conversations NOT RUN. No intelligence claim, product change or automatic retry.
 
 > **Real evaluation 1 pending authorization:** [Exact approval package](product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_PLAN.md). Frozen source5249038c; five synthetic two-turn journeys; max20 requests/$0.05 with stricter unchanged quotas. NOT RUN; no model-quality claim or implementation change.
