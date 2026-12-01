@@ -1,5 +1,9 @@
 # ifYouMind — Zero-to-One Launch Command Center
 
+## December1 — First real native-conversation evidence; no customer outcome
+
+[One authorized real evaluation](../product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.md) returned all10synthetic turns/14Luna calls at modeled$0.001997 (not invoice), while existing quotas reserved$0.025. Natural qualitative advice is promising; corrected arithmetic failed due source-grounding errors. This is engineering evidence, not genuine visitor/customer activity, validated demand, conversion or retention. Launch/revenue scoreboard and unknowns unchanged. Ranked next opportunities: (1) narrow observed tool-provenance failure fix—direct evidence, modest scope, rapid measurable correctness, no extra provider spend authorized; (2) founder transcript/usefulness review—immediate product learning, no new paid call; (3) later cited research—relevant current-fact limits, separate consent/source/cost gates and higher risk. No distribution/release/spending expansion inferred; stopped after evaluation.
+
 ## December1 — Local native milestone; business outcomes unmeasured
 
 [Milestone checkpoint](../product/decision-assistant/NATIVE_MILESTONE_1.md) implements broader conversation and optional grounded arithmetic locally, motivated by founder-observed usefulness friction. All model replies remain simulated. No new visitor/customer/revenue or cost records queried; scoreboard/unknowns unchanged. Next opportunities ranked: (1) separately approved small real-model usefulness check—direct observed need, low bounded effort/cost, immediate learning; (2) fix only confirmed acceptance failures—focused engineering, benefit dependent on evidence; (3) cited research after consent/source/budget gates—relevant current-fact gap, higher operational risk. No distribution/spend/release authorization inferred. Stop milestone implementation and prioritize the first evaluation when separately authorized.

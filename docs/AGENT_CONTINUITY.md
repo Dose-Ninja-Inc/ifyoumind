@@ -1,5 +1,7 @@
 # ifYouMind — Agent continuity and current handoff
 
+> **Real evaluation 1 completed and stopped:** [All five actual conversations and evidence](product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.md).10turns/14Luna requests, estimated$0.001997, no retries. Qualitative advice promising;3/4tool calls rejected and corrected-price calculation incomplete. Frozen5249038c unchanged. NO-GO full intelligence/release acceptance; next proposed work is narrow source-grounding correction, not implemented.
+
 > **Evaluation credential repair / one unpaid preflight PASS:** [Readiness receipt](product/decision-assistant/EVAL_1_CREDENTIAL_PREFLIGHT.md). Existing CLI identity works for Auth and named ai-assistant reads; unchanged quota projection supports ten turns. Source5249038c/cases/failed receipt preserved. Zero model calls/reservations/writes. Paid evaluation NOT RESUMED; separate authorization required.
 
 > **Authorized real evaluation 1 stopped in preflight:** [Actual report](product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESULTS.md). Source5249038c unchanged. Runner used an unsupported Firestore credential adapter; quota headroom unknown. Zero model calls/charges/reservations; all five conversations NOT RUN. No intelligence claim, product change or automatic retry.
