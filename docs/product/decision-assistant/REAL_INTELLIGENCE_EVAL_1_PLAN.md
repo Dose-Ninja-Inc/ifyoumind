@@ -1,5 +1,7 @@
 # Real Intelligence Evaluation 1 — pending founder authorization
 
+> **Subsequent status:** founder authorization was granted. The single attempted run stopped during quota-client initialization before any model call. [Actual result and untouched ledger](REAL_INTELLIGENCE_EVAL_1_RESULTS.md) supersede the pending-execution status below; the original approval package is retained.
+
 December 1, 2026 · OpenAI/Codex · **NOT RUN**. Founder directive says “Proceed only upon founder authorization” and describes the limits as proposed. This plan is the concrete approval package; it does not authorize API calls. No application/prompt change, test rerun, secret access or provider request was performed while preparing it.
 
 ## Frozen subject and execution envelope

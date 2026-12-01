@@ -1,5 +1,7 @@
 # ifYouMind — Master Project Record and Roadmap
 
+> **Authorized real evaluation 1 stopped in preflight:** [Actual report](docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESULTS.md). Source5249038c unchanged. Runner used an unsupported Firestore credential adapter; quota headroom unknown. Zero model calls/charges/reservations; all five conversations NOT RUN. No intelligence claim, product change or automatic retry.
+
 > **Real evaluation 1 pending authorization:** [Exact approval package](docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_PLAN.md). Frozen source5249038c; five synthetic two-turn journeys; max20 requests/$0.05 with stricter unchanged quotas. NOT RUN; no model-quality claim or implementation change.
 
 ## December1 — Bounded native orchestration, local only
