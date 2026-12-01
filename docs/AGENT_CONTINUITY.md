@@ -1,5 +1,7 @@
 # ifYouMind — Agent continuity and current handoff
 
+> **Real evaluation 1 pending authorization:** [Exact approval package](product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_PLAN.md). Frozen source5249038c; five synthetic two-turn journeys; max20 requests/$0.05 with stricter unchanged quotas. NOT RUN; no model-quality claim or implementation change.
+
 ## December1 — Native milestone 1 implemented locally
 
 Founder authorized local/emulator implementation of the canonical assessment. [Single milestone checkpoint/evidence](product/decision-assistant/NATIVE_MILESTONE_1.md): conversational final replies, one existing deterministic cost tool/two model rounds, bounded corrected context and cumulative token/cost/deadline controls. Demo native mode is separately flagged and simulated; production still uses the prior one-call companion. No paid evaluation/research/release/budget/IAM/public expansion. Local tests do not establish real-model intelligence; stop after this milestone. Prior assessment/prompt/visual work preserved; PR162 d80eb9a5 remains frozen.

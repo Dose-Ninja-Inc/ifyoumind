@@ -1,5 +1,9 @@
 # ifYouMind — Current development status
 
+## December1 — Real evaluation 1 proposed; authorization pending, NOT RUN
+
+[Concrete five-journey approval package](../product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_PLAN.md) freezes source5249038c. Latest request says proceed only upon founder authorization and calls limits proposed; no paid permission inferred. Prepared ten fixed synthetic user turns, max20 provider attempts/$0.05 modeled ceiling, stricter unchanged per-turn limits/quotas (at most$0.025 nominal reservation for ten turns), no retries/research/escalation/tuning. Existing quota reservation and limited credentials must be available; no bypass or reset. No application edits, provider requests, secret access, tests or production actions. **Next three:** obtain explicit founder authorization for this exact package; validate unchanged access/headroom/reservation path and run once if authorized; present complete actual conversations/telemetry and stop. Prior milestone evidence below reused unchanged.
+
 ## December1 — AI-native milestone 1 complete locally; stopped at evaluation gate
 
 OpenAI/Codex, one agent, existing branch codex/decision-intelligence-20261130 / draft PR161, based c910b220. [Canonical milestone and exact reproduction](../product/decision-assistant/NATIVE_MILESTONE_1.md), [sanitized focused receipt](../product/decision-assistant/NATIVE_MILESTONE_1_VERIFICATION.json). Native Responses driver supports direct conversational answer/meaningful question/one existing cost-tool call; max2 rounds,45s cumulative,12k input/2.4k output tokens,2500microUSD modeled reserve. Context separates user facts, assistant prose and server-recomputed historical results; explicit corrections prioritized. Compact final schema has no decision frame. No new engine, dependency, privileges or storage.
