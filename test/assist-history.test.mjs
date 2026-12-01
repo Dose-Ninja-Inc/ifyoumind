@@ -20,3 +20,10 @@ test('long ones keep the first turn, the answers they gave and the latest', () =
   assert.deepEqual(historyToSend(t).map(x => x.question), ['Is SELECT worth adding?', 'About $300 a year', 'e', 'f']);
   assert.deepEqual(historyToSend([turn('a'), turn('b'), turn('c'), turn('d'), turn('e'), turn('f')]).map(x => x.question), ['a', 'd', 'e', 'f']);
 });
+
+test('native conversations retain explicit corrections within the existing four-turn bound', () => {
+  const localContext = { said: ['Advice.'] };
+  const turns = [turn('Compare costs', { localContext }), turn('Actually Fiber is $80 a month.', { localContext }), turn('Explain reliability', { localContext }),
+    turn('What matters most?', { localContext }), turn('Tell me more', { localContext }), turn('What would I do next?', { localContext })];
+  assert.deepEqual(historyToSend(turns).map(t => t.question), ['Compare costs', 'Actually Fiber is $80 a month.', 'Tell me more', 'What would I do next?']);
+});

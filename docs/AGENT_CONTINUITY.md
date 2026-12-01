@@ -1,5 +1,9 @@
 # ifYouMind — Agent continuity and current handoff
 
+## December1 — Native milestone 1 implemented locally
+
+Founder authorized local/emulator implementation of the canonical assessment. [Single milestone checkpoint/evidence](product/decision-assistant/NATIVE_MILESTONE_1.md): conversational final replies, one existing deterministic cost tool/two model rounds, bounded corrected context and cumulative token/cost/deadline controls. Demo native mode is separately flagged and simulated; production still uses the prior one-call companion. No paid evaluation/research/release/budget/IAM/public expansion. Local tests do not establish real-model intelligence; stop after this milestone. Prior assessment/prompt/visual work preserved; PR162 d80eb9a5 remains frozen.
+
 ## November30 — AI-native architecture assessment
 
 Founder requested assessment of reasoning/orchestration, native tools, research, context, media, streaming and cost; no broad rewrite, paid activation or production changes. [Single architecture assessment and roadmap](product/decision-assistant/AI_NATIVE_ASSESSMENT.md) inspects source712ea602/PR161, recommends one bounded existing-calculator tool as the first local milestone, and preserves all prior work. Prompt-only refinement does not implement broader intelligence. Assessment is a proposal, not implementation/release/spend authorization; current-status and existing safety gates remain authoritative.

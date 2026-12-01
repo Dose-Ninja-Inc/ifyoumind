@@ -63,6 +63,8 @@ export async function reserveAssist(uid: string, now = new Date()): Promise<bool
 }
 
 export interface AssistDeps {
+  /** Only the gated local native preview preserves extra context. Production uses the original cleaner. */
+  cleanHistory?: (value: unknown) => Turn[];
   enabled: (uid: string) => boolean;
   readKey: () => string;
   reserve: (uid: string) => Promise<boolean>;
@@ -84,7 +86,7 @@ export async function assistDecisionRequest(request: Pick<CallableRequest<unknow
   const allowed = ['answers', 'consent', 'context', 'corrections', 'frame', 'history', 'pasted', 'question'];
   if (Object.keys(data).some(k => !allowed.includes(k)) || data.consent !== ASSIST_CONSENT) throw new HttpsError('invalid-argument', 'Explicit consent is required.');
   const question = text(data.question, ASSIST_LIMITS.questionChars), context = text(data.context ?? '', ASSIST_LIMITS.contextChars), pasted = text(data.pasted ?? '', ASSIST_LIMITS.pastedChars);
-  const history = cleanHistory(data.history);
+  const history = (deps.cleanHistory ?? cleanHistory)(data.history);
   // A follow-up can be a short reply ("no"), and an answer to the assistant's question can be a single digit.
   if (!question || question.trim().length < (history.at(-1)?.replying ? 1 : history.length ? 2 : 5) || context === null || pasted === null) throw new HttpsError('invalid-argument', 'The question or text is too long.');
   const inputs: Inputs = { question, context, pasted };

@@ -28,7 +28,7 @@ export interface CompanionReply {
  * never treated as the person's words: no quote or amount can be grounded in them. `answered` marks a turn whose
  * `question` was the person's ANSWER to that clarification; `replying` (latest turn only) says the new message is one.
  */
-export interface Turn { question: string; understood: string; asked?: string; told?: string; answered?: string; replying?: boolean }
+export interface Turn { question: string; understood: string; asked?: string; told?: string; answered?: string; replying?: boolean; localContext?: unknown }
 
 const obj = (required: string[], properties: Record<string, unknown>) => ({ type: 'object', additionalProperties: false, required, properties });
 const str = { type: 'string' };

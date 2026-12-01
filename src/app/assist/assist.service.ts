@@ -24,8 +24,10 @@ export interface CompanionView {
   route: 'answer' | 'professional' | 'harmful' | 'not_a_question'; intent: string; understood: string; answer: string[]; points: Point[];
   recommendation: { verdict: string | null; depends_on: string[] }; to_check: string[]; question: string | null; follow_ups: string[]; refusal?: string;
   comparison?: { options: FrameOption[]; current: string | null; table: Analysis['table']; conclusion: string[] }; removed: number;
+  /** Local native emulator only; never treated as evidence without server revalidation. */
+  localContext?: { said: string[]; calculation?: unknown };
 }
-export interface Turn { question: string; understood: string; asked?: string; told?: string; answered?: string; replying?: boolean }
+export interface Turn { question: string; understood: string; asked?: string; told?: string; answered?: string; replying?: boolean; localContext?: { said: string[]; calculation?: unknown } }
 export interface AssistResult { state: 'ok' | 'disabled' | 'limit' | 'unavailable'; answer?: CompanionView; preview?: 'simulated' }
 export interface PreviewExample extends Inputs { id: string }
 

@@ -1,5 +1,15 @@
 # ifYouMind — Current development status
 
+## December1 — AI-native milestone 1 complete locally; stopped at evaluation gate
+
+OpenAI/Codex, one agent, existing branch codex/decision-intelligence-20261130 / draft PR161, based c910b220. [Canonical milestone and exact reproduction](../product/decision-assistant/NATIVE_MILESTONE_1.md), [sanitized focused receipt](../product/decision-assistant/NATIVE_MILESTONE_1_VERIFICATION.json). Native Responses driver supports direct conversational answer/meaningful question/one existing cost-tool call; max2 rounds,45s cumulative,12k input/2.4k output tokens,2500microUSD modeled reserve. Context separates user facts, assistant prose and server-recomputed historical results; explicit corrections prioritized. Compact final schema has no decision frame. No new engine, dependency, privileges or storage.
+
+**Local PASS:** Functions build;35 driver/6 mocked transport/3 history/26 affected existing tests; app TypeScript and scoped lint; Angular local build;1 real demo integration (all five scripted cases/access/consent/quotas/counters-only);2 final desktop/mobile real-callable browser cases including correction/clear/open question/axe. First32/33 payload-budget failure corrected; sandbox compiler134 corrected with normal-process build; initial browser0/2 missing app shell corrected with existing generation, rerun2/2. No assertions suppressed, no full-suite repeat. Model responses are hand-written: genuine reasoning/tool selection/product acceptance UNVERIFIED. HTTP transport exists but no callable selects it; native emulator mode is explicitly flagged and never reads a live key.
+
+**Preserved/reused:** PR162 draft/unmerged exactd80eb9a5 confirmed by GitHub;14 historical hosted visual failures unchanged. Earlier production evidence reused only; no fresh production claim. No merge/deploy/paid model/search/IAM/limit/billing/public access/outreach. #153/#157 remain open; no visitor/customer/revenue result. Existing Notion hub synchronized at final exact-commit closeout; all old worktrees and original dirty sitemap untouched.
+
+**GO local milestone review; NO-GO paid activation/release/usefulness claims. Stop here. Next three:** (1) review exact milestone/evidence; (2) separately authorize a small fixed-budget real-model evaluation of the five founder cases; (3) record actual failures and fix only confirmed causes. Recommended next assignment is that bounded evaluation, not more speculative capability work.
+
 ## November30 — AI-native assessment; no implementation
 
 Founder broadened the question from conversational presentation to AI capability architecture. [Canonical assessment, prioritized roadmap, costs and first milestone](../product/decision-assistant/AI_NATIVE_ASSESSMENT.md), inspected source712ea602/PR161: current driver lacks tools/media/streaming and retains abbreviated context; model incapability is not established. Prompt candidate below remains preserved but is insufficient for broader orchestration. Recommend one bounded existing-calculator tool locally, then separately consented research/context/streaming/media. No rewrite or capability activation.

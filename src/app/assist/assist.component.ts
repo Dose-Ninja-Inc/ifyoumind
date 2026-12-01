@@ -66,7 +66,7 @@ export class AssistComponent implements OnInit {
   private history(replying: boolean): Turn[] {
     const turns: Turn[] = this.entries.map(e => ({ question: e.question, understood: e.view.understood,
       ...(e.view.question ? { asked: e.view.question } : {}), ...(e.view.recommendation.verdict ? { told: e.view.recommendation.verdict } : {}),
-      ...(e.answered ? { answered: e.answered } : {}) }));
+      ...(e.answered ? { answered: e.answered } : {}), ...(e.view.localContext ? { localContext: e.view.localContext } : {}) }));
     if (replying) turns[turns.length - 1] = { ...turns[turns.length - 1], replying: true };
     return historyToSend(turns);
   }

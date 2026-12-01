@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-01",
+  "provider_agent": "OpenAI/Codex",
+  "branch": "codex/decision-intelligence-20261130",
+  "base": "c910b220155e01a31668c533d74d6dd6f0d8d858",
+  "scope": "local/emulator only; scripted provider; no paid calls",
+  "checks": [
+    {
+      "command": "npm --prefix functions run build",
+      "result": "PASS"
+    },
+    {
+      "command": "node --test functions/test/native-companion.test.cjs",
+      "result": "PASS",
+      "passed": 35
+    },
+    {
+      "command": "node --test functions/test/native-transport.test.cjs",
+      "result": "PASS",
+      "passed": 6,
+      "transport": "mocked fetch only"
+    },
+    {
+      "command": "node --test functions/test/decision-companion.test.cjs functions/test/decision-assistant-prototype.test.cjs",
+      "result": "PASS",
+      "passed": 26
+    },
+    {
+      "command": "node --test test/assist-history.test.mjs",
+      "result": "PASS",
+      "passed": 3
+    },
+    {
+      "command": "npx tsc --noEmit -p tsconfig.app.json",
+      "result": "PASS"
+    },
+    {
+      "command": "Scoped ESLint on changed application TypeScript",
+      "result": "PASS"
+    },
+    {
+      "command": "NG_BUILD_MAX_WORKERS=2 node_modules/.bin/ng build --configuration local --output-path dist/ifyoumind-local",
+      "result": "PASS",
+      "note": "normal process access after sandbox abort134; existing unused-import warnings"
+    },
+    {
+      "command": "node scripts/build-seo.js dist/ifyoumind-local/browser",
+      "result": "PASS"
+    },
+    {
+      "command": "DECISION_ASSISTANT_NATIVE_PREVIEW=true node_modules/.bin/firebase emulators:exec --project demo-ifyoumind --only auth,firestore,functions 'node --test test/native-companion.integration.test.mjs'",
+      "result": "PASS",
+      "passed": 1,
+      "note": "before final equivalent input.slice(-20) history hardening; actual callable scripted provider"
+    },
+    {
+      "command": "DECISION_ASSISTANT_NATIVE_PREVIEW=true QA_BROWSER_CHANNEL=chrome node_modules/.bin/firebase emulators:exec --project demo-ifyoumind --only auth,firestore,functions 'node_modules/.bin/playwright test --config e2e/playwright.config.mjs e2e/specs/assist-native.spec.mjs --workers=1'",
+      "result": "PASS",
+      "passed": 2,
+      "projects": [
+        "desktop",
+        "mobile"
+      ],
+      "note": "final frontend/native context path; axe/no horizontal scroll"
+    }
+  ],
+  "retained_failures": [
+    {
+      "driver_first_run": {
+        "passed": 32,
+        "failed": 1,
+        "cause": "duplicated historical calculation payload exhausted cumulative input budget",
+        "resolution": "compact historical replay"
+      }
+    },
+    {
+      "angular_sandbox_exit": 134,
+      "resolution": "normal-access build passed"
+    },
+    {
+      "browser_first_run": {
+        "passed": 0,
+        "failed": 2,
+        "cause": "missing generated app-shell.html; test server exited before app assertions",
+        "resolution": "existing shell generation and focused browser-only rerun passed"
+      }
+    }
+  ],
+  "reused": "Earlier full suites/visual CI/production receipts remain scoped to original source; no rerun or new production assertion",
+  "not_run": [
+    "paid model evaluation",
+    "live search",
+    "human product acceptance",
+    "full release suite",
+    "new production verification"
+  ],
+  "release": "NO-GO; no merge/deploy/IAM/budget/public expansion",
+  "frozen_visual_pr": {
+    "number": 162,
+    "head": "d80eb9a55f698b8d31cda4bd77d799c1f04c0fbd",
+    "draft": true,
+    "merged": false,
+    "historical_hosted_visual_failures": 14
+  },
+  "restart": "Review exact final commit in PR161; separately authorize bounded real-model evaluation; stop milestone development."
+}

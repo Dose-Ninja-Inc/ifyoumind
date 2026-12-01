@@ -32,10 +32,14 @@ export const ASSIST_CALLABLE_OPTIONS = {
 
 export const assistDecision = onCall(ASSIST_CALLABLE_OPTIONS, async request => {
   if (localPreview(process.env)) {
+    const native = process.env.DECISION_ASSISTANT_NATIVE_PREVIEW === 'true';
     const { simulatedAnswer } = await import('../preview/simulated-provider');
+    const { simulatedNativeAnswer } = await import('../preview/native-provider');
+    const { cleanNativeHistory } = await import('./native-companion');
     const result = await assistDecisionRequest(request, {
       enabled: () => localPreviewEnabled(process.env, request.auth?.token.email, request.auth?.token.email_verified),
-      readKey: () => 'local-preview-no-key', reserve: reserveAssist, generate: (inputs, _key, history) => simulatedAnswer(inputs, history),
+      readKey: () => 'local-preview-no-key', reserve: reserveAssist, generate: (inputs, _key, history) => native ? simulatedNativeAnswer(inputs, history) : simulatedAnswer(inputs, history),
+      ...(native ? { cleanHistory: cleanNativeHistory } : {}),
     });
     return { ...result, preview: 'simulated' };
   }
@@ -45,6 +49,10 @@ export const assistDecision = onCall(ASSIST_CALLABLE_OPTIONS, async request => {
 /** Local preview only: the example questions the simulated provider understands. Verified, allowlisted callers only. */
 export const assistPreviewExamples = onCall({ maxInstances: 1 }, async request => {
   if (!localPreviewEnabled(process.env, request.auth?.token.email, request.auth?.token.email_verified)) return { examples: [] };
+  if (process.env.DECISION_ASSISTANT_NATIVE_PREVIEW === 'true') {
+    const { NATIVE_EXAMPLES } = await import('../preview/native-provider');
+    return { examples: NATIVE_EXAMPLES };
+  }
   const { previewExamples } = await import('../preview/simulated-provider');
   return { examples: previewExamples() };
 });
