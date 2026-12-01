@@ -2,7 +2,7 @@
 
 ## November30 — Decision Intelligence2.0 offline implementation
 
-[Founder directive](docs/agents/DECISION_INTELLIGENCE_2026-11-30.md) authorizes Codex implementation/testing/release preparation. [Implementation and independent release decisions](docs/product/decision-assistant/IMPLEMENTATION_20261130.md) reconcile existing visual work with the conversation fix, add exact arithmetic reused by charts and offline evidence/research contracts. Tax component references stay explicitly incomplete and methodology-unapproved; no personal tax totals or external research activated. Security, budget, public access, Business/billing and production gates remain. Exact current source/test status stays in the shared checkpoint rather than another roadmap.
+[Founder directive](docs/agents/DECISION_INTELLIGENCE_2026-11-30.md) authorizes Codex implementation/testing/release preparation. [Implementation and independent release decisions](docs/product/decision-assistant/IMPLEMENTATION_20261130.md) reconcile existing visual work with the conversation fix, add exact arithmetic reused by charts and offline evidence/research contracts. Tax component references stay explicitly incomplete and methodology-unapproved; no personal tax totals or external research activated. Security, budget, public access, Business/billing and production gates remain. Exact current source/test status stays in the shared checkpoint rather than another roadmap. Development PR161 is separate from master-based visual-only PR162 d80eb9a5:19 selected local checks/753 tests passed,15 skipped; overall native PARTIAL and no production approval.
 
 
 ## November 30, 2026 — Claude-to-Codex continuation

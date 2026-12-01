@@ -4,6 +4,15 @@ import { test, expect, expectAccessible, expectNoHorizontalScroll, signInThrough
 import { createFixture, cleanupFixture } from '../support/fixtures.mjs';
 import { sampleReply as answer } from '../support/assist-sample-reply.mjs';
 
+// A visual-only master build intentionally has no backend preview function. Keep this response-only
+// suite independent of that optional development endpoint; never allow/ignore its browser errors.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/assistPreviewExamples', route => {
+    const headers = { 'access-control-allow-origin':'*', 'access-control-allow-headers':'*', 'access-control-allow-methods':'POST, OPTIONS' };
+    return route.request().method() === 'OPTIONS' ? route.fulfill({ status:204, headers }) : route.fulfill({ status:200, headers, contentType:'application/json', body:JSON.stringify({ result:{ examples:[] } }) });
+  });
+});
+
 test('the recommendation and picture lead; detail and sources open on a tap', async ({ page }, info) => {
   const f = await createFixture('T93-assist-visuals');
   try {

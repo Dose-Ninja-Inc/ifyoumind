@@ -1,0 +1,497 @@
+[
+  {
+    "label": "development-first",
+    "run": "2026-11-30T21-38-10-157Z-fe67543f",
+    "status": "FAIL",
+    "developmentStatus": "FAIL",
+    "totals": {
+      "checks": {
+        "pass": 18,
+        "fail": 1,
+        "blocked": 0
+      },
+      "tests": {
+        "executed": 794,
+        "passed": 793,
+        "failed": 1,
+        "skipped": 15
+      }
+    },
+    "integrity": {
+      "valid": true
+    },
+    "limitations": [
+      "Linux-only visual cases are explicitly skipped on this native OS. Native screenshots do not approve Linux baselines.",
+      "Native/container Node major differs from current hosted workflow Node 20 (Functions declares Node 22). Actual versions are recorded.",
+      "Java differs from hosted Java 21; actual local emulator results are recorded, without claiming identical environment parity."
+    ],
+    "checks": [
+      {
+        "id": "locked-dependencies",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "functions-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "fast-web",
+        "status": "PASS",
+        "tests": {
+          "executed": 266,
+          "passed": 266,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "first-screen-concepts",
+        "status": "PASS",
+        "tests": {
+          "executed": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "production-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "production-bundle",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "production-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "local-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "electricity-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "unified-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "electricity-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "unified-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 48,
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "electricity-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 27,
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "unified-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 36,
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "hosting-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 108,
+          "passed": 108,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "authenticated-browser",
+        "status": "FAIL",
+        "tests": {
+          "executed": 297,
+          "passed": 296,
+          "failed": 1,
+          "skipped": 15
+        }
+      }
+    ]
+  },
+  {
+    "label": "projection-first",
+    "run": "2026-11-30T21-49-08-394Z-1866f3a2",
+    "status": "FAIL",
+    "developmentStatus": "FAIL",
+    "totals": {
+      "checks": {
+        "pass": 18,
+        "fail": 1,
+        "blocked": 0
+      },
+      "tests": {
+        "executed": 753,
+        "passed": 737,
+        "failed": 16,
+        "skipped": 15
+      }
+    },
+    "integrity": {
+      "valid": true
+    },
+    "limitations": [
+      "Linux-only visual cases are explicitly skipped on this native OS. Native screenshots do not approve Linux baselines.",
+      "Native/container Node major differs from current hosted workflow Node 20 (Functions declares Node 22). Actual versions are recorded.",
+      "Java differs from hosted Java 21; actual local emulator results are recorded, without claiming identical environment parity."
+    ],
+    "checks": [
+      {
+        "id": "locked-dependencies",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "functions-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "fast-web",
+        "status": "PASS",
+        "tests": {
+          "executed": 229,
+          "passed": 229,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "first-screen-concepts",
+        "status": "PASS",
+        "tests": {
+          "executed": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "production-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "production-bundle",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "production-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "local-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "electricity-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "unified-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "electricity-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "unified-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 48,
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "electricity-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 27,
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "unified-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 36,
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "hosting-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 108,
+          "passed": 108,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "authenticated-browser",
+        "status": "FAIL",
+        "tests": {
+          "executed": 293,
+          "passed": 277,
+          "failed": 16,
+          "skipped": 15
+        }
+      }
+    ]
+  },
+  {
+    "label": "visual-final",
+    "run": "2026-11-30T21-57-22-109Z-d80eb9a5",
+    "status": "PARTIAL",
+    "developmentStatus": "PASS",
+    "totals": {
+      "checks": {
+        "pass": 19,
+        "fail": 0,
+        "blocked": 0
+      },
+      "tests": {
+        "executed": 753,
+        "passed": 753,
+        "failed": 0,
+        "skipped": 15
+      }
+    },
+    "integrity": {
+      "valid": true
+    },
+    "limitations": [
+      "Linux-only visual cases are explicitly skipped on this native OS. Native screenshots do not approve Linux baselines.",
+      "Native/container Node major differs from current hosted workflow Node 20 (Functions declares Node 22). Actual versions are recorded.",
+      "Java differs from hosted Java 21; actual local emulator results are recorded, without claiming identical environment parity."
+    ],
+    "checks": [
+      {
+        "id": "locked-dependencies",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "functions-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "fast-web",
+        "status": "PASS",
+        "tests": {
+          "executed": 229,
+          "passed": 229,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "first-screen-concepts",
+        "status": "PASS",
+        "tests": {
+          "executed": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "production-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "production-bundle",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "production-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "local-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "electricity-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "unified-build",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "electricity-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "unified-isolation",
+        "status": "PASS",
+        "tests": null
+      },
+      {
+        "id": "discovery-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 48,
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "electricity-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 27,
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "unified-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 36,
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "hosting-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 108,
+          "passed": 108,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "id": "authenticated-browser",
+        "status": "PASS",
+        "tests": {
+          "executed": 293,
+          "passed": 293,
+          "failed": 0,
+          "skipped": 15
+        }
+      }
+    ]
+  },
+  {
+    "label": "visual-final-hosted",
+    "commit": "d80eb9a55f698b8d31cda4bd77d799c1f04c0fbd",
+    "qaRun": "https://github.com/alwat83/ifyoumind/actions/runs/46522065744",
+    "status": "FAIL",
+    "browser": {
+      "passed": 293,
+      "failed": 14,
+      "skipped": 1
+    },
+    "failureScope": "same historical visual-journeys baseline cases, seven desktop and seven mobile; no baseline reapproval",
+    "launchBuildFast": "https://github.com/alwat83/ifyoumind/actions/runs/46522065634",
+    "launchStatus": "SUCCESS (Node20 includes fast tests)",
+    "hostingVerify": "https://github.com/alwat83/ifyoumind/actions/runs/46522065614",
+    "hostingVerifyStatus": "SUCCESS",
+    "deploy": "SKIPPED",
+    "transactionDiagnostic": "NOT_RUN after failing browser step"
+  }
+]

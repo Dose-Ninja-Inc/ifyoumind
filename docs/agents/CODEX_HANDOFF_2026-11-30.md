@@ -1,4 +1,6 @@
 # ifYouMind — Codex / Claude seamless handoff
+
+> **Decision Intelligence2.0 restart:** continue from [CURRENT_STATUS](../agent-handoff/CURRENT_STATUS.md) and [implementation/release review](../product/decision-assistant/IMPLEMENTATION_20261130.md). PR161 holds offline foundations; separate visual-only PR162 d80eb9a5 has exact local selected checks PASS (753/0/15), native overall PARTIAL. No release or research/tax activation. Original migration and founder ownership records below remain preserved.
 > **Founder operating decision (2026-11-30): CODEX-ONLY FOR FUTURE ifYouMind DEVELOPMENT.** The Claude-to-Codex handoff is a **one-time migration**, not an instruction to alternate agents. OpenAI Codex is the sole designated engineering agent for new ifYouMind implementation, tests, debugging, and release preparation. ChatGPT coordinates product strategy, prioritization, reviews and founder decisions. Preserve and correctly attribute all historical Claude Code work; do not solicit or initiate further Claude development without an explicit new founder instruction. Continue maintaining GitHub and the Notion hub. Existing founder security, privacy, cost and deployment approval gates remain unchanged.
 
 **Checkpoint:** 2026-11-30 (America/Los_Angeles) · **Intended next agent:** OpenAI Codex · **Status:** documentation only; NOT a release authorization
