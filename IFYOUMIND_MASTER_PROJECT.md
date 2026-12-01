@@ -1,5 +1,9 @@
 # ifYouMind — Master Project Record and Roadmap
 
+## November30 — Incremental AI-native direction
+
+Founder requested assessment of reasoning/orchestration, native tools, research, context, media, streaming and cost; no broad rewrite, paid activation or production changes. [Single architecture assessment and roadmap](docs/product/decision-assistant/AI_NATIVE_ASSESSMENT.md) inspects source712ea602/PR161, recommends one bounded existing-calculator tool as the first local milestone, and preserves all prior work. Prompt-only refinement does not implement broader intelligence. Assessment is a proposal, not implementation/release/spend authorization; current-status and existing safety gates remain authoritative.
+
 ## November30 — Permanent conversation-first judgment direction
 
 The founder makes natural conversation and informed opinion the primary product: understand circumstances, recommend with reasons, challenge unsupported premises, calibrate uncertainty and preserve autonomy. Data/research/calculations/visuals support judgment. [Architecture inspection, smallest prompt-only implementation and acceptance limits](docs/product/decision-assistant/CONVERSATION_JUDGMENT.md). Existing companion architecture reused; no rewrite, provider activation or production release. Build/18 focused tests pass; meaningful behavior remains unverified until an authorized real conversation.

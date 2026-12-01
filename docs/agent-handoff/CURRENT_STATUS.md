@@ -1,5 +1,11 @@
 # ifYouMind — Current development status
 
+## November30 — AI-native assessment; no implementation
+
+Founder broadened the question from conversational presentation to AI capability architecture. [Canonical assessment, prioritized roadmap, costs and first milestone](../product/decision-assistant/AI_NATIVE_ASSESSMENT.md), inspected source712ea602/PR161: current driver lacks tools/media/streaming and retains abbreviated context; model incapability is not established. Prompt candidate below remains preserved but is insufficient for broader orchestration. Recommend one bounded existing-calculator tool locally, then separately consented research/context/streaming/media. No rewrite or capability activation.
+
+Documentation only; official API/pricing checked, scenario arithmetic checked; prior tests/CI reused without reruns or new production claims. Current $0.0025 reservation cannot cover $0.01 search alone; unchanged $1 pilot ceiling is not proof of an invoice cap. GO assessment review; NO-GO activation/release. PR162 d80eb9a5 frozen;14 hosted visual failures and #153/#157 acceptance remain. **Next three:** (1) review/authorize bounded local calculator milestone; (2) implement and focus-test its driver/tool/provenance/cumulative limits only if authorized; (3) separately scope/authorize a tiny real-model usefulness evaluation. No production/provider/budget/IAM/price/access changes.
+
 ## November30 — Conversation-first judgment prompt candidate (development only)
 
 New permanent founder direction: informed, reasoned opinions and recommendations, respectful challenge, conversational context/clarification, calibrated uncertainty and autonomy. Existing one-call companion/schema already supports this; [inspection/minimal change/acceptance](../product/decision-assistant/CONVERSATION_JUDGMENT.md). PR161 branch has a prompt-only refinement in `functions/src/assist/companion.ts`: explicit judgment/challenge and optional support sections, short answer by default. No parser/schema/history/UI/limits change; PR162 d80eb9a5 stays frozen.

@@ -1,5 +1,9 @@
 # ifYouMind — Agent continuity and current handoff
 
+## November30 — AI-native architecture assessment
+
+Founder requested assessment of reasoning/orchestration, native tools, research, context, media, streaming and cost; no broad rewrite, paid activation or production changes. [Single architecture assessment and roadmap](product/decision-assistant/AI_NATIVE_ASSESSMENT.md) inspects source712ea602/PR161, recommends one bounded existing-calculator tool as the first local milestone, and preserves all prior work. Prompt-only refinement does not implement broader intelligence. Assessment is a proposal, not implementation/release/spend authorization; current-status and existing safety gates remain authoritative.
+
 > **Latest product directive — conversation-first judgment (November30):** [Architecture/minimal prompt change/acceptance](product/decision-assistant/CONVERSATION_JUDGMENT.md). Current backend candidate changes instructions only; no schema, UI, memory, transport or quota change. Build and18 focused companion tests pass; no new real-model check or deployment. Prior visual evidence is reused only for unchanged PR162, not this prompt.
 
 > **Decision Intelligence2.0 committed, November30:** [Current development/release review](product/decision-assistant/IMPLEMENTATION_20261130.md) and [founder authorization](agents/DECISION_INTELLIGENCE_2026-11-30.md). PR161 preserves #157 and offline calculation/research contracts. Separate visual-only PR162 d80eb9a5 passed19 exact local consumer checks/753 tests with15 skips; overall native PARTIAL, no production authorization. No tax-number/research activation or production release. Continue from the newest current-status checkpoint; original migration records remain historical.
