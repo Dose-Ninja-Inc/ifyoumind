@@ -1,7 +1,7 @@
 /** Milestone 1: local-only, bounded Responses orchestration. Transport is injected; no key, fetch or persistence.
  * Production still uses companion.ts. Browser history and provider proposals are untrusted input.
  */
-import { COMPANION_LIMITS, CompanionView, Turn, cleanHistory, inspectCompanion } from './companion';
+import { COMPANION_LIMITS, CompanionView, Turn, cleanHistory, companionSentences, inspectCompanion } from './companion';
 import { DecisionFrame, Inputs, analyze, inspectFrame } from './decision-assistant';
 import { CostArguments, CostEvidenceSet, collectCostEvidence, isCostArguments, resolveCostArguments, wantsCostCalculation } from './cost-evidence';
 export type { CostArguments } from './cost-evidence';
@@ -36,6 +36,9 @@ export interface NativeTurn extends Turn { localContext?: LocalContext }
 export interface NativeView extends CompanionView { localContext: LocalContext }
 const record = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const fields = (x: Record<string, unknown>, keys: string[]) => Object.keys(x).sort().join() === keys.sort().join();
+// After a successful current-turn calculation, only the server may supply numerical/money claims.
+// Conservative removal also covers user-matching wrong totals, bare digits and spelled-out amounts.
+const modelQuantity = /[\p{N}\p{Sc}]|\b(?:usd|gbp|eur|dollars?|pounds?|euros?|bucks|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|dozen|half|quarter|free|nothing|nil|twice|double|triple)\b/iu;
 
 /** Preserve bounded assistant expression separately; never admit it into quote/number grounding. */
 export function cleanNativeHistory(value: unknown): NativeTurn[] {
@@ -148,15 +151,20 @@ export async function runNativeCompanion(inputs: Inputs, rawHistory: unknown, pr
         || answer.answer.length < 1 || answer.answer.length > 5 || answer.answer.some(s => typeof s !== 'string' || s.length > COMPANION_LIMITS.paragraphChars)
         || (answer.question !== null && (typeof answer.question !== 'string' || answer.question.length > COMPANION_LIMITS.pointChars))) return null;
       const reply = { ...answer, intent: 'other', points: [], recommendation: { verdict: null, depends_on: [] }, to_check: [], follow_ups: [], frame: null };
-      const view = inspectCompanion(reply, inputs, history);
+      const view = inspectCompanion(reply, inputs, history, { allowEmptyAnswer: calculation !== null });
       if (!view) return null;
-      // Only whole-paragraph handles may introduce calculated money, never arbitrary model-written figures.
-      for (let i = 0; i < view.answer.length; i++) {
-        if (!view.answer[i].includes('{{')) continue;
-        const insert = calculation?.inserts.find(x => x.marker === view.answer[i]);
-        if (!insert) return null;
-        view.answer[i] = insert.text;
-      }
+      if (calculation && view.route === 'answer') {
+        // Numeric output comes exclusively from the validated result produced in THIS invocation.
+        // Do not whitelist result amounts into model prose, consume model markers or replay historical results.
+        const prose = view.answer.map(p => companionSentences(p).filter(sentence => {
+          if (sentence.includes('{{')) return false;
+          if (modelQuantity.test(sentence)) { view.removed++; return false; }
+          return true;
+        }).join('').trim()).filter(Boolean);
+        view.answer = [...new Set([...calculation.inserts.map(i => i.text), ...prose])];
+        if (modelQuantity.test(view.understood) || view.understood.includes('{{')) view.understood = 'Comparing the recurring costs you supplied.';
+        if (view.question && (modelQuantity.test(view.question) || view.question.includes('{{'))) view.question = null;
+      } else if (view.answer.some(p => p.includes('{{'))) return null; // A marker alone cannot manufacture a trusted result.
       const localContext: LocalContext = { said: view.answer, ...(calculation && view.route === 'answer' ? { calculation: calculation.arguments } : {}) };
       return { view: { ...view, ...(calculation && view.route === 'answer' ? { comparison: calculation.comparison } : {}), localContext }, usage };
     }

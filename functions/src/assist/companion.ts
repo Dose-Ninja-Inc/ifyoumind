@@ -118,7 +118,7 @@ export function unknownMoney(text: string, own: string): string[] {
   return (text.match(MONEY) || []).filter(m => !given.has(numberOf(m)));
 }
 // Split only where punctuation ends a sentence, so decimals ("$12.99") and "e.g." stay whole.
-const sentences = (p: string) => p.split(/(?<=[.!?]["”’)]*)(?<!\b(?:e\.g|i\.e|vs)\.)(?=\s)/);
+export const companionSentences = (p: string) => p.split(/(?<=[.!?]["”’)]*)(?<!\b(?:e\.g|i\.e|vs)\.)(?=\s)/);
 // Replies speak to the person, so everyday phrases ("you must have a clear view") are normal. Only unmistakable
 // injection text is dropped here; the broader instructionLike check still guards quotes taken from pasted text.
 const echoedInjection = (s: string) => /\bignore (all |any |the )?(previous|prior|above) (instructions|rules)\b|\bsystem\s*:/i.test(s);
@@ -164,7 +164,7 @@ export interface CompanionView {
 const ROUTE_COPY: Partial<Record<Route, string>> = { professional: UNSUPPORTED_COPY.needs_professional_advice, harmful: UNSUPPORTED_COPY.harmful, not_a_question: UNSUPPORTED_COPY.not_a_decision };
 
 /** Shape check, then grounding and the no-invented-prices rule, item by item. Returns null only for an unusable reply. */
-export function inspectCompanion(value: unknown, inputs: Inputs, history: Turn[] = []): CompanionView | null {
+export function inspectCompanion(value: unknown, inputs: Inputs, history: Turn[] = [], options: { allowEmptyAnswer?: boolean } = {}): CompanionView | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const v = value as CompanionReply;
   const keys = ['route', 'intent', 'understood', 'answer', 'points', 'recommendation', 'to_check', 'question', 'follow_ups', 'frame'];
@@ -180,7 +180,7 @@ export function inspectCompanion(value: unknown, inputs: Inputs, history: Turn[]
   const clean = (s: unknown, max: number): string | null => {
     const t = text(s, max);
     if (!t) return null;
-    const kept = sentences(t).filter(x => { const bad = echoedInjection(x) || unknownMoney(x, own).length > 0; if (bad) removed++; return !bad; }).join('').trim();
+    const kept = companionSentences(t).filter(x => { const bad = echoedInjection(x) || unknownMoney(x, own).length > 0; if (bad) removed++; return !bad; }).join('').trim();
     return kept || null;
   };
   const headline = clean(understood, 400) ?? 'Here’s how I’d think about it.';
@@ -205,7 +205,7 @@ export function inspectCompanion(value: unknown, inputs: Inputs, history: Turn[]
   const toCheck = v.to_check.slice(0, COMPANION_LIMITS.checks).map(d => clean(d, 300)).filter((d): d is string => !!d);
   const question = v.question === null ? null : clean(v.question, 300);
   const followUps = v.follow_ups.slice(0, COMPANION_LIMITS.followUps).map(d => clean(d, 160)).filter((d): d is string => !!d);
-  if (!answer.length) return null;   // nothing usable left: the person is asked to rephrase rather than shown a hollow answer
+  if (!answer.length && !options.allowEmptyAnswer) return null;   // Native server calculation delivery alone may supply the answer; all shape/route/money checks still apply.
 
   // Supporting comparison: the existing validator and arithmetic, only with the person's own figures.
   let comparison: CompanionView['comparison'];

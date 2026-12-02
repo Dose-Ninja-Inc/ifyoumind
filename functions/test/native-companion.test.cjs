@@ -101,7 +101,7 @@ for (const [name, first, second] of [
   ['unknown tool', call(args(), { name: 'web_search' }), msg()], ['mixed answer and call', env([...call().output, ...msg().output]), msg()],
   ['malformed arguments', call(args(), { arguments: '{' }), msg()], ['oversize output', { ...msg(), usage: { input_tokens: 100, output_tokens: 2401 } }, msg()],
   ['unavailable research item', env([{ type: 'web_search_call' }]), msg()], ['unknown placeholder', msg(['{{cost:99}}']), msg()],
-  ['forged derived price', call(), msg(['It saves $999 a year.'])], ['invalid final schema', msg(['Advice'], { extra: 'x' }), msg()],
+  ['invalid final schema', msg(['Advice'], { extra: 'x' }), msg()],
 ]) test(`driver rejects ${name} without third round`, async () => {
   let calls = 0;
   const r = await N.runNativeCompanion(cost, [], async () => ++calls === 1 ? first : second);
