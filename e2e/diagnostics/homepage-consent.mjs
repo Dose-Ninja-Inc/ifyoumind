@@ -26,11 +26,14 @@ async function pageFor(width, height) {
   const context = await browser.newContext({ ...devices[width < 800 ? 'Pixel 7' : 'Desktop Chrome'],
     viewport: { width, height }, deviceScaleFactor: 1, colorScheme: 'light', reducedMotion: 'reduce', locale: 'en-US', timezoneId: 'UTC' });
   const page = await context.newPage(); page.setDefaultTimeout(10000);
+  const analyticsAttempts = [];
   await page.route('**/*', r => {
+    const host = new URL(r.request().url()).hostname;
+    if (/(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net)$/.test(host)) analyticsAttempts.push(host);
     if (r.request().url().includes('getSampleDecisionReport')) return r.fulfill({ status: 503, json: { error: { status: 'UNAVAILABLE', message: 'Local consent fixture' } } });
     return new URL(r.request().url()).origin === base ? r.continue() : r.abort();
   });
-  return { context, page };
+  return { context, page, analyticsAttempts };
 }
 function crop(bytes, box) {
   const im = PNG.sync.read(bytes), part = new PNG({ width: Math.floor(box.width), height: Math.floor(box.height) });
@@ -66,7 +69,7 @@ try {
   }
   for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
     for (const route of ['/', '/register', '/login', '/pricing', '/sample-report']) {
-      const { context, page } = await pageFor(width, height);
+      const { context, page, analyticsAttempts } = await pageFor(width, height);
       await page.goto(base + route); await page.addStyleTag({ content: style });
       await page.getByRole('region', { name: 'Optional analytics' }).waitFor();
       const action = route === '/register' ? page.getByRole('button', { name: 'Create free account', exact: true })
@@ -96,7 +99,13 @@ try {
       await page.getByRole('button', { name: 'Close', exact: true }).click();
       assert.equal(await page.getByRole('region', { name: 'Optional analytics' }).isVisible(), true);
       assert.equal(await page.evaluate(() => localStorage.getItem('ifyoumind_cookie_consent')), null);
-      assert.equal(await page.evaluate(() => window['ga-disable-G-NRT31062LW']), true);
+      // Ordinary localhost builds deliberately never initialize the analytics tracker.
+      // Verify absence of the tag and attempted collection, not a withdrawal flag
+      // that is only set by an initialized tracker. Keep dedicated GA4 tests unchanged.
+      assert.equal(await page.evaluate(() => typeof window.gtag), 'undefined');
+      assert.equal(await page.locator('script[src*="googletagmanager.com"], iframe[src*="googletagmanager.com"], #ifyoumind-ga4').count(), 0);
+      assert.notEqual(await page.evaluate(() => window['ga-disable-G-NRT31062LW']), false);
+      assert.deepEqual(analyticsAttempts, [], 'no attempted analytics requests before consent');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       result.consent.push({ width, height, route, initial, keyboard, pointer, optionalAnalytics: false, consentStillPending: true });
       console.log('PASS consent', width, route); await context.close();
