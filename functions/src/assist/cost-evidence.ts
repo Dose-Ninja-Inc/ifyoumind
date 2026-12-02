@@ -18,7 +18,9 @@ const record = (x: unknown): x is Record<string, unknown> => !!x && typeof x ===
 const fields = (x: Record<string, unknown>, keys: string[]) => Object.keys(x).sort().join() === keys.sort().join();
 const name = (v: unknown): v is string => typeof v === 'string' && v.trim().length >= 2 && v.length <= 80;
 const money = /(?:\$|\bUSD\s*)(\d[\d,]*(?:\.\d+)?)(?![\d,]|\.\d)/gi;
-const foreign = /[£€]|\b(?:EUR|GBP|CAD|AUD)\b/i;
+const foreign = /[£€]|\b(?:EUR|GBP|CAD|AUD)\b|\b(?:C|A|CA|AU)\$/i;
+// A stated saving, discount, ceiling or negated price is not the recurring bill itself.
+const uncertainPrice = /\b(?:not|isn['’]t|wasn['’]t|unknown|uncertain|maybe|possibly|saves?|savings?|discount|rebate|cashback|credit|refund|cheaper|up to|starting at)\b/i;
 
 /** Recognized cost clauses only, not general entity extraction or a universal number parser. */
 export function collectCostEvidence(inputs: Inputs, history: { question: string }[] = [], latest?: Inputs): CostEvidenceSet {
@@ -39,7 +41,7 @@ export function collectCostEvidence(inputs: Inputs, history: { question: string 
       if (!quote.trim()) continue;
       const mention: Mention = { quote, source: s.source, origin };
       const amounts = [...quote.matchAll(money)];
-      if (quote.length <= 200 && !instructionLike(s.text) && !foreign.test(quote) && amounts.length === 1 && !/-\s*(?:\$|USD)|(?:\$|USD)\s*-/i.test(quote)) {
+      if (quote.length <= 200 && !instructionLike(s.text) && !foreign.test(quote) && !uncertainPrice.test(quote) && amounts.length === 1 && !/-\s*(?:\$|USD)|(?:\$|USD)\s*-/i.test(quote)) {
         const m = amounts[0], digits = m[1].replace(/,/g, '');
         const period = quote.slice(m.index! + m[0].length).match(/^[\s-]*(?:(?:a|per|each|every)[\s-]*)?(month(?:ly)?|year(?:ly)?|annual(?:ly)?)\b/i);
         const value = Number(digits), per = period && (/^month/i.test(period[1]) ? 'month' : 'year');
@@ -84,6 +86,10 @@ export function resolveCostArguments(value: unknown, set: CostEvidenceSet): Cost
   if (set.overflow || (!legacy && !isReferences(value))) return null;
   const v = value as CostArguments | CostReferenceArguments;
   const names = [v.baseline.name, v.candidate.name];
+  // An unbound newer correction cannot safely select an older value for either option.
+  const anonymousCorrection = set.mentions.map(m => m.source !== 'pasted'
+    && /\b(actually|correction|now|instead)\b/i.test(m.quote)
+    && !bindings(m.quote, names, set.own).length).lastIndexOf(true);
   if (normalize(names[0]) === normalize(names[1])) return null;
   const resolved: CostOperand[] = [], used = new Set<string>();
   for (let i = 0; i < 2; i++) {
@@ -93,6 +99,7 @@ export function resolveCostArguments(value: unknown, set: CostEvidenceSet): Cost
     const mentions = set.mentions.filter(m => bindings(m.quote, names, set.own).includes(i));
     if (!mentions.length) return null;
     const latest = mentions.at(-1)!;
+    if (anonymousCorrection > set.mentions.indexOf(latest)) return null;
     if (bindings(latest.quote, names, set.own).length !== 1 || !latest.fact) return null;
     // Two conflicting values in one utterance are ambiguous unless explicitly corrected in the later clause.
     const sameUtterance = mentions.filter(m => m.origin === latest.origin && m.fact && (m.fact.amount !== latest.fact!.amount || m.fact.per !== latest.fact!.per));

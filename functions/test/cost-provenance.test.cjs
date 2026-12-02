@@ -2,14 +2,16 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
+const path = require('node:path');
 const E = require('../lib/assist/cost-evidence');
 const N = require('../lib/assist/native-companion');
 const fixtures = require('./fixtures/eval1-cost-arguments.json');
-const receipt = JSON.parse(fs.readFileSync('docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.json','utf8'));
+const receiptPath = path.resolve(__dirname, '../../docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.json');
+const receipt = JSON.parse(fs.readFileSync(receiptPath,'utf8'));
 const q = (question, context = '', pasted = '') => ({ question, context, pasted });
 const initial = q('Compare Cable at $70 a month versus Fiber at $90 a month.');
 const combined = (inputs, history) => ({ ...inputs, question: [...history.map(t => t.question), inputs.question].join('\n') });
-const references = set => ({ mode: 'compare', baseline: { name: 'Cable', evidence_id: set.facts.find(f => f.quote.includes('Cable')).id },
+const references = set => ({ mode: 'compare', baseline: { name: 'Cable', evidence_id: set.facts.filter(f => f.quote.includes('Cable')).at(-1).id },
   candidate: { name: 'Fiber', evidence_id: set.facts.filter(f => f.quote.includes('Fiber')).at(-1).id } });
 const msg = answer => ({ status: 'completed', error: null, incomplete_details: null, usage: { input_tokens: 100, output_tokens: 100 },
   output: [{ type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text', text: JSON.stringify({ route: 'answer', understood: 'Comparing your figures.', answer, question: null }) }] }] });
@@ -17,7 +19,7 @@ const call = args => ({ status: 'completed', error: null, incomplete_details: nu
   output: [{ type: 'function_call', name: 'compare_stated_costs', status: 'completed', call_id: 'offline_captured', arguments: JSON.stringify(args) }] });
 
 test('regression arguments match the immutable real-provider receipt, not edited model arguments', () => {
-  const bytes=fs.readFileSync('docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.json');
+  const bytes=fs.readFileSync(receiptPath);
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), fixtures.sourceReceiptSha256);
   for(const f of fixtures.fixtures){ const [j,t]=f.id.split('.').map(Number);const turn=receipt.journeys[j-1].turns[t-1];
     const args=turn.providerAttemptIndexes.flatMap(i=>receipt.providerAttempts[i].tools).map(c=>JSON.parse(c.arguments));
@@ -123,4 +125,17 @@ test('qualitative comparison of benefits does not expose calculator because cont
  const inputs=q('Compare the benefits of SELECT and FoundersCard Elite.',receipt.journeys[0].context);
  const r=await N.runNativeCompanion(inputs,[],async body=>{assert.equal(body.tool_choice,'none');assert.deepEqual(body.tools,[]);return msg(['Only benefits you would use add value.']);});
  assert.ok(r);assert.equal(r.usage.toolInvocations,0);
+});
+
+
+for(const correction of ['Fiber is not $90 a month.','Fiber saves $90 a month.','Fiber is up to $90 a month.','Fiber is C$90 a month.','Actually it is $80 a month.','The quote is now $80 a month.','Actually they quoted $80 a month.'])test(`new unsupported or anonymous update cannot revive prior price: ${correction}`,()=>{
+ const inputs=q(correction),history=[{question:initial.question}],set=E.collectCostEvidence(inputs,history);
+ const old=references(E.collectCostEvidence(initial));
+ assert.equal(N.executeCostTool(old,combined(inputs,history),undefined,set),null);
+});
+
+test('explicit entity prices after an anonymous correction are usable again',()=>{
+ const inputs=q('Cable at $70 a month versus Fiber at $80 a month.'),history=[{question:initial.question},{question:'Actually it is $80 a month.'}],set=E.collectCostEvidence(inputs,history);
+ const r=N.executeCostTool(references(set),combined(inputs,history),undefined,set);
+ assert.ok(r);assert.match(r.inserts[0].text,/\$120/);
 });
