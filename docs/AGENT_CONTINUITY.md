@@ -1,12 +1,14 @@
 # ifYouMind — Agent continuity and current handoff
 
+> **Repository transfer (2026-12-02):** Canonical repository is [Dose-Ninja-Inc/ifyoumind](https://github.com/Dose-Ninja-Inc/ifyoumind), repository ID 963482085. Organization integration and repository writes verified. Use the new owner for new operations; preserve historical evidence and frozen source. Local origin and deployment configuration remain subject to verification. No production authorization implied.
+
 > **MANDATORY FOUNDER OPERATING POLICY (2026-12-02):** [Agent ownership and usage policy](agents/CODEX_EFFICIENCY_PROTOCOL.md) governs all future assignments. ChatGPT owns GitHub/PR/CI administration, product planning, research, Notion and management reporting; Codex owns implementation, local debugging/testing/builds and engineering commits/pushes. Codex provides a compact technical receipt and incremental checkpoints; ChatGPT owns A–G reporting and document synchronization. This supersedes older conflicting administrative/reporting requirements, not technical evidence or founder-only spending, merge and release approvals. No duplicated work; stop at scoped acceptance.
 
 > **STANDING CODEX EFFICIENCY DIRECTIVE (2026-11-30):** Apply the [Codex Efficiency Protocol](agents/CODEX_EFFICIENCY_PROTOCOL.md) to every ifYouMind engineering session: one scoped deliverable, targeted checks during development, a single exact-source release gate, baseline-first failure analysis, concise checkpoints and safe near-limit resumption. **Never waive security, factual correctness or approved deployment gates to save usage.**
 
 > **Latest fast restart (2026-11-30):** [Codex / Claude handoff — live release, branches, verified founder feedback, open issues, next actions](agents/CODEX_HANDOFF_2026-11-30.md). This dated checkpoint supersedes older state assertions below; historical evidence remains for reference. **Do not interpret this continuity document as deployment permission.**
 
-**Owner:** Founder | **Repository:** `alwat83/ifyoumind` | **Website:** https://ifyoumind.com
+**Owner:** Founder | **Repository:** `Dose-Ninja-Inc/ifyoumind` | **Website:** https://ifyoumind.com
 **Snapshot date:** 2026-11-29 (America/Los_Angeles) | **Status:** living handoff, not a release authorization
 
 > **Read this first after `AGENTS.md`.** The historical project records contain many superseded statuses and instructions. The newest verified receipt for a topic takes precedence over older status notes, while security, privacy, deployment and founder-approval requirements remain in effect. Verify live state before acting; do not treat this snapshot as proof of conditions at a later time.
