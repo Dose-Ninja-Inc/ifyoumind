@@ -25,6 +25,13 @@ function reserved(s: WeightedQuotaState, now: Date): number | null {
 /** Both ordinary and research actions share the existing $1 pool and count limits. No automatic refund. */
 export function nextWeightedQuota(s: WeightedQuotaState, now: Date, founder: boolean, kind: ResearchActionKind) {
   if (!['ordinary', 'research'].includes(kind) || typeof founder !== 'boolean' || !Number.isFinite(now.getTime())) return null;
+  // Corrupt/missing date keys must not turn existing counts or a weighted balance into a fresh pool.
+  const validDay = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
+    && Number.isFinite(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+  if ([s.day, s.userDay].some(v => v !== undefined && !validDay(v))
+    || [s.dayCount, s.monthCount, s.userCount].some(v => v !== undefined && (!Number.isSafeInteger(v) || v < 0))
+    || (s.day === undefined && s.dayCount !== undefined) || (s.userDay === undefined && s.userCount !== undefined)
+    || (s.quotaVersion === 2 && [s.day, s.dayCount, s.month, s.monthCount, s.reservedMicroUsd].some(v => v === undefined))) return null;
   const next = nextAssistQuota(s, now, founder ? ASSIST_QUOTA.founderDay : ASSIST_QUOTA.userDay), used = reserved(s, now);
   const weight = kind === 'research' ? RESEARCH_RESERVATION_MICRO_USD : ASSIST_QUOTA.reservedMicroUsd;
   if (!next || used === null || used + weight > ASSIST_QUOTA.monthlyMicroUsd) return null;

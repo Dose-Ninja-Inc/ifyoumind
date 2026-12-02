@@ -8,7 +8,7 @@ assertEmulatorEnv();
 const require = createRequire(new URL('../functions/package.json', import.meta.url));
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
-const db = getFirestore(initializeApp({ projectId: 'demo-ifyoumind' }, 'native-it'));
+const db = getFirestore(initializeApp({ projectId: 'demo-ifyoumind' }, 'native-it'), 'ai-assistant');
 const made = [];
 after(async () => { for (const f of made) await cleanupFixture(f); });
 const data = e => ({ consent: 'decision-assistant-v1', question: e.question, context: e.context, pasted: e.pasted });

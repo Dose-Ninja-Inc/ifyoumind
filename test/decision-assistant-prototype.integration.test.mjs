@@ -11,7 +11,7 @@ const require = createRequire(new URL('../functions/package.json', import.meta.u
 const { initializeApp, getApps } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const app = getApps().find(a => a.name === 'assist-it') || initializeApp({ projectId: 'demo-ifyoumind' }, 'assist-it');
-const db = getFirestore(app);
+const db = getFirestore(app, 'ai-assistant');
 const CONSENT = 'decision-assistant-v1';
 const created = [];
 after(async () => { for (const f of created) await cleanupFixture(f).catch(() => {}); });

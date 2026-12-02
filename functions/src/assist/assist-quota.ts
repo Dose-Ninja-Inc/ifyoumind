@@ -17,4 +17,3 @@ export function nextAssistQuota(s: QuotaState, now: Date, userDay: number = ASSI
   return { global: { day, month, dayCount: dayCount + 1, monthCount: monthCount + 1, reservedMicroUsd: (monthCount + 1) * ASSIST_QUOTA.reservedMicroUsd },
     user: { day, count: userCount + 1 } };
 }
-
