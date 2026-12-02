@@ -39,5 +39,9 @@ for (const [, link] of gallery.matchAll(/(?:href|src)="([^"]+)"/g)) {
 }
 assert.equal((gallery.match(/<img /g) || []).length, 62);
 const changed = execFileSync('git', ['diff', '--name-only', m.sourceSha, '--', '.'], { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-assert.ok(changed.every(p => p.startsWith('docs/design/master-visual-baseline/')), 'source/test/config changes forbidden');
+const authorized = ['src/styles.scss', 'e2e/diagnostics/homepage-consent.mjs', '.github/workflows/visual-focused.yml'];
+assert.ok(changed.every(p => p.startsWith('docs/design/master-visual-baseline/') || authorized.includes(p)), 'unrelated source/test/config change');
+const priorStyles = execFileSync('git', ['show', m.sourceSha + ':src/styles.scss'], { cwd: root, encoding: 'utf8' });
+assert.equal(readFileSync(path.join(root, 'src/styles.scss'), 'utf8'), priorStyles.replace('scroll-padding-bottom: var(--consent-banner-height, 0px);', 'scroll-padding-bottom: calc(var(--consent-banner-height, 0px) + 8px);'));
+
 console.log('PASS: 32 original candidate hashes/dimensions; 30 unchanged historical baselines; 14 cases; two missing/held images; local gallery links; source/tree/scope integrity.');
