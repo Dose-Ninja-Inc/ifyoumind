@@ -12,6 +12,21 @@ async function compare(page, name, ready, options = {}) {
   await expectNoHorizontalScroll(page);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const info = test.info();
+  // Full-page screenshots include the fixed consent banner at the current
+  // viewport offset. The reveal action scrolls asynchronously; capture the
+  // mobile revealed state at a canonical viewport origin instead.
+  if (name === 'homepage-revealed' && info.project.name === 'mobile') {
+    const banner = page.getByRole('region', { name: 'Optional analytics' });
+    await expect(banner).toBeVisible();
+    await page.evaluate(async () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator('#hero-title')).toBeVisible();
+    await expect(page.getByLabel('What are you trying to decide?')).toBeVisible();
+    await expect(ready).toBeVisible();
+  }
   const filename = `${name}.png`;
   const settings = { animations: 'disabled', caret: 'hide', scale: 'css', stylePath: captureStyle, ...options };
   if (!existsSync(info.snapshotPath(filename, { kind: 'screenshot' }))) {
