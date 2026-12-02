@@ -52,6 +52,7 @@ function shell({ title, description, canonical, type, jsonLd, main }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/guides/guide.css">
+  <script src="/copyright-year.js" defer></script>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
 </head>
 <body>
@@ -76,6 +77,7 @@ ${main}
     <p>Try it: <a href="/discover/">Check a bill</a> · <a href="/?example=cities#business">Compare cities</a> · <a href="/guides/">Guides</a> · <a href="/pricing">Pricing</a></p>
     <p>Your account: <a href="/login">Sign in</a> · <a href="/register">Create a free account</a></p>
     <p>Trust &amp; help: <a href="/privacy-policy">Privacy</a> · <a href="/terms-of-conduct">Terms</a> · <a href="/guides/sources-and-methodology/">Sources &amp; methodology</a> · <a href="/privacy-policy#analytics">Analytics choices</a> · <a href="mailto:support@ifyoumind.com">Contact support</a> (support@ifyoumind.com) · Teams and organizations: <a href="mailto:support@ifyoumind.com?subject=Organization%20inquiry">email us</a></p>
+    <p>© <span data-copyright-year>${new Date().getFullYear()}</span> Dose Ninja Inc. All rights reserved.</p>
   </footer>
 </body>
 </html>
