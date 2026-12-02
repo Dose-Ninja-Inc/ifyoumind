@@ -1,19 +1,26 @@
-/** Offline atomic quota rehearsal. No Firestore adapter/activation or changes to live ordinary accounting. */
+/** Shared weighted quota step and offline rehearsal. Persistent adapter lives in persistent-quota.ts. */
 import { createHash } from 'node:crypto';
-import { ASSIST_QUOTA, QuotaState, nextAssistQuota } from './assist-request';
+import { ASSIST_QUOTA, QuotaState, nextAssistQuota } from './assist-quota';
 import { RESEARCH_RESERVATION_MICRO_USD, TrustedResearchGate } from './research-contract';
 export type ResearchActionKind = 'ordinary' | 'research';
-export interface WeightedQuotaState extends QuotaState { reservedMicroUsd?: number }
+export interface WeightedQuotaState extends QuotaState { reservedMicroUsd?: number; quotaVersion?: number }
 export interface ResearchActor { uid: string; authenticated: boolean; emailVerified: boolean; enrolled: boolean; founder: boolean }
 const validActor = (a: ResearchActor) => a?.authenticated === true && a.emailVerified === true && a.enrolled === true
   && typeof a.founder === 'boolean' && typeof a.uid === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(a.uid);
 function reserved(s: WeightedQuotaState, now: Date): number | null {
   if (!Number.isFinite(now.getTime())) return null;
+  if (s.quotaVersion !== undefined && s.quotaVersion !== 2) return null;
+  if ((s.month !== undefined && !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(s.month))
+    || (s.month === undefined && (s.monthCount !== undefined || s.reservedMicroUsd !== undefined || s.quotaVersion === 2))) return null;
   if (s.month !== now.toISOString().slice(0, 7)) return 0;
   const count = s.monthCount ?? 0;
   if (!Number.isSafeInteger(count) || count < 0) return null;
-  const n = s.reservedMicroUsd ?? count * ASSIST_QUOTA.reservedMicroUsd;
-  return Number.isSafeInteger(n) && n >= count * ASSIST_QUOTA.reservedMicroUsd && n <= ASSIST_QUOTA.monthlyMicroUsd ? n : null;
+  const floor = count * ASSIST_QUOTA.reservedMicroUsd;
+  const n = s.reservedMicroUsd ?? (s.quotaVersion === 2 ? NaN : floor);
+  if (!Number.isSafeInteger(n) || n < 0 || n > ASSIST_QUOTA.monthlyMicroUsd || floor > ASSIST_QUOTA.monthlyMicroUsd) return null;
+  // Legacy counters sometimes used a lower ordinary rate. Never reduce an existing weighted balance.
+  if (s.quotaVersion === 2 && n < floor) return null;
+  return Math.max(n, floor);
 }
 /** Both ordinary and research actions share the existing $1 pool and count limits. No automatic refund. */
 export function nextWeightedQuota(s: WeightedQuotaState, now: Date, founder: boolean, kind: ResearchActionKind) {
@@ -21,7 +28,7 @@ export function nextWeightedQuota(s: WeightedQuotaState, now: Date, founder: boo
   const next = nextAssistQuota(s, now, founder ? ASSIST_QUOTA.founderDay : ASSIST_QUOTA.userDay), used = reserved(s, now);
   const weight = kind === 'research' ? RESEARCH_RESERVATION_MICRO_USD : ASSIST_QUOTA.reservedMicroUsd;
   if (!next || used === null || used + weight > ASSIST_QUOTA.monthlyMicroUsd) return null;
-  return { ...next, global: { ...next.global, reservedMicroUsd: used + weight } };
+  return { ...next, global: { ...next.global, reservedMicroUsd: used + weight, quotaVersion: 2 } };
 }
 
 export class OfflineResearchQuota {

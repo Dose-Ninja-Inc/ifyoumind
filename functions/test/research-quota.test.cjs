@@ -13,8 +13,9 @@ test('ordinary and research reserve weighted amounts from one existing pool', as
 test('legacy counters conservatively consume ordinary reservations; invalid and future counters fail closed', () => {
   const s = { day: '2026-12-02', month: '2026-12', dayCount: 0, monthCount: 390 };
   assert.equal(nextWeightedQuota(s, now, true, 'research').global.reservedMicroUsd, 1000000);
+  assert.equal(nextWeightedQuota({ ...s, reservedMicroUsd: 390 * 1600 }, now, true, 'research').global.reservedMicroUsd, 1000000);
   assert.equal(nextWeightedQuota({ ...s, monthCount: 391 }, now, true, 'research'), null);
-  for (const extra of [{ reservedMicroUsd: -1 }, { reservedMicroUsd: 1 }, { reservedMicroUsd: NaN }, { month: '2027-01' }, { monthCount: -1 }, { dayCount: NaN }])
+  for (const extra of [{ reservedMicroUsd: -1 }, { reservedMicroUsd: 1, quotaVersion: 2 }, { quotaVersion: 2 }, { quotaVersion: 99 }, { reservedMicroUsd: NaN }, { month: '2027-01' }, { monthCount: -1 }, { dayCount: NaN }])
     assert.equal(nextWeightedQuota({ ...s, ...extra }, now, true, 'research'), null);
 });
 test('concurrent reservations are atomic, idempotent and never overdraw headroom', async () => {

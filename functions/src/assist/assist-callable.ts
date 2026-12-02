@@ -38,12 +38,12 @@ export const assistDecision = onCall(ASSIST_CALLABLE_OPTIONS, async request => {
     const { cleanNativeHistory } = await import('./native-companion');
     const result = await assistDecisionRequest(request, {
       enabled: () => localPreviewEnabled(process.env, request.auth?.token.email, request.auth?.token.email_verified),
-      readKey: () => 'local-preview-no-key', reserve: reserveAssist, generate: (inputs, _key, history) => native ? simulatedNativeAnswer(inputs, history) : simulatedAnswer(inputs, history),
+      readKey: () => 'local-preview-no-key', reserve: (uid, actionId) => reserveAssist(uid, new Date(), actionId), generate: (inputs, _key, history) => native ? simulatedNativeAnswer(inputs, history) : simulatedAnswer(inputs, history),
       ...(native ? { cleanHistory: cleanNativeHistory } : {}),
     });
     return { ...result, preview: 'simulated' };
   }
-  return assistDecisionRequest(request, { enabled: uid => assistEnabled(process.env, uid), readKey: () => apiKey.value().trim(), reserve: reserveAssist, generate: generateAnswer });
+  return assistDecisionRequest(request, { enabled: uid => assistEnabled(process.env, uid), readKey: () => apiKey.value().trim(), reserve: (uid, actionId) => reserveAssist(uid, new Date(), actionId), generate: generateAnswer });
 });
 
 /** Local preview only: the example questions the simulated provider understands. Verified, allowlisted callers only. */
