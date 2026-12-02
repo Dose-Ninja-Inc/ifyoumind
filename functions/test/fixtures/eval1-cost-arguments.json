@@ -1,0 +1,151 @@
+{
+  "sourceReceiptSha256": "1f2c8fd8642d51f4f88e54486d188ce63c65234775c8b0c2d5c14ae3cc693eff",
+  "sourceCommit": "0d7473aebfecdf7a9378ff0e2ceb599366f411a7",
+  "fixtures": [
+    {
+      "id": "1.1",
+      "originalOutcome": "rejected",
+      "input": {
+        "question": "For a hypothetical decision, is SELECT worth adding if I already have FoundersCard Elite?",
+        "context": "Assume I pay $595 a year for Elite and have a $300-a-year SELECT quote. These are synthetic prices, not verified offers. I travel occasionally and value benefits I actually use.",
+        "pasted": ""
+      },
+      "history": [],
+      "arguments": {
+        "mode": "add",
+        "baseline": {
+          "name": "FoundersCard Elite",
+          "amount": 595,
+          "per": "year",
+          "quote": "Assume I pay $595 a year for Elite",
+          "source": "context"
+        },
+        "candidate": {
+          "name": "SELECT",
+          "amount": 300,
+          "per": "year",
+          "quote": "I have a $300-a-year SELECT quote",
+          "source": "context"
+        }
+      }
+    },
+    {
+      "id": "1.2",
+      "originalOutcome": "rejected",
+      "input": {
+        "question": "I mainly use hotel benefits twice a year, and I do not know which SELECT benefits overlap. Would you add it in my position?",
+        "context": "Assume I pay $595 a year for Elite and have a $300-a-year SELECT quote. These are synthetic prices, not verified offers. I travel occasionally and value benefits I actually use.",
+        "pasted": ""
+      },
+      "history": [
+        {
+          "question": "For a hypothetical decision, is SELECT worth adding if I already have FoundersCard Elite?",
+          "understood": "You’re weighing SELECT as an add-on to Elite, based on hypothetical prices and occasional travel.",
+          "localContext": {
+            "said": [
+              "It could be worth adding, but only if SELECT offers benefits you’d actually use that Elite doesn’t already provide. Since you’d keep Elite, overlapping perks shouldn’t count as extra value; focus on genuinely incremental benefits that fit your travel habits. I can’t verify either program’s current benefits or offers, so compare the specific perks in your quotes and ask whether you’d realistically use enough of the distinct ones to justify the added fee."
+            ]
+          }
+        }
+      ],
+      "arguments": {
+        "mode": "add",
+        "baseline": {
+          "name": "FoundersCard Elite",
+          "amount": 595,
+          "per": "year",
+          "quote": "I pay $595 a year for Elite",
+          "source": "question"
+        },
+        "candidate": {
+          "name": "SELECT",
+          "amount": 300,
+          "per": "year",
+          "quote": "I have a $300-a-year SELECT quote",
+          "source": "question"
+        }
+      }
+    },
+    {
+      "id": "3.1",
+      "originalOutcome": "accepted",
+      "input": {
+        "question": "Compare Cable at $70 a month versus Fiber at $90 a month. What is the actual yearly cost difference?",
+        "context": "Assume equal reliability and no setup fees. These are synthetic USD quotes.",
+        "pasted": ""
+      },
+      "history": [],
+      "arguments": {
+        "mode": "compare",
+        "baseline": {
+          "name": "Cable",
+          "amount": 70,
+          "per": "month",
+          "quote": "Cable at $70 a month",
+          "source": "question"
+        },
+        "candidate": {
+          "name": "Fiber",
+          "amount": 90,
+          "per": "month",
+          "quote": "Fiber at $90 a month",
+          "source": "question"
+        }
+      }
+    },
+    {
+      "id": "3.2",
+      "originalOutcome": "rejected",
+      "input": {
+        "question": "Actually Fiber is $80 a month. Please update the difference.",
+        "context": "Assume equal reliability and no setup fees. These are synthetic USD quotes.",
+        "pasted": ""
+      },
+      "history": [
+        {
+          "question": "Compare Cable at $70 a month versus Fiber at $90 a month. What is the actual yearly cost difference?",
+          "understood": "You want the yearly cost difference between the two quoted plans.",
+          "localContext": {
+            "said": [
+              "On cost, Cable is about $240 a year cheaper than Fiber."
+            ],
+            "calculation": {
+              "mode": "compare",
+              "baseline": {
+                "name": "Cable",
+                "amount": 70,
+                "per": "month",
+                "quote": "Cable at $70 a month",
+                "source": "question"
+              },
+              "candidate": {
+                "name": "Fiber",
+                "amount": 90,
+                "per": "month",
+                "quote": "Fiber at $90 a month",
+                "source": "question"
+              }
+            }
+          }
+        }
+      ],
+      "arguments": {
+        "mode": "compare",
+        "baseline": {
+          "name": "Cable",
+          "amount": 70,
+          "per": "month",
+          "quote": "Cable at $70 a month",
+          "source": "context"
+        },
+        "candidate": {
+          "name": "Fiber",
+          "amount": 80,
+          "per": "month",
+          "quote": "Actually Fiber is $80 a month.",
+          "source": "question"
+        }
+      }
+    }
+  ]
+}

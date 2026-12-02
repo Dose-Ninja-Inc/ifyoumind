@@ -18,7 +18,7 @@ for (const e of P.NATIVE_EXAMPLES) test(`local acceptance fixture: ${e.id} (not 
   const r = await N.runNativeCompanion(e, [], async (body, signal) => { bodies.push(structuredClone(body)); return P.nativePreviewProvider(body, signal); });
   assert.ok(r, e.id); assert.ok(r.view.answer.length);
   assert.ok(r.usage.estimatedMicroUsd <= 2500);
-  assert.equal(bodies[0].tool_choice, 'auto'); assert.equal(bodies[0].parallel_tool_calls, false);
+  assert.equal(bodies[0].tool_choice, e.id === 'native-cost' ? 'auto' : 'none'); assert.equal(bodies[0].parallel_tool_calls, false);
   assert.equal(bodies[0].store, false);
   assert.equal('frame' in bodies[0].text.format.schema.properties, false);
   if (e.id === 'native-cost') {
