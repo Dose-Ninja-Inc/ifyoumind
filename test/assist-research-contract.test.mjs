@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
-const source = fs.readFileSync(new URL('../src/app/assist/research-contract.ts', import.meta.url), 'utf8');
+const source = fs.readFileSync(new URL('../functions/src/assist/research-contract.ts', import.meta.url), 'utf8');
 const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { RESEARCH_CONSENT, previewResearchQuery, planResearch, groundResearchEvidence, approvedSourceUrl, researchBudgetPreview } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 const sel = { subjectId: 'select-membership', jurisdiction: 'US', taxYear: null };
