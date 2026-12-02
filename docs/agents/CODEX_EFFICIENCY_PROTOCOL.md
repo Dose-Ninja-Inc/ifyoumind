@@ -1,6 +1,18 @@
 # ifYouMind — Standing Codex Efficiency Protocol
 **Founder directive:** 2026-11-30 · **Applies to:** OpenAI Codex and any later authorized engineering agent · **Status:** standing engineering practice, **not** release permission
 
+## Mandatory agent ownership and usage policy — 2026-12-02
+
+**Founder adopted; effective immediately.** This section supersedes conflicting older assignments of administrative work and A–G reporting to Codex, not technical evidence, security or release gates.
+
+- **ChatGPT — product and operations owner:** requirements, prioritization, research, API/cost analysis, GitHub issue/PR administration, remote code review, CI monitoring, Notion, master roadmap, coordination records, business reporting, marketing and revenue operations. Prepare one implementation-ready assignment; after engineering handoff, reconcile GitHub and Notion, review exact-source evidence and prepare the next action. Perform authorized merges through available tools only after verifying release consequences and founder approval.
+- **Codex — sole future software engineering owner:** local source implementation, technical debugging, local builds, unit/integration/browser/emulator tests, necessary engineering artifacts, branch/commit/push and authorized technical deployment execution. No routine Notion updates, issue administration, business reporting, broad research, repetitive remote CI polling or duplicate project documentation. Local Git and technical evidence remain Codex responsibilities.
+- **Founder:** strategy, material business decisions, spending, production releases and protected-branch merge authorization. Neither agent may infer release permission from successful tests.
+- **Handoff:** Codex supplies one compact technical receipt: scoped assignment, changed files, branch/full SHA/PR, clean/dirty/unpushed state, exact test commands/results and reused evidence, failures/skips/not-run, blockers, release implications and one recommended technical next step. Include incremental recoverable checkpoints during implementation and before usage exhaustion. ChatGPT owns the broader A–G management report and synchronization; preserve historical receipts. Necessary technical release documentation remains required.
+- **Resource discipline:** one scoped deliverable; lowest sufficient reasoning effort (Medium ordinarily); targeted reading/checks; batch related operations; no duplicated investigations, unnecessary subagents, blind retries or scope creep. Stop on acceptance or genuine blocker. Preserve a reserve when usage telemetry permits; no invented usage percentages or savings. A usage reset does not change policy.
+- **Access fallback:** ChatGPT handles remote GitHub/Notion operations within actual connector permissions; it cannot inspect Codex's uncommitted local worktree. If an operation is unavailable, report the precise gap and request only the smallest necessary engineering handoff or authorized action; do not silently duplicate work or bypass controls.
+- **All existing safeguards remain:** applicable correctness, accessibility, security, privacy, billing, consent, evidence, required CI/release gates and explicit founder approvals. No paid calls, budget increase, merge or deployment implied by this policy.
+
 ## Purpose
 Maximize **verified engineering progress per unit of agent usage**, without cutting required correctness, security, accessibility or production verification. Optimize *agent context/tool usage*, not merely runtime duration; many test executions are inexpensive compared with extensive model-driven investigation.
 
@@ -28,7 +40,7 @@ Maximize **verified engineering progress per unit of agent usage**, without cutt
 ## 5. Reduce reading and reporting overhead
 - Prefer targeted file excerpts, grep/rg, concise diff and CI step summaries over entire logs or all historic PR content.
 - Record only meaningful status changes or blockers; use a brief evidence-led final report rather than repetitive narrative.
-- Keep a concise current checkpoint: date/timezone; agent; branch + full SHA + clean/dirty status; changes and PRs; pass/fail/skip/not-run; current reported production revisions; authorization/security/cost boundaries; blockers; next 3 actions; links to full receipts. Preserve previous records and update the existing Notion hub.
+- Keep a concise current checkpoint: date/timezone; agent; branch + full SHA + clean/dirty status; changes and PRs; pass/fail/skip/not-run; current reported production revisions; authorization/security/cost boundaries; blockers; next 3 actions; links to full receipts. Preserve previous records; ChatGPT updates the existing Notion hub from Codex's technical receipt.
 - Do not rerun the same read-only production probes or browse the same question repeatedly unless the source/state may have changed.
 
 ## 6. Near a usage limit
