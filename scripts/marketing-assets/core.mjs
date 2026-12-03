@@ -59,8 +59,23 @@ function validPublication(platform,e){
     if(platform==='tiktok')return u.hostname==='www.tiktok.com'&&new RegExp('^/@[A-Za-z0-9_.]+/video/'+e.postId+'/?$').test(u.pathname);
   }catch{}return false;
 }
-function finalApproval(a){return a.approval?.status==='approved'&&a.approval.scope==='final-export'&&a.approval.sha256===a.sha256&&typeof a.approval.reference==='string'&&a.approval.reference.length>5;}
-function approvedCaption(root,a){if(!a.captionSourcePath)return false;const bytes=fs.readFileSync(safePath(root,a.captionSourcePath));return a.captionApproval?.status==='approved'&&a.captionApproval.sha256===sha256(bytes)&&typeof a.captionApproval.reference==='string'&&a.captionApproval.reference.length>5;}
+const delegatedDirective='https://github.com/alwat83/ifyoumind/issues/143#issuecomment-7259852769';
+function approvalAuthority(record,a){
+  if(!record||typeof record.reference!=='string'||record.reference.trim().length<=5)return false;
+  // Preserve historical records. A directive alone is not an individual approval receipt.
+  if(record.authority===undefined)return !record.reference.includes(delegatedDirective)&&record.directiveReference===undefined&&record.reviewer===undefined;
+  if(record.authority==='founder')return !record.reference.includes(delegatedDirective)&&record.directiveReference===undefined;
+  if(record.authority!=='delegated-organic')return false;
+  return a.platform==='instagram'&&['synthetic-public-only','public-brand'].includes(a.privacy?.classification)&&
+    record.directiveReference===delegatedDirective&&record.reference!==delegatedDirective&&
+    /^https:\/\/github\.com\/alwat83\/ifyoumind\/issues\/131#issuecomment-\d+$/.test(record.reference)&&
+    typeof record.reviewer==='string'&&record.reviewer.trim().length>=3&&
+    typeof record.reviewedAt==='string'&&Number.isFinite(Date.parse(record.reviewedAt))&&
+    record.policyReview==='PASS'&&a.validation?.status==='PASS'&&Boolean(a.renderReceiptPath);
+}
+function finalApproval(a){return a.approval?.status==='approved'&&a.approval.scope==='final-export'&&a.approval.sha256===a.sha256&&approvalAuthority(a.approval,a);}
+function approvedCaption(root,a){if(!a.captionSourcePath)return false;const bytes=fs.readFileSync(safePath(root,a.captionSourcePath));return a.captionApproval?.status==='approved'&&a.captionApproval.sha256===sha256(bytes)&&approvalAuthority(a.captionApproval,a)&&
+  (a.approval?.authority==='delegated-organic'?a.captionApproval.authority==='delegated-organic'&&a.captionApproval.reference===a.approval.reference&&a.captionApproval.reviewer===a.approval.reviewer:a.captionApproval.authority!=='delegated-organic');}
 
 export function validateRegistry(root,r=readRegistry(root),{campaign}={}){
   const ids=new Set(),paths=new Map(),results=[];
@@ -74,6 +89,7 @@ export function validateRegistry(root,r=readRegistry(root),{campaign}={}){
     if(!a.privacy||!['synthetic-public-only','public-brand'].includes(a.privacy.classification)||!a.privacy.reference||privateText(a.altText))fail('Privacy attestation or text check failed');
     if(a.captionSourcePath){const caption=fs.readFileSync(safePath(root,a.captionSourcePath),'utf8');if(sha256(caption)!==a.captionSha256||privateText(caption))fail('Caption integrity/privacy check failed');}
     if(['approved','hosted','published'].includes(a.state)&&!finalApproval(a))fail('Final export approval is not bound to current bytes');
+    if(['approved','hosted','published'].includes(a.state)&&a.approval?.authority==='delegated-organic'&&!approvedCaption(root,a))fail('Delegated caption approval missing or inconsistent');
     if(a.deployment?.status==='hosted'||['hosted','published'].includes(a.state)){if(!finalApproval(a)||a.deployment?.status!=='hosted'||!a.deployment.hostingVersion||!a.deployment.hostingRelease||a.deployment.publicUrl!==r.site+'/'+a.deployment.publicPath)fail('Hosting evidence missing/inconsistent');}
     else if(a.deployment?.publicUrl)fail('Unhosted draft must not claim a public URL');
     if((a.socialPublication?.status==='published'||a.state==='published')&&(a.socialPublication?.status!=='published'||a.socialPublication.platform!==a.platform||!validPublication(a.platform,a.socialPublication)))fail('Publication receipt missing');
