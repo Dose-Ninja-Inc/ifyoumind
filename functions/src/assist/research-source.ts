@@ -4,7 +4,7 @@
 import { lookup } from 'node:dns/promises';
 import { request } from 'node:https';
 import { isIP } from 'node:net';
-import { approvedSourceUrl } from './research-contract';
+import { canonicalResearchSourceUrl } from './research-contract';
 export interface PublicDocument { text: string; publishedOn: string | null; effectiveFrom: string | null; effectiveUntil: string | null }
 export function publicAddress(ip: string) {
   if (isIP(ip) !== 4) return false; // Deliberately conservative: IPv6-only sources are unavailable, never bypassed.
@@ -36,8 +36,9 @@ export function documentText(html: string): PublicDocument {
 export interface PublicSourceTransport { lookup: (host: string) => Promise<{ address: string }[]>; request: typeof request }
 const sourceTransport: PublicSourceTransport = { lookup: host => lookup(host, { all: true, family: 4 }), request };
 export async function retrievePublicDocument(url: string, domains: readonly string[], signal: AbortSignal, redirects = 0, transport = sourceTransport): Promise<PublicDocument> {
-  if (!approvedSourceUrl(url, domains) || signal.aborted || redirects > 1) throw new Error('source blocked');
-  const u = new URL(url), answers = await transport.lookup(u.hostname);
+  const canonical = canonicalResearchSourceUrl(url, domains);
+  if (!canonical || signal.aborted || redirects > 1) throw new Error('source blocked');
+  const u = new URL(canonical), answers = await transport.lookup(u.hostname);
   if (!answers.length || answers.some(a => !publicAddress(a.address)) || signal.aborted) throw new Error('source DNS');
   const response = await new Promise<{ status: number; location?: string; type: string; body: string }>((resolve, reject) => {
     const req = transport.request(u, { method: 'GET', family: 4, signal, timeout: 4000, headers: { Accept: 'text/html,text/plain', 'User-Agent': 'ifYouMind-source-verifier/1' },

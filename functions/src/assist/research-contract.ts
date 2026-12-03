@@ -78,15 +78,29 @@ export interface ResearchQuantity { value: string; unit: 'USD' | 'percent'; peri
 export interface GroundedClaim { id: string; sourceId: string; excerpt: string; subjectId: string; taxYear: number | null; quantity: ResearchQuantity | null; basis: 'retrieved_evidence'; reviewRequired: true }
 export interface GroundedEvidence { sources: RetrievedSource[]; claims: GroundedClaim[]; state: 'structurally_grounded_not_verified' }
 
+const PUBLIC_OFFER_PARAMETERS = new Set(['code', 'offer', 'plan', 'promo']);
+const TRACKING_PARAMETERS = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'fbclid', 'msclkid']);
 export function approvedSourceUrl(raw: unknown, domains: readonly string[]): boolean {
   if (typeof raw !== 'string' || raw.length > 2048 || (/[\s\\]/.test(raw) || hasControl(raw))) return false;
   try {
     const u = new URL(raw);
-    if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443') || u.hash || u.search) return false;
+    if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443') || u.hash) return false;
+    const parameters = [...u.searchParams.entries()];
+    if (parameters.some(([key, value]) => !PUBLIC_OFFER_PARAMETERS.has(key) || !/^[A-Za-z0-9_-]{1,80}$/.test(value))
+      || new Set(parameters.map(([key]) => key)).size !== parameters.length) return false;
     const host = u.hostname.toLowerCase();
     if (!/^[a-z0-9.-]+$/.test(host) || host.endsWith('.') || host.includes('..') || !/[a-z]/.test(host) || host.includes('localhost') || /(?:^|\.)(?:local|internal|test|invalid)$/.test(host)) return false;
     return domains.some(d => /^[a-z0-9]+(?:[.-][a-z0-9]+)*\.[a-z]{2,}$/.test(d) && (host === d || host.endsWith('.' + d)));
   } catch { return false; }
+}
+/** Strip only known tracking keys; retain every offer parameter and reject unknown query semantics. */
+export function canonicalResearchSourceUrl(raw: unknown, domains: readonly string[]): string | null {
+  if (typeof raw !== 'string' || raw.length > 2048 || /[\s\\]/.test(raw) || hasControl(raw)) return null;
+  try {
+    const url = new URL(raw);
+    for (const key of TRACKING_PARAMETERS) url.searchParams.delete(key);
+    return approvedSourceUrl(url.href, domains) ? url.href : null;
+  } catch { return null; }
 }
 const decimal = (v: unknown): v is string => typeof v === 'string' && /^(?:0|[1-9]\d{0,8})(?:\.\d{1,4})?$/.test(v);
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

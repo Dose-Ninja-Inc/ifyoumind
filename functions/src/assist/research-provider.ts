@@ -13,10 +13,15 @@ export interface ResearchCalculation { mode: 'add' | 'replace'; baseline: string
 export interface ResearchSynthesis { mode: 'mock' | 'openai'; inputs: Inputs; history: Turn[]; citations: ResearchCitation[];
   findings: ResearchFinding[]; calculation: ResearchCalculation | null; instructions: string;
   maxInputTokens: number; maxOutputTokens: number; store: false; tools: readonly never[] }
+export interface ResearchProviderAccounting {
+  phase: 'retrieval' | 'synthesis'; responseReceived: boolean; inputTokens: number | null; outputTokens: number | null; searchCalls: number | null;
+  rejectedClaims: { index: number; reason: string }[];
+}
 export interface ResearchProvider {
   readonly mode: 'mock' | 'openai';
   readonly enabled?: boolean;
   readonly execution?: 'intercepted' | 'live';
+  getAccounting?: (signal?: AbortSignal) => readonly ResearchProviderAccounting[];
   retrieve(request: { mode: 'mock' | 'openai'; queries: ResearchQuery[]; maxSearchCalls: 2; maxSources: 4; maxClaims: 8;
     maxBytes: number; maxInputTokens: number; maxOutputTokens: number }, signal: AbortSignal): Promise<unknown>;
   synthesize(request: ResearchSynthesis, signal: AbortSignal): Promise<unknown>;

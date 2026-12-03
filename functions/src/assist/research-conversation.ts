@@ -8,8 +8,9 @@ import { collectCostEvidence } from './cost-evidence';
 import { PUBLIC_SUBJECTS, RESEARCH_CONSENT, RESEARCH_RESERVATION_MICRO_USD, previewResearchQuery, planResearch, groundResearchEvidence } from './research-contract';
 import { LIVE_RESEARCH_COST, researchCharge } from './research-cost';
 import { ResearchEvidenceCache } from './research-evidence-cache';
+import { recurringAnnualQuantity } from './research-citations';
 import { ResearchActor } from './research-quota';
-import { ResearchProvider, ResearchQuery, ResearchCitation, ResearchFinding, ResearchCalculation, ResearchUsage } from './research-provider';
+import { ResearchProvider, ResearchQuery, ResearchCitation, ResearchFinding, ResearchCalculation, ResearchUsage, ResearchProviderAccounting } from './research-provider';
 
 export const RESEARCH_2B_NOTICE = 'Controlled research simulation. Citations and amounts are test fixtures, not live offers or independently verified facts.';
 export const RESEARCH_2B_LIMITS = { deadlineMs: 10_000, retrievalBytes: 100_000, responseBytes: 24_000,
@@ -30,7 +31,7 @@ export interface ResearchConversationResult {
   simulation: boolean; notice: string; answer?: CompanionView; consentPreview?: { consent: string; queries: ResearchQuery[]; reservationMicroUsd: number };
   citations: ResearchCitation[]; findings: ResearchFinding[]; answerEvidenceRefs: string[]; assumptions: string[]; uncertainties: string[]; verifiedLiveFacts: readonly never[];
   calculation: ResearchCalculation | null; quotaReserved: boolean; reservationState: 'not_requested' | 'reserved' | 'denied' | 'unknown'; modeledMicroUsd: number; actualProviderRequests: number; reusedEvidence: boolean; reservationMicroUsd: number;
-  usage: ResearchUsage; failure?: string;
+  usage: ResearchUsage; providerAccounting?: ResearchProviderAccounting[]; usageComplete?: boolean; failure?: string;
 }
 export interface ResearchConversationDeps {
   actor: ResearchActor; provider: ResearchProvider; now: () => number;
@@ -74,7 +75,7 @@ function calculation(live: boolean, inputs: Inputs, history: ReturnType<typeof c
   const price = findings.find(f => f.subjectId === candidateQuery.subjectId && f.kind === 'annual_price' && ['fixture_validated', 'source_excerpt_validated'].includes(f.status));
   const evidence = price && citations.find(c => c.id === price.evidenceIds[0]);
   const quantity = evidence?.quantity;
-  if (!quantity || quantity.unit !== 'USD' || quantity.period !== 'year' || quantity.scope !== 'before taxes' || !/^\d{1,6}(?:\.\d{1,2})?$/.test(quantity.value)) return null;
+  if (!quantity || quantity.unit !== 'USD' || quantity.period !== 'year' || (!live && quantity.scope !== 'before taxes') || !/^\d{1,6}(?:\.\d{1,2})?$/.test(quantity.value)) return null;
   const candidate = PUBLIC_SUBJECTS.find(s => s.id === candidateQuery.subjectId)!.label;
   const mode = /\b(replace|replacing|switch|switching)\b/i.test(inputs.question) ? 'replace' : 'add';
   const ownership = set.mentions.find(m => m.source !== 'pasted' && contains(m.quote, baseline.name) && /\bI (?:have|own|hold)\b|\bmy (?:current|existing)\b/i.test(m.quote))?.quote;
@@ -90,7 +91,7 @@ function calculation(live: boolean, inputs: Inputs, history: ReturnType<typeof c
   const result = analyze(validated);
   return result.route === 'analyze' ? { mode, baseline: baseline.name, candidate, statements: [`Your stated ${baseline.name} rate is $${baseline.fact.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })} a ${baseline.fact.per}. ${live ? 'The published price' : 'The fixture public price'} does not replace your personal rate.`, ...result.conclusion],
     evidenceIds: [evidence!.id], personalReference: baseline.fact.id, basis: live ? 'user_quote_and_retrieved_source' : 'user_quote_and_controlled_fixture',
-    assumptions: [live ? 'Retrieved price before taxes; confirm eligibility and applicable offer.' : 'Controlled fixture price before taxes; no current offer verified.', 'Your existing rate is user-supplied, not independently verified.', 'Benefits are not cash savings; no invented redemption value.'] } : null;
+    assumptions: [live ? 'Uses the quoted recurring fee as stated; unspecified taxes, fees and eligibility are not assumed.' : 'Controlled fixture price before taxes; no current offer verified.', 'Your existing rate is user-supplied, not independently verified.', 'Benefits are not cash savings; no invented redemption value.'] } : null;
 }
 
 export async function researchConversation(data: unknown, deps: ResearchConversationDeps): Promise<ResearchConversationResult> {
@@ -99,7 +100,19 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
   const envelope = live ? LIVE_RESEARCH_COST.reservationMicroUsd : RESEARCH_RESERVATION_MICRO_USD;
   const base: ResearchConversationResult = { state: 'invalid', simulation: !live, notice, citations: [], findings: [], answerEvidenceRefs: [], assumptions: [], uncertainties: [], verifiedLiveFacts: [], calculation: null,
     quotaReserved: false, reservationState: 'not_requested', modeledMicroUsd: 0, actualProviderRequests: 0, reusedEvidence: false, reservationMicroUsd: 0, usage: { inputTokens: 0, outputTokens: 0, searchCalls: 0 } };
-  const fail = (state: ResearchConversationResult['state'], failure: string): ResearchConversationResult => ({ ...base, state, failure });
+  const controller = new AbortController(), accountingSignal = controller.signal;
+  const syncAccounting = () => {
+    if (!accountingSignal || !deps.provider.getAccounting) return;
+    const receipts = deps.provider.getAccounting(accountingSignal);
+    base.providerAccounting = [...receipts];
+    base.usageComplete = receipts.every(r => r.inputTokens !== null && r.outputTokens !== null && r.searchCalls !== null);
+    if (!receipts.length) return;
+    // Known consumption is retained even when response/source/schema validation rejects the answer.
+    // Missing fields remain explicit nulls in providerAccounting, never a claim of zero billable use.
+    base.usage = { inputTokens: receipts.reduce((n, r) => n + (r.inputTokens ?? 0), 0), outputTokens: receipts.reduce((n, r) => n + (r.outputTokens ?? 0), 0), searchCalls: receipts.reduce((n, r) => n + (r.searchCalls ?? 0), 0) };
+    base.modeledMicroUsd = receipts.reduce((n, r) => n + (r.inputTokens !== null && r.outputTokens !== null && r.searchCalls !== null ? researchCharge(r.inputTokens, r.outputTokens, r.searchCalls) : 0), 0);
+  };
+  const fail = (state: ResearchConversationResult['state'], failure: string): ResearchConversationResult => { syncAccounting(); return { ...base, state, failure }; };
   if (!['mock', 'openai'].includes(deps.provider.mode) || (live && deps.provider.enabled !== true) || !deps.actor.authenticated || !deps.actor.emailVerified || !deps.actor.enrolled
     || !/^[A-Za-z0-9_-]{1,128}$/.test(deps.actor.uid) || typeof deps.actor.founder !== 'boolean') return fail('invalid', 'not_authorized_or_mock');
   if (!rec(data) || Object.keys(data).some(k => !['consent', 'question', 'context', 'pasted', 'history', 'actionId', 'decisionId', 'research'].includes(k))
@@ -128,7 +141,6 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
   // Pure public-plan validation is not a headroom read; the persistent reservation below is authoritative.
   for (const q of queries) if (!planResearch({ selection: { subjectId: q.subjectId, jurisdiction: 'US', taxYear: null }, consent: RESEARCH_CONSENT, action: 'check_current_details', confirmedQuery: q.query },
     { authenticated: true, emailVerified: true, enrolled: true, remainingMicroUsd: RESEARCH_RESERVATION_MICRO_USD, actionCountRemaining: 1 }).ok) return fail('invalid', 'plan');
-  const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), Math.max(1, RESEARCH_2B_LIMITS.deadlineMs - (deps.now() - started)));
   const bounded = <T>(promise: Promise<T>) => new Promise<T>((resolve, reject) => {
     const abort = () => reject(new Error('deadline')); controller.signal.addEventListener('abort', abort, { once: true });
@@ -149,6 +161,7 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
     if (expired() || bytes(raw) > request.maxBytes || !rec(raw) || !keys(raw, ['mode', 'sources', 'claims', 'usage']) || raw.mode !== deps.provider.mode
       || !validUsage(raw.usage, live ? LIVE_RESEARCH_COST.inputWindow * 2 : 8_000, 2_000, live ? 1 : 2) || !Array.isArray(raw.sources) || raw.sources.length > 4 || !Array.isArray(raw.claims) || raw.claims.length > 8) return fail('unavailable', 'retrieval_contract');
     base.usage = { ...raw.usage }; base.modeledMicroUsd = live ? researchCharge(raw.usage.inputTokens, raw.usage.outputTokens, raw.usage.searchCalls) : cost(raw.usage);
+    syncAccounting();
     if (raw.sources.some(s => !rec(s) || [s.text, s.title, s.publisher].some(x => typeof x !== 'string' || injection(x)))) return fail('unavailable', 'source_instructions');
     const citations: ResearchCitation[] = [], findings: ResearchFinding[] = [], ids = new Set<string>(), sources = new Set<string>();
     for (const c of raw.claims) {
@@ -173,7 +186,7 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
           const source = grounded.value.sources.find(s => s.id === c.sourceId)!;
           const claim = claims.find(x => x.id === c.id)!;
           const label = PUBLIC_SUBJECTS.find(s => s.id === q.subjectId)!.label;
-          if ((!live && !contains(c.excerpt, label)) || (claim.kind === 'annual_price' && (!c.quantity || c.quantity.unit !== 'USD' || c.quantity.period !== 'year' || !/annual (?:membership )?(?:fee|price)/i.test(c.excerpt)))) return fail('unavailable', 'subject_or_price_scope');
+          if ((!live && !contains(c.excerpt, label)) || (claim.kind === 'annual_price' && (!c.quantity || c.quantity.unit !== 'USD' || c.quantity.period !== 'year' || (live ? !recurringAnnualQuantity(c.excerpt, c.quantity) : !/annual (?:membership )?(?:fee|price)/i.test(c.excerpt))))) return fail('unavailable', 'subject_or_price_scope');
           const id = 'research_' + hash(q.subjectId + '\n' + source.url + '\n' + source.retrievedAt + '\n' + c.excerpt);
           citations.push({ id, subjectId: q.subjectId, url: source.url, title: source.title, excerpt: c.excerpt, retrievedAt: source.retrievedAt, publisher: source.publisher, publishedOn: source.publishedOn, effectiveFrom: source.effectiveFrom, effectiveUntil: source.effectiveUntil, verification: live ? 'source_excerpt_validated' : 'fixture_validated_not_live', quantity: c.quantity });
           let f = findings.find(f => f.subjectId === q.subjectId && f.key === claim.key);
@@ -202,6 +215,7 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
       || !validUsage(output.usage, 8_000, 3_000, 0)) return fail('unavailable', 'synthesis_contract');
     base.usage = { inputTokens: base.usage.inputTokens + output.usage.inputTokens, outputTokens: base.usage.outputTokens + output.usage.outputTokens, searchCalls: base.usage.searchCalls };
     base.modeledMicroUsd += live ? researchCharge(output.usage.inputTokens, output.usage.outputTokens, 0) : cost(output.usage);
+    syncAccounting();
     if (base.modeledMicroUsd > base.reservationMicroUsd) return fail('unavailable', 'envelope');
     const reply = output.reply;
     if (!rec(reply) || !keys(reply, ['route', 'understood', 'answer', 'question', 'evidenceRefs', 'assumptions', 'uncertainties']) || !Array.isArray(reply.evidenceRefs)
