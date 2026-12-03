@@ -1,0 +1,684 @@
+{
+  "verifiedBase": "7def134ce293c20aa3992d76d2c4929f982e5071",
+  "scope": "diagnostic-only; no production transport or dependencies changed",
+  "versions": {
+    "firebaseAdmin": "13.5.0",
+    "firestore": "7.11.6",
+    "googleGax": "4.6.1",
+    "grpcJs": "1.14.0",
+    "protoLoader": "0.7.15",
+    "retryRequest": "7.0.2",
+    "firebaseCli": "13.35.1",
+    "emulator": "1.19.8",
+    "nodeTested": "20.20.2",
+    "java": "17.0.20.1"
+  },
+  "before": {
+    "kind": "fault-injected SDK diagnostic; not natural-contention or production proof",
+    "sdk": "7.11.6",
+    "node": "v20.20.2",
+    "gax": "4.6.1",
+    "status": "FAIL",
+    "results": [
+      {
+        "arm": "control",
+        "attempts": 1,
+        "injected": false,
+        "milliseconds": 36,
+        "success": true,
+        "count": 1
+      },
+      {
+        "arm": "read-abort",
+        "attempts": 1,
+        "injected": true,
+        "milliseconds": 7130,
+        "success": false,
+        "code": 3,
+        "message": "Transaction is invalid or closed.",
+        "count": 0
+      },
+      {
+        "arm": "aggregate-abort",
+        "attempts": 1,
+        "injected": true,
+        "milliseconds": 7173,
+        "success": false,
+        "code": 3,
+        "message": "Transaction is invalid or closed.",
+        "count": 0
+      },
+      {
+        "arm": "commit-abort",
+        "attempts": 2,
+        "injected": true,
+        "milliseconds": 924,
+        "success": true,
+        "count": 1
+      }
+    ],
+    "events": [
+      {
+        "arm": "read-abort",
+        "method": "BatchGetDocuments",
+        "transaction": "T2",
+        "origin": "injected-after-real-rollback",
+        "code": 10
+      },
+      {
+        "arm": "read-abort",
+        "method": "BatchGetDocuments",
+        "transaction": "T2",
+        "origin": "emulator",
+        "code": 3,
+        "message": "Transaction is invalid or closed."
+      },
+      {
+        "arm": "read-abort",
+        "method": "BatchGetDocuments",
+        "transaction": "T2",
+        "origin": "emulator",
+        "code": 3,
+        "message": "Transaction is invalid or closed."
+      },
+      {
+        "arm": "aggregate-abort",
+        "method": "RunAggregationQuery",
+        "transaction": "T3",
+        "origin": "injected-after-real-rollback",
+        "code": 10
+      },
+      {
+        "arm": "aggregate-abort",
+        "method": "RunAggregationQuery",
+        "transaction": "T3",
+        "origin": "emulator",
+        "code": 3,
+        "message": "Transaction is invalid or closed."
+      },
+      {
+        "arm": "aggregate-abort",
+        "method": "RunAggregationQuery",
+        "transaction": "T3",
+        "origin": "emulator",
+        "code": 3,
+        "message": "Transaction is invalid or closed."
+      },
+      {
+        "arm": "commit-abort",
+        "method": "Commit",
+        "transaction": "T4",
+        "origin": "injected-after-real-rollback",
+        "code": 10
+      }
+    ]
+  },
+  "initialFourArmCandidate": {
+    "kind": "fault-injected SDK diagnostic; not natural-contention or production proof",
+    "sdk": "7.11.6",
+    "node": "v20.20.2",
+    "transportMode": "gax-code-aware",
+    "gax": "4.6.1",
+    "status": "PASS",
+    "results": [
+      {
+        "arm": "control",
+        "attempts": 1,
+        "injected": false,
+        "milliseconds": 37,
+        "success": true,
+        "count": 1
+      },
+      {
+        "arm": "read-abort",
+        "attempts": 2,
+        "injected": true,
+        "milliseconds": 1364,
+        "success": true,
+        "count": 1
+      },
+      {
+        "arm": "aggregate-abort",
+        "attempts": 2,
+        "injected": true,
+        "milliseconds": 670,
+        "success": true,
+        "count": 1
+      },
+      {
+        "arm": "commit-abort",
+        "attempts": 2,
+        "injected": true,
+        "milliseconds": 1322,
+        "success": true,
+        "count": 1
+      }
+    ],
+    "events": [
+      {
+        "arm": "read-abort",
+        "method": "BatchGetDocuments",
+        "transaction": "T2",
+        "origin": "injected-after-real-rollback",
+        "code": 10
+      },
+      {
+        "arm": "aggregate-abort",
+        "method": "RunAggregationQuery",
+        "transaction": "T4",
+        "origin": "injected-after-real-rollback",
+        "code": 10
+      },
+      {
+        "arm": "commit-abort",
+        "method": "Commit",
+        "transaction": "T6",
+        "origin": "injected-after-real-rollback",
+        "code": 10
+      }
+    ]
+  },
+  "independentSessions": [
+    {
+      "kind": "fault-injected SDK diagnostic; not natural-contention or production proof",
+      "sdk": "7.11.6",
+      "node": "v20.20.2",
+      "transportMode": "gax-code-aware",
+      "gax": "4.6.1",
+      "status": "PASS",
+      "results": [
+        {
+          "arm": "control",
+          "attempts": 1,
+          "injected": false,
+          "faultCount": 0,
+          "milliseconds": 44,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 1024,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "aggregate-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 1436,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "commit-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 0,
+          "milliseconds": 1515,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-invalid",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 17,
+          "success": false,
+          "code": 3,
+          "message": "Synthetic terminal read error",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-denied",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 14,
+          "success": false,
+          "code": 7,
+          "message": "Synthetic terminal read error",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 2,
+          "milliseconds": 1248,
+          "success": false,
+          "code": 10,
+          "message": "Synthetic transaction abort",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "commit-response-lost",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 59,
+          "success": false,
+          "code": 3,
+          "message": "Transaction is invalid or closed.",
+          "count": 1,
+          "contractPassed": true
+        }
+      ],
+      "events": [
+        {
+          "arm": "read-abort",
+          "method": "BatchGetDocuments",
+          "transaction": "T2",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "aggregate-abort",
+          "method": "RunAggregationQuery",
+          "transaction": "T4",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "commit-abort",
+          "method": "Commit",
+          "transaction": "T6",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "read-invalid",
+          "method": "BatchGetDocuments",
+          "transaction": "T8",
+          "origin": "injected-after-real-rollback",
+          "code": 3
+        },
+        {
+          "arm": "read-denied",
+          "method": "BatchGetDocuments",
+          "transaction": "T9",
+          "origin": "injected-after-real-rollback",
+          "code": 7
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "method": "BatchGetDocuments",
+          "transaction": "T10",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "method": "BatchGetDocuments",
+          "transaction": "T11",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "commit-response-lost",
+          "method": "Commit",
+          "transaction": "T12",
+          "origin": "injected-after-real-commit",
+          "code": 14
+        },
+        {
+          "arm": "commit-response-lost",
+          "method": "Commit",
+          "transaction": "T12",
+          "origin": "emulator",
+          "code": 3,
+          "message": "Transaction is invalid or closed."
+        }
+      ]
+    },
+    {
+      "kind": "fault-injected SDK diagnostic; not natural-contention or production proof",
+      "sdk": "7.11.6",
+      "node": "v20.20.2",
+      "transportMode": "gax-code-aware",
+      "gax": "4.6.1",
+      "status": "PASS",
+      "results": [
+        {
+          "arm": "control",
+          "attempts": 1,
+          "injected": false,
+          "faultCount": 0,
+          "milliseconds": 89,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 1096,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "aggregate-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 705,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "commit-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 0,
+          "milliseconds": 695,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-invalid",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 15,
+          "success": false,
+          "code": 3,
+          "message": "Synthetic terminal read error",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-denied",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 12,
+          "success": false,
+          "code": 7,
+          "message": "Synthetic terminal read error",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 2,
+          "milliseconds": 1013,
+          "success": false,
+          "code": 10,
+          "message": "Synthetic transaction abort",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "commit-response-lost",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 57,
+          "success": false,
+          "code": 3,
+          "message": "Transaction is invalid or closed.",
+          "count": 1,
+          "contractPassed": true
+        }
+      ],
+      "events": [
+        {
+          "arm": "read-abort",
+          "method": "BatchGetDocuments",
+          "transaction": "T2",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "aggregate-abort",
+          "method": "RunAggregationQuery",
+          "transaction": "T4",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "commit-abort",
+          "method": "Commit",
+          "transaction": "T6",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "read-invalid",
+          "method": "BatchGetDocuments",
+          "transaction": "T8",
+          "origin": "injected-after-real-rollback",
+          "code": 3
+        },
+        {
+          "arm": "read-denied",
+          "method": "BatchGetDocuments",
+          "transaction": "T9",
+          "origin": "injected-after-real-rollback",
+          "code": 7
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "method": "BatchGetDocuments",
+          "transaction": "T10",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "method": "BatchGetDocuments",
+          "transaction": "T11",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "commit-response-lost",
+          "method": "Commit",
+          "transaction": "T12",
+          "origin": "injected-after-real-commit",
+          "code": 14
+        },
+        {
+          "arm": "commit-response-lost",
+          "method": "Commit",
+          "transaction": "T12",
+          "origin": "emulator",
+          "code": 3,
+          "message": "Transaction is invalid or closed."
+        }
+      ]
+    },
+    {
+      "kind": "fault-injected SDK diagnostic; not natural-contention or production proof",
+      "sdk": "7.11.6",
+      "node": "v20.20.2",
+      "transportMode": "gax-code-aware",
+      "gax": "4.6.1",
+      "status": "PASS",
+      "results": [
+        {
+          "arm": "control",
+          "attempts": 1,
+          "injected": false,
+          "faultCount": 0,
+          "milliseconds": 38,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 1266,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "aggregate-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 926,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "commit-abort",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 0,
+          "milliseconds": 1228,
+          "success": true,
+          "count": 1,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-invalid",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 16,
+          "success": false,
+          "code": 3,
+          "message": "Synthetic terminal read error",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-denied",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 15,
+          "success": false,
+          "code": 7,
+          "message": "Synthetic terminal read error",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "attempts": 2,
+          "injected": true,
+          "faultCount": 2,
+          "milliseconds": 1198,
+          "success": false,
+          "code": 10,
+          "message": "Synthetic transaction abort",
+          "count": 0,
+          "contractPassed": true
+        },
+        {
+          "arm": "commit-response-lost",
+          "attempts": 1,
+          "injected": true,
+          "faultCount": 1,
+          "milliseconds": 98,
+          "success": false,
+          "code": 3,
+          "message": "Transaction is invalid or closed.",
+          "count": 1,
+          "contractPassed": true
+        }
+      ],
+      "events": [
+        {
+          "arm": "read-abort",
+          "method": "BatchGetDocuments",
+          "transaction": "T2",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "aggregate-abort",
+          "method": "RunAggregationQuery",
+          "transaction": "T4",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "commit-abort",
+          "method": "Commit",
+          "transaction": "T6",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "read-invalid",
+          "method": "BatchGetDocuments",
+          "transaction": "T8",
+          "origin": "injected-after-real-rollback",
+          "code": 3
+        },
+        {
+          "arm": "read-denied",
+          "method": "BatchGetDocuments",
+          "transaction": "T9",
+          "origin": "injected-after-real-rollback",
+          "code": 7
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "method": "BatchGetDocuments",
+          "transaction": "T10",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "read-abort-exhausted",
+          "method": "BatchGetDocuments",
+          "transaction": "T11",
+          "origin": "injected-after-real-rollback",
+          "code": 10
+        },
+        {
+          "arm": "commit-response-lost",
+          "method": "Commit",
+          "transaction": "T12",
+          "origin": "injected-after-real-commit",
+          "code": 14
+        },
+        {
+          "arm": "commit-response-lost",
+          "method": "Commit",
+          "transaction": "T12",
+          "origin": "emulator",
+          "code": 3,
+          "message": "Transaction is invalid or closed."
+        }
+      ]
+    }
+  ],
+  "logHashes": {
+    "session-1": "7af2b1b429e465dd155608f611af5d4b6c5ad9457a1b3beb212c419cfd9164e1",
+    "session-2": "8a42ce596a9aa5f0ab2a67b6b913ecdae8b7f2f3497b1677f3efbcf2644df0c7",
+    "session-3": "352f10eadf3e2562a4d311adef93f50dd3756f0d3a3c13813eba5aaac961ed7c"
+  },
+  "approvedVisualBaselineCount": 32,
+  "approvedVisualBaselinesUnchanged": true,
+  "productionIntegrated": false,
+  "integrationRecommendation": "NO-GO pending explicit material transport authorization and qualification"
+}
