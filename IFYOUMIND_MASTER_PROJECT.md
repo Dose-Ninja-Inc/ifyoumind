@@ -1,5 +1,7 @@
 # ifYouMind — Master Project Record and Roadmap
 
+December 3, 2026: [transaction-specific recovery decision](docs/engineering/firestore-transaction-recovery/TRANSACTION_SPECIFIC.md) records the supported configuration boundary, four passing offline probes and upstream/dedicated-client alternatives. No supported integration selected; global streaming option remains rejected, inherited liveness failures unresolved, NO-GO release. No runtime/dependency/production changes.
+
 ## November 23, 2026 — GA4 local correction prepared after verified rollback
 
 [Draft corrective PR130](https://github.com/alwat83/ifyoumind/pull/130) is stacked on PR129; no master merge or analytics deployment.

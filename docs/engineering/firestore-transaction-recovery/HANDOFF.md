@@ -1,5 +1,7 @@
 # Firestore transaction recovery — isolated candidate, 2026-12-02
 
+**December 3 transaction-specific resolution:** [supported configuration boundary and architectural alternatives](TRANSACTION_SPECIFIC.md). No supported installed override or released fix identified; NO-GO integration/release. Four new offline configuration probes pass; inherited cancellation/deadline failures remain unresolved.
+
 > **Later controlled qualification:** the client-wide option was rejected after a confirmed partial-query duplicate-row regression. No application integration occurred. See [QUALIFICATION.md](QUALIFICATION.md) for the current decision; prior transaction-only results below remain preserved history.
 
 OpenAI Codex. Branch `fix/firestore-transaction-recovery`, based on verified PR164 candidate `7def134ce293c20aa3992d76d2c4929f982e5071`. PR164 remains open/unmerged at that exact SHA (read-only GitHub confirmation). **Root cause established; diagnostic-only candidate verified. Production correction is NOT integrated; release blocker is NOT cleared.** This is the precise stopping/authorization boundary, not a completed production fix.

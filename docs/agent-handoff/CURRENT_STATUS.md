@@ -1,5 +1,9 @@
 # ifYouMind — Current development status
 
+## December 3, 2026 — Transaction-specific recovery investigation complete
+
+Branch `fix/firestore-transaction-recovery`, investigated from `784a2d3fb31a7fd0c15e1bc710a50bc0146d2bbb`. [Exact technical checkpoint and alternatives](../engineering/firestore-transaction-recovery/TRANSACTION_SPECIFIC.md). No supported high-level transaction-read override or verified released fix identified. New offline configuration probes4/4 PASS; prior24 transaction passes and failed streaming/cancellation/deadline evidence reused. No application/dependency change, new emulator run, commerce qualification, production access, merge or deployment. NO-GO integration/release; recommended next assignment is an upstream-supported fix/backport, or separately authorize isolated dedicated REST transaction-client qualification. Existing unrelated status below is historical and not reverified.
+
 ## November 23, 2026 — GA4 local correction prepared after verified rollback
 
 [Draft corrective PR130](https://github.com/alwat83/ifyoumind/pull/130) is stacked on PR129; no master merge or analytics deployment.
