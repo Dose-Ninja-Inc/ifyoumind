@@ -7,10 +7,11 @@ export const RESEARCH_RESERVATION_MICRO_USD = 25_000;
 export const RESEARCH_LIMITS = { sources: 4, claims: 8, excerptChars: 500, documentChars: 20_000, ttlMs: 86_400_000 } as const;
 
 export type ResearchTopic = 'membership' | 'specifications' | 'service' | 'tax_rules';
-export interface PublicSubject { id: string; label: string; topic: ResearchTopic; domains: readonly string[] }
+export interface PublicSubject { id: string; label: string; topic: ResearchTopic; domains: readonly string[]; aliases?: readonly string[] }
 /** A deliberately finite offline fixture catalog. Extending it is a reviewed code change, not model output. */
 export const PUBLIC_SUBJECTS: readonly PublicSubject[] = [
-  { id: 'select-membership', label: 'SELECT membership', topic: 'membership', domains: ['meetselect.com'] },
+  { id: 'founderscard-elite', label: 'FoundersCard Elite', topic: 'membership', domains: ['founderscard.com'] },
+  { id: 'select-membership', label: 'SELECT membership', aliases: ['SELECT'], topic: 'membership', domains: ['meetselect.com'] },
   { id: 'macbook-air-m2', label: 'MacBook Air M2', topic: 'specifications', domains: ['apple.com'] },
   { id: 'starlink-residential', label: 'Starlink Residential', topic: 'service', domains: ['starlink.com'] },
   { id: 'spectrum-internet', label: 'Spectrum Internet', topic: 'service', domains: ['spectrum.com'] },

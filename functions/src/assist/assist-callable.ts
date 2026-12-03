@@ -56,3 +56,9 @@ export const assistPreviewExamples = onCall({ maxInstances: 1 }, async request =
   const { previewExamples } = await import('../preview/simulated-provider');
   return { examples: previewExamples() };
 });
+
+/** Mock research is reachable only through an explicit demo-emulator export; never reads a key. */
+export const assistResearchPreview = onCall({ timeoutSeconds: 20, maxInstances: 1, concurrency: 1 }, async request => {
+  const { researchPreviewRequest } = await import('./research-request');
+  return researchPreviewRequest(request, process.env);
+});
