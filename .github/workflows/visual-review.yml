@@ -1,8 +1,8 @@
-name: Strict Linux visual review (emulators only)
+name: Hosting copyright candidate visual reconciliation
 # Review evidence only; does not replace or weaken authenticated QA.
 on:
   push:
-    branches: [fix/master-visual-baseline]
+    branches: [release/hosting-copyright-candidate]
     paths:
       - '.github/workflows/visual-review.yml'
 permissions:
@@ -60,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: strict-visual-review
+          name: copyright-candidate-visual-review
           path: |
             playwright-report/
             test-results/e2e/
