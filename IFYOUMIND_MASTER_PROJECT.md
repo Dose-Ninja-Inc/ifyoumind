@@ -1,5 +1,8 @@
 # ifYouMind — Master Project Record and Roadmap
 
+December3,2026 — [Research2C technical checkpoint](docs/agents/checkpoints/RESEARCH_PROVIDER_2C_2026-12-03.md), source8c570b1e: disabled OpenAI adapter, independently matched source excerpts, persistent user/decision/freshness-bound public evidence reuse and minimal consent UI qualified offline. Shared monthly$1 cap preserved; larger live preflight reservation documented. No paid/production activation or claim of real-model/source/billing qualification.
+
+
 December3,2026 — [Research Integration2B engineering checkpoint](docs/agents/checkpoints/RESEARCH_INTEGRATION_2B_2026-12-03.md): source3b02ac0c/PR161 implements a generic mock research provider contract, consent-bound public intent, atomic persistent quotas, evidence/uncertainty and trusted-context arithmetic; full controlled conversation recorded. No paid/live provider or browser research activation. Firestore transport recovery remains a separate blocker.
 
 

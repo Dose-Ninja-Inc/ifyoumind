@@ -1,5 +1,8 @@
 # ifYouMind — Agent continuity and current handoff
 
+> **December3 latest research2C:** [Disabled live adapter/consent qualification and proposed evaluation](agents/checkpoints/RESEARCH_PROVIDER_2C_2026-12-03.md), source8c570b1e/PR161. Evidence reuse prevents another search for personal corrections.59 offline/14 emulator/4 browser distinct cases covered across focused runs, no paid request or activation. Proposed3-request/$0.2525-reserved evaluation remains separately authorized; actual-service cost-bound semantics/compatibility not yet proven.2B records and separate Firestore/visual work preserved.
+
+
 > **December3 latest research checkpoint:** [Milestone2B implementation/evidence](agents/checkpoints/RESEARCH_INTEGRATION_2B_2026-12-03.md), source3b02ac0c on PR161 after master0e5b6068 reconciliation. Mocked server conversation, citations, corrected personal-rate arithmetic and persistent atomic quota/replay are verified offline/emulator only. No live research adapter or new UI; NO-GO paid/live evaluation or activation. Prior calculator and quota milestones preserved. This supersedes older pending research/provenance tasks below; retained receipts remain historical.
 
 
