@@ -1,0 +1,99 @@
+name: Independent Hosting release isolation evidence
+on:
+  push:
+    branches: [verify/hosting-release-isolation]
+    paths: ['.github/workflows/hosting-isolation-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  master-transport-control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7dc77b6ff7956fa96842afa8b2db514bdc6e8a5a
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Confirm frozen master and no cloud credentials
+        run: |
+          test "$(git rev-parse HEAD)" = 7dc77b6ff7956fa96842afa8b2db514bdc6e8a5a
+          test -z "${GOOGLE_APPLICATION_CREDENTIALS:-}${FIREBASE_TOKEN:-}${GCP_SA_KEY:-}"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm --prefix functions ci
+      - name: Original strict transaction diagnostic (no accepted failures)
+        run: npm run diagnose:transactions
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unchanged-master-transport-evidence
+          path: test-results/phase3-reliability/
+          retention-days: 14
+  candidate-commerce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7def134ce293c20aa3992d76d2c4929f982e5071
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Confirm frozen candidate and no cloud credentials
+        run: |
+          test "$(git rev-parse HEAD)" = 7def134ce293c20aa3992d76d2c4929f982e5071
+          test -z "${GOOGLE_APPLICATION_CREDENTIALS:-}${FIREBASE_TOKEN:-}${GCP_SA_KEY:-}"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm --prefix functions ci
+      - name: Actual application commerce and entitlement contracts
+        run: npm run test:commerce
+  hosting-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: 7def134ce293c20aa3992d76d2c4929f982e5071
+      - name: Verify exact source isolation of both proposed changes
+        run: |
+          set -euo pipefail
+          git cat-file -e 69ec4a12c5f4fe307ce18f9edb335d3c3c902e6b^{commit} || git fetch origin hotfix/corporate-copyright
+          python3 - <<'PY'
+          import subprocess
+          base='7dc77b6ff7956fa96842afa8b2db514bdc6e8a5a'
+          heads={'PR164':'7def134ce293c20aa3992d76d2c4929f982e5071','PR163':'69ec4a12c5f4fe307ce18f9edb335d3c3c902e6b'}
+          for label,head in heads.items():
+              paths=subprocess.check_output(['git','diff','--name-only',base,head],text=True).splitlines()
+              print(label, len(paths), 'changed paths')
+              for p in paths:
+                  if label=='PR164':
+                      assert p.startswith(('docs/design/master-visual-baseline/','e2e/')) or p in {'.github/workflows/visual-focused.yml','.github/workflows/visual-review.yml','src/styles.scss'},p
+                  else:
+                      assert p.startswith('docs/verification/copyright-footer/') or p in {'public/copyright-year.js','scripts/build-guides.js','src/app/site-footer.component.html','src/app/site-footer.component.ts'},p
+              subprocess.run(['git','diff','--exit-code',base,head,'--','functions/','package.json','package-lock.json','firebase.json','firestore.rules','firestore.indexes.json','storage.rules','.github/workflows/firebase-hosting.yml','.github/scripts/release-guard.sh'],check=True)
+              print(label,'backend, dependency, configuration and release workflow unchanged')
+          PY
