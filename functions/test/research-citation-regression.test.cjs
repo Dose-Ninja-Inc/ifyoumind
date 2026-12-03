@@ -68,20 +68,24 @@ test('captured regression reaches synthesis and calculates from $595, then $650,
  assert.equal(s.calls.length,3);assert.equal(s.documents.length,2);assert.equal(second.providerAccounting.length,1);assert.equal(second.usage.inputTokens,400,'earlier response usage is not counted again');
 });
 for(const [name,mutate] of [
- ['invalid citation',raw=>{raw.output.find(o=>o.type==='message').content[0].annotations=[];}],
- ['different offer URL',raw=>alterClaims(raw,claims=>{claims[0].sourceUrl='https://founderscard.com/apply?code=OTHER';})],
+ ['no consulted URLs',raw=>{raw.output[0].action.sources=[];}],
  ['unsupported model',raw=>{raw.model='unexpected-model';}],
  ['malformed claim JSON',raw=>{raw.output.find(o=>o.type==='message').content[0].text='{';}],
 ])test(`rejected ${name} retains the actual captured consumption`,async()=>{
  const s=setup((raw,body)=>{if(body.tools.length)mutate(raw);});const r=await run(await permitted(s),s.deps);
- assert.equal(r.state,'unavailable');assert.deepEqual(r.usage,{inputTokens:12959,outputTokens:639,searchCalls:1});assert.equal(r.modeledMicroUsd,11940);assert.equal(r.usageComplete,true);assert.equal(r.providerAccounting.length,1);assert.equal(s.calls.length,1);
+ assert.equal(r.state,name==='no consulted URLs'?'not_found':'unavailable');assert.deepEqual(r.usage,{inputTokens:12959,outputTokens:639,searchCalls:1});assert.equal(r.modeledMicroUsd,11940);assert.equal(r.usageComplete,true);assert.equal(r.providerAccounting.length,1);assert.equal(s.calls.length,1);
 });
 test('independent quote mismatch still fails closed and retains usage; no source text is invented',async()=>{
  const s=setup();const original=s.provider;
  const provider=factory({enabled:true,readKey:()=> 'offline',now:()=>now,http:async()=>new Response(JSON.stringify(captured()),{headers:{'content-type':'application/json'}}),document:async()=>({text:'No cited offer exists in this controlled document.',publishedOn:null,effectiveFrom:null,effectiveUntil:null})});
- s.deps.provider=provider;const r=await run(await permitted(s),s.deps);assert.equal(r.state,'unavailable');assert.equal(r.calculation,null);assert.equal(r.usage.inputTokens,12959);assert.deepEqual(r.citations,[]);assert.equal(original.getAccounting().length,0);
+ s.deps.provider=provider;const r=await run(await permitted(s),s.deps);assert.equal(r.state,'not_found');assert.equal(r.calculation,null);assert.equal(r.usage.inputTokens,12959);assert.deepEqual(r.citations,[]);assert.ok(r.evidenceLimitations.some(x=>/did not match/.test(x)));assert.equal(original.getAccounting().length,0);
 });
 test('missing billable usage stays unknown rather than becoming a zero-charge claim',async()=>{
  const s=setup(raw=>{delete raw.tool_usage;});const r=await run(await permitted(s),s.deps);
  assert.equal(r.state,'unavailable');assert.equal(r.usage.inputTokens,12959);assert.equal(r.usage.outputTokens,639);assert.equal(r.usageComplete,false);assert.equal(r.providerAccounting[0].searchCalls,null);assert.equal(r.modeledMicroUsd,0,'no invented fee estimate when billing metadata is unknown');
+});
+
+test('a different offer parameter is excluded individually, never stripped or substituted',async()=>{
+ const s=setup((raw,body)=>{if(body.tools.length)alterClaims(raw,claims=>{claims[0].sourceUrl='https://founderscard.com/apply?code=OTHER';});});
+ const r=await run(await permitted(s),s.deps);assert.equal(r.state,'ok');assert.ok(r.evidenceLimitations.some(x=>/consulted source/.test(x)));assert.ok(s.documents.every(x=>!x.includes('OTHER')));assert.ok(r.citations.every(c=>!c.excerpt.includes('preferred rate')));
 });

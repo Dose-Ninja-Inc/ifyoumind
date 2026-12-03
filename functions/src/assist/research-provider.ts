@@ -11,7 +11,7 @@ export interface ResearchFinding { subjectId: string; key: string; kind: 'annual
 export interface ResearchCalculation { mode: 'add' | 'replace'; baseline: string; candidate: string; statements: string[];
   evidenceIds: string[]; personalReference: string; basis: 'user_quote_and_controlled_fixture' | 'user_quote_and_retrieved_source'; assumptions: string[] }
 export interface ResearchSynthesis { mode: 'mock' | 'openai'; inputs: Inputs; history: Turn[]; citations: ResearchCitation[];
-  findings: ResearchFinding[]; calculation: ResearchCalculation | null; instructions: string;
+  findings: ResearchFinding[]; limitations?: string[]; calculation: ResearchCalculation | null; instructions: string;
   maxInputTokens: number; maxOutputTokens: number; store: false; tools: readonly never[] }
 export interface ResearchProviderAccounting {
   phase: 'retrieval' | 'synthesis'; responseReceived: boolean; inputTokens: number | null; outputTokens: number | null; searchCalls: number | null;
@@ -28,7 +28,7 @@ export interface ResearchProvider {
 }
 /** Documented mock response shape; runtime validation remains mandatory. */
 export interface ResearchRetrieval {
-  mode: 'mock' | 'openai'; sources: RetrievedSource[];
+  mode: 'mock' | 'openai'; sources: RetrievedSource[]; limitations?: string[];
   claims: { id: string; sourceId: string; excerpt: string; subjectId: string; taxYear: null;
     quantity: ResearchCitation['quantity']; kind: ResearchFinding['kind']; key: string }[];
   usage: ResearchUsage;

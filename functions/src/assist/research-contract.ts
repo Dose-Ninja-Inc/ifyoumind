@@ -102,6 +102,17 @@ export function canonicalResearchSourceUrl(raw: unknown, domains: readonly strin
     return approvedSourceUrl(url.href, domains) ? url.href : null;
   } catch { return null; }
 }
+/** Explicit reviewed aliases for the two membership publishers; paths and offer parameters remain significant.
+ * This identity is for consulted-source matching only. Retrieval/citations retain the consulted URL.
+ */
+const REVIEWED_WWW_ALIASES = new Set(['founderscard.com', 'meetselect.com']);
+export function researchSourceIdentity(raw: unknown, domains: readonly string[]): string | null {
+  const canonical = canonicalResearchSourceUrl(raw, domains);
+  if (!canonical) return null;
+  const url = new URL(canonical);
+  if (url.hostname.startsWith('www.') && REVIEWED_WWW_ALIASES.has(url.hostname.slice(4))) url.hostname = url.hostname.slice(4);
+  return url.href;
+}
 const decimal = (v: unknown): v is string => typeof v === 'string' && /^(?:0|[1-9]\d{0,8})(?:\.\d{1,4})?$/.test(v);
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function groundedQuantity(q: unknown, excerpt: string): q is ResearchQuantity {

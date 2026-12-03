@@ -24,7 +24,7 @@ export function persistentResearchEvidenceCache(): ResearchEvidenceCache {
     async put(uid, decision, mode, queries, now, raw) {
       // Rebuild only the public contract; no arbitrary request/provider fields are persisted.
       const r = raw as ResearchRetrieval;
-      const evidence = { mode: r.mode, sources: r.sources, claims: r.claims, usage: { inputTokens: 0, outputTokens: 0, searchCalls: 0 } };
+      const evidence = { mode: r.mode, sources: r.sources, claims: r.claims, ...(r.limitations?.length ? { limitations: r.limitations } : {}), usage: { inputTokens: 0, outputTokens: 0, searchCalls: 0 } };
       if (Buffer.byteLength(JSON.stringify(evidence)) > 100_000) throw new Error('cache bounds');
       await collection().doc(cacheKey(uid, decision, mode, queries)).set({ version: 1, savedAt: now, expiresAt: now + EVIDENCE_TTL_MS, evidence });
     },

@@ -56,10 +56,6 @@ test('adapter and existing orchestrator deliver current evidence plus personal a
  assert.equal(s.calls[1].body.store,false);assert.equal(s.calls[1].body.max_output_tokens,3000);
 });
 for(const [label,mutate] of [
- ['no citation',r=>{r.output.at(-1).content[0].annotations=[];}],
- ['forged citation',r=>{r.output.at(-1).content[0].annotations[0].url='https://evil.example/';}],
- ['unconsulted source',r=>{r.output[0].action.sources=[];}],
- ['invalid citation range',r=>{r.output.at(-1).content[0].annotations[0].end_index=999999;}],
  ['excess search calls',r=>{r.output.unshift(r.output[0]);}],
  ['incomplete tool',r=>{r.output[0].status='in_progress';}],
  ['unknown billable tool usage',r=>{delete r.tool_usage;}],
@@ -72,7 +68,7 @@ for(const [label,mutate] of [
 test('independent excerpts reject fabrication; inaccessible documents remain unavailable',async()=>{
  const s=setup();s.provider=factory({enabled:true,readKey:()=> 'fixture',http:async()=>new Response(JSON.stringify(response({claims:[{...claim,excerpt:'A fabricated quote'}]})),{headers:{'content-type':'application/json'}}),
  document:async()=>({text:price,publishedOn:null,effectiveFrom:null,effectiveUntil:null})});
- await assert.rejects(s.provider.retrieve(request,signal()),/quote/);
+ const rejected=await s.provider.retrieve(request,signal());assert.deepEqual(rejected.claims,[]);assert.ok(rejected.limitations.some(x=>/did not match/.test(x)));
  const unavailable=factory({enabled:true,readKey:()=> 'fixture',http:async()=>new Response(JSON.stringify(response({claims:[claim]})),{headers:{'content-type':'application/json'}}),document:async()=>{throw Error('paywall');}});
  const r=await unavailable.retrieve(request,signal());assert.deepEqual(r.claims,[]);assert.deepEqual(r.sources,[]);
 });
@@ -112,4 +108,11 @@ test('live-contract correction uses cached evidence and only a tool-free synthes
  assert.deepEqual(s.calls.at(-1).body.tools,[]);assert.equal(s.documents.length,1);assert.equal(reserves.at(-1)[5],2500);assert.match(corrected.calculation.statements.join(' '),/\$350/);
  const withdrawn=await researchConversation({...data,actionId:'ownership-change',question:'I no longer have FoundersCard Elite. Is SELECT worth adding?'},deps);
  assert.equal(withdrawn.state,'ok');assert.equal(withdrawn.calculation,null);assert.equal(withdrawn.reusedEvidence,true);assert.equal(s.documents.length,1);
+});
+
+test('annotations are supplementary: absent, forged or malformed metadata never bypasses independent verification',async()=>{
+ for(const mutate of [r=>{r.output.at(-1).content[0].annotations=[];},r=>{delete r.output.at(-1).content[0].annotations;},r=>{r.output.at(-1).content[0].annotations[0].url='https://evil.example/';},r=>{r.output.at(-1).content[0].annotations[0].end_index=999999;}]){
+  const s=setup(mutate),r=await s.provider.retrieve(request,signal());assert.equal(r.claims.length,1);assert.equal(r.sources[0].url,url);assert.equal(s.documents.length,1);
+ }
+ const s=setup(r=>{r.output[0].action.sources=[];}),r=await s.provider.retrieve(request,signal());assert.deepEqual(r.claims,[]);assert.equal(s.documents.length,0);assert.ok(r.limitations.some(x=>/consulted source/.test(x)));
 });
