@@ -75,6 +75,10 @@ test(prefix + 'workspace, eligible pricing and Account feel connected', async ({
     await route.fulfill({ json: { ...body, result: { ...body.result, subscriptionOffers: true } } });
   });
   await page.goto('/pricing');
+  // Require the loaded eligible offer state, not the initial loading region.
+  await expect(page.getByText('Loading pricing…', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Monthly enrollment is currently unavailable.', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Start free, or pay once' })).toBeVisible();
   await compare(page, 'pricing', page.getByRole('region', { name: 'Monthly subscriptions' }), { fullPage: true });
   await page.goto('/account');
   await compare(page, 'account', page.getByRole('heading', { name: 'Account details' }), { fullPage: true });
