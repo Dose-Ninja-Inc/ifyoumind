@@ -1,5 +1,8 @@
 # ifYouMind — Master Project Record and Roadmap
 
+December3,2026 — [Research Integration2B engineering checkpoint](docs/agents/checkpoints/RESEARCH_INTEGRATION_2B_2026-12-03.md): source3b02ac0c/PR161 implements a generic mock research provider contract, consent-bound public intent, atomic persistent quotas, evidence/uncertainty and trusted-context arithmetic; full controlled conversation recorded. No paid/live provider or browser research activation. Firestore transport recovery remains a separate blocker.
+
+
 > **Real evaluation 1 completed and stopped:** [All five actual conversations and evidence](docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.md).10turns/14Luna requests, estimated$0.001997, no retries. Qualitative advice promising;3/4tool calls rejected and corrected-price calculation incomplete. Frozen5249038c unchanged. NO-GO full intelligence/release acceptance; next proposed work is narrow source-grounding correction, not implemented.
 
 > **Evaluation credential repair / one unpaid preflight PASS:** [Readiness receipt](docs/product/decision-assistant/EVAL_1_CREDENTIAL_PREFLIGHT.md). Existing CLI identity works for Auth and named ai-assistant reads; unchanged quota projection supports ten turns. Source5249038c/cases/failed receipt preserved. Zero model calls/reservations/writes. Paid evaluation NOT RESUMED; separate authorization required.

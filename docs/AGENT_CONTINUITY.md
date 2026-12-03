@@ -1,5 +1,8 @@
 # ifYouMind — Agent continuity and current handoff
 
+> **December3 latest research checkpoint:** [Milestone2B implementation/evidence](agents/checkpoints/RESEARCH_INTEGRATION_2B_2026-12-03.md), source3b02ac0c on PR161 after master0e5b6068 reconciliation. Mocked server conversation, citations, corrected personal-rate arithmetic and persistent atomic quota/replay are verified offline/emulator only. No live research adapter or new UI; NO-GO paid/live evaluation or activation. Prior calculator and quota milestones preserved. This supersedes older pending research/provenance tasks below; retained receipts remain historical.
+
+
 > **Real evaluation 1 completed and stopped:** [All five actual conversations and evidence](product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.md).10turns/14Luna requests, estimated$0.001997, no retries. Qualitative advice promising;3/4tool calls rejected and corrected-price calculation incomplete. Frozen5249038c unchanged. NO-GO full intelligence/release acceptance; next proposed work is narrow source-grounding correction, not implemented.
 
 > **Evaluation credential repair / one unpaid preflight PASS:** [Readiness receipt](product/decision-assistant/EVAL_1_CREDENTIAL_PREFLIGHT.md). Existing CLI identity works for Auth and named ai-assistant reads; unchanged quota projection supports ten turns. Source5249038c/cases/failed receipt preserved. Zero model calls/reservations/writes. Paid evaluation NOT RESUMED; separate authorization required.

@@ -1,5 +1,10 @@
 # ifYouMind — Current development status
 
+## December 3, 2026 — Research Integration 2B completed offline
+
+PR161 / `codex/decision-intelligence-20261130`: implementation `3b02ac0cdf512dada9968aa5953dff7a6e9c5b1e`, master0e5b6068 reconciled in06e3f2d9. [Single engineering checkpoint and full mock conversation](../agents/checkpoints/RESEARCH_INTEGRATION_2B_2026-12-03.md). Replaceable mock provider, private-query boundary, explicit query-bound consent, existing atomic named-database quotas/replay, validated citations/uncertainty, current-context calculations and recommendation-first synthesis now work through a gated demo-emulator callable.29 distinct new offline cases +11 shared-contract cases and6 new emulator cases pass across documented focused runs; final-source primary journey captured separately. Build/lint PASS; all32 master baselines unchanged. No paid calls/activation/deployment or Angular research UI. Existing calculator/quota implementation and receipts preserved; Firestore transport failures remain separate/unresolved. GO mocked contract review; NO-GO live research evaluation until a separately authorized provider adapter proves pre-charge bounds/source handling. Older entries below remain historical.
+
+
 ## December1 — Real Intelligence Evaluation 1 completed; mixed acceptance; STOPPED
 
 Founder separately authorized resumption using repaired runnerb02b6f97 and frozen product5249038c. [Complete actual five conversations/assessment/telemetry](../product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.md), [untouched ledger](../product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.json). One run13:25:41–13:26:17UTC:10turns/14requests, all HTTP200/returned modelgpt-6-luna,12161input/1550output tokens (148reasoning included), modeled$0.001997 per-request-rounded;10 unchanged atomic reservations/$0.025 reserved. Median local turn2.464s;4calculator attempts/1accepted/3grounding rejections. No retries/unknown usage/provider failures/removed statements. No prompt/product/runner/config changes during run.

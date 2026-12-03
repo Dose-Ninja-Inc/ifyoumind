@@ -1,0 +1,685 @@
+{
+  "mode": "controlled_mock",
+  "liveRequests": 0,
+  "actualApiSpend": 0,
+  "conversation": [
+    {
+      "user": {
+        "consent": "decision-assistant-v1",
+        "actionId": "membership",
+        "question": "Is SELECT worth adding if I already have FoundersCard Elite?",
+        "context": "I have FoundersCard Elite at a locked-in rate of $595 a year. I rarely travel.",
+        "pasted": ""
+      },
+      "assistant": {
+        "state": "consent_required",
+        "simulation": true,
+        "notice": "Controlled research simulation. Citations and amounts are test fixtures, not live offers or independently verified facts.",
+        "citations": [],
+        "findings": [],
+        "answerEvidenceRefs": [],
+        "assumptions": [],
+        "uncertainties": [],
+        "verifiedLiveFacts": [],
+        "calculation": null,
+        "quotaReserved": false,
+        "reservationState": "not_requested",
+        "modeledMicroUsd": 0,
+        "actualProviderRequests": 0,
+        "usage": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "searchCalls": 0
+        },
+        "consentPreview": {
+          "consent": "decision-research-v1",
+          "queries": [
+            {
+              "subjectId": "founderscard-elite",
+              "query": "FoundersCard Elite US official annual membership fee terms benefits",
+              "domains": [
+                "founderscard.com"
+              ]
+            },
+            {
+              "subjectId": "select-membership",
+              "query": "SELECT membership US official annual membership fee terms benefits",
+              "domains": [
+                "meetselect.com"
+              ]
+            }
+          ],
+          "reservationMicroUsd": 25000
+        }
+      }
+    },
+    {
+      "user": {
+        "consent": "decision-assistant-v1",
+        "actionId": "membership",
+        "question": "Is SELECT worth adding if I already have FoundersCard Elite?",
+        "context": "I have FoundersCard Elite at a locked-in rate of $595 a year. I rarely travel.",
+        "pasted": "",
+        "research": {
+          "consent": "decision-research-v1",
+          "confirmedQueries": [
+            "FoundersCard Elite US official annual membership fee terms benefits",
+            "SELECT membership US official annual membership fee terms benefits"
+          ]
+        }
+      },
+      "assistant": {
+        "state": "ok",
+        "simulation": true,
+        "notice": "Controlled research simulation. Citations and amounts are test fixtures, not live offers or independently verified facts.",
+        "citations": [
+          {
+            "id": "research_72f818af2573c4b1efaa",
+            "subjectId": "founderscard-elite",
+            "url": "https://founderscard.com/controlled-fixture",
+            "title": "SIMULATED FoundersCard Elite",
+            "excerpt": "SIMULATED: FoundersCard Elite annual fee USD 995.00 before taxes.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": {
+              "value": "995.00",
+              "unit": "USD",
+              "period": "year",
+              "scope": "before taxes"
+            }
+          },
+          {
+            "id": "research_e87b8cc97b59c1118f87",
+            "subjectId": "founderscard-elite",
+            "url": "https://founderscard.com/controlled-fixture",
+            "title": "SIMULATED FoundersCard Elite",
+            "excerpt": "SIMULATED: FoundersCard Elite includes participating restaurant discounts.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_6354a26a99f5f5d41b85",
+            "subjectId": "founderscard-elite",
+            "url": "https://founderscard.com/controlled-fixture",
+            "title": "SIMULATED FoundersCard Elite",
+            "excerpt": "SIMULATED: FoundersCard Elite includes participating hotel preferred rates.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_722d2d7d2d963e6dff2e",
+            "subjectId": "founderscard-elite",
+            "url": "https://founderscard.com/controlled-fixture",
+            "title": "SIMULATED FoundersCard Elite",
+            "excerpt": "SIMULATED: FoundersCard Elite includes selected airline offers.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_38aba55ea49f5b993673",
+            "subjectId": "select-membership",
+            "url": "https://meetselect.com/controlled-fixture",
+            "title": "SIMULATED SELECT membership",
+            "excerpt": "SIMULATED: SELECT membership annual fee USD 300.00 before taxes.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": {
+              "value": "300.00",
+              "unit": "USD",
+              "period": "year",
+              "scope": "before taxes"
+            }
+          },
+          {
+            "id": "research_84bd02f756b40ec3820d",
+            "subjectId": "select-membership",
+            "url": "https://meetselect.com/controlled-fixture",
+            "title": "SIMULATED SELECT membership",
+            "excerpt": "SIMULATED: SELECT membership includes participating restaurant discounts.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_621fab20faaa37bdd42d",
+            "subjectId": "select-membership",
+            "url": "https://meetselect.com/controlled-fixture",
+            "title": "SIMULATED SELECT membership",
+            "excerpt": "SIMULATED: SELECT membership includes participating hotel preferred rates.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_453fefdeae801b4342c9",
+            "subjectId": "select-membership",
+            "url": "https://meetselect.com/controlled-fixture",
+            "title": "SIMULATED SELECT membership",
+            "excerpt": "SIMULATED: SELECT membership includes selected local events.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          }
+        ],
+        "findings": [
+          {
+            "subjectId": "founderscard-elite",
+            "key": "annual_price",
+            "kind": "annual_price",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_72f818af2573c4b1efaa"
+            ]
+          },
+          {
+            "subjectId": "founderscard-elite",
+            "key": "dining",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_e87b8cc97b59c1118f87"
+            ]
+          },
+          {
+            "subjectId": "founderscard-elite",
+            "key": "hotel",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_6354a26a99f5f5d41b85"
+            ]
+          },
+          {
+            "subjectId": "founderscard-elite",
+            "key": "air",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_722d2d7d2d963e6dff2e"
+            ]
+          },
+          {
+            "subjectId": "founderscard-elite",
+            "key": "terms",
+            "kind": "terms",
+            "status": "unavailable",
+            "evidenceIds": []
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "annual_price",
+            "kind": "annual_price",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_38aba55ea49f5b993673"
+            ]
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "dining",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_84bd02f756b40ec3820d"
+            ]
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "hotel",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_621fab20faaa37bdd42d"
+            ]
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "events",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_453fefdeae801b4342c9"
+            ]
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "terms",
+            "kind": "terms",
+            "status": "unavailable",
+            "evidenceIds": []
+          }
+        ],
+        "answerEvidenceRefs": [
+          "research_72f818af2573c4b1efaa",
+          "research_e87b8cc97b59c1118f87",
+          "research_6354a26a99f5f5d41b85",
+          "research_722d2d7d2d963e6dff2e",
+          "research_38aba55ea49f5b993673",
+          "research_84bd02f756b40ec3820d",
+          "research_621fab20faaa37bdd42d",
+          "research_453fefdeae801b4342c9"
+        ],
+        "assumptions": [
+          "Your existing membership remains available on the terms you described."
+        ],
+        "uncertainties": [
+          "Actual venues, exclusions, renewal and cancellation terms remain unverified.",
+          "Simulated source facts do not establish a live offer or realized savings."
+        ],
+        "verifiedLiveFacts": [],
+        "calculation": {
+          "mode": "add",
+          "baseline": "FoundersCard Elite",
+          "candidate": "SELECT membership",
+          "statements": [
+            "Your stated FoundersCard Elite rate is $595 a year. The fixture public price does not replace your personal rate.",
+            "Adding SELECT membership would cost about $300 a year on top of FoundersCard Elite. It’s worth it if what SELECT membership adds is worth that to you.",
+            "Replacing FoundersCard Elite with SELECT membership instead would save about $295 a year."
+          ],
+          "evidenceIds": [
+            "research_38aba55ea49f5b993673"
+          ],
+          "personalReference": "cost_8e5e2835df53f8331397",
+          "basis": "user_quote_and_controlled_fixture",
+          "assumptions": [
+            "Controlled fixture price before taxes; no current offer verified.",
+            "Your existing rate is user-supplied, not independently verified.",
+            "Benefits are not cash savings; no invented redemption value."
+          ]
+        },
+        "quotaReserved": true,
+        "reservationState": "reserved",
+        "modeledMicroUsd": 20425,
+        "actualProviderRequests": 0,
+        "usage": {
+          "inputTokens": 1500,
+          "outputTokens": 550,
+          "searchCalls": 2
+        },
+        "answer": {
+          "route": "answer",
+          "intent": "investigate",
+          "understood": "You want to know what this adds to what you already have.",
+          "answer": [
+            "I would keep your existing membership for now and avoid paying again for benefits you rarely use.",
+            "The controlled documents list overlapping dining and hotel benefits. Overlap alone does not establish extra value or identical venues and exclusions.",
+            "The separately listed air and events benefits need an applicability check. Missing from the other document does not prove exclusivity.",
+            "Controlled fixture calculation: Your stated FoundersCard Elite rate is $595 a year. The fixture public price does not replace your personal rate. Adding SELECT membership would cost about $300 a year on top of FoundersCard Elite. It’s worth it if what SELECT membership adds is worth that to you. Replacing FoundersCard Elite with SELECT membership instead would save about $295 a year.",
+            "Controlled research simulation. Citations and amounts are test fixtures, not live offers or independently verified facts."
+          ],
+          "points": [],
+          "recommendation": {
+            "verdict": null,
+            "depends_on": []
+          },
+          "to_check": [
+            "Actual venues, exclusions, renewal and cancellation terms remain unverified.",
+            "Simulated source facts do not establish a live offer or realized savings.",
+            "founderscard-elite: terms unavailable.",
+            "select-membership: terms unavailable.",
+            "Your existing membership remains available on the terms you described."
+          ],
+          "question": "Which specific benefit would you use beyond what your existing membership gives you?",
+          "follow_ups": [],
+          "removed": 0
+        }
+      }
+    },
+    {
+      "user": {
+        "consent": "decision-assistant-v1",
+        "actionId": "corrected",
+        "question": "Actually FoundersCard Elite is $650 a year. Is SELECT worth adding?",
+        "context": "I have FoundersCard Elite at a locked-in rate of $595 a year. I rarely travel.",
+        "pasted": "",
+        "history": [
+          {
+            "question": "Is SELECT worth adding if I already have FoundersCard Elite?",
+            "understood": "You want to know what this adds to what you already have."
+          }
+        ],
+        "research": {
+          "consent": "decision-research-v1",
+          "confirmedQueries": [
+            "FoundersCard Elite US official annual membership fee terms benefits",
+            "SELECT membership US official annual membership fee terms benefits"
+          ]
+        }
+      },
+      "assistant": {
+        "state": "ok",
+        "simulation": true,
+        "notice": "Controlled research simulation. Citations and amounts are test fixtures, not live offers or independently verified facts.",
+        "citations": [
+          {
+            "id": "research_72f818af2573c4b1efaa",
+            "subjectId": "founderscard-elite",
+            "url": "https://founderscard.com/controlled-fixture",
+            "title": "SIMULATED FoundersCard Elite",
+            "excerpt": "SIMULATED: FoundersCard Elite annual fee USD 995.00 before taxes.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": {
+              "value": "995.00",
+              "unit": "USD",
+              "period": "year",
+              "scope": "before taxes"
+            }
+          },
+          {
+            "id": "research_e87b8cc97b59c1118f87",
+            "subjectId": "founderscard-elite",
+            "url": "https://founderscard.com/controlled-fixture",
+            "title": "SIMULATED FoundersCard Elite",
+            "excerpt": "SIMULATED: FoundersCard Elite includes participating restaurant discounts.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_6354a26a99f5f5d41b85",
+            "subjectId": "founderscard-elite",
+            "url": "https://founderscard.com/controlled-fixture",
+            "title": "SIMULATED FoundersCard Elite",
+            "excerpt": "SIMULATED: FoundersCard Elite includes participating hotel preferred rates.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_722d2d7d2d963e6dff2e",
+            "subjectId": "founderscard-elite",
+            "url": "https://founderscard.com/controlled-fixture",
+            "title": "SIMULATED FoundersCard Elite",
+            "excerpt": "SIMULATED: FoundersCard Elite includes selected airline offers.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_38aba55ea49f5b993673",
+            "subjectId": "select-membership",
+            "url": "https://meetselect.com/controlled-fixture",
+            "title": "SIMULATED SELECT membership",
+            "excerpt": "SIMULATED: SELECT membership annual fee USD 300.00 before taxes.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": {
+              "value": "300.00",
+              "unit": "USD",
+              "period": "year",
+              "scope": "before taxes"
+            }
+          },
+          {
+            "id": "research_84bd02f756b40ec3820d",
+            "subjectId": "select-membership",
+            "url": "https://meetselect.com/controlled-fixture",
+            "title": "SIMULATED SELECT membership",
+            "excerpt": "SIMULATED: SELECT membership includes participating restaurant discounts.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_621fab20faaa37bdd42d",
+            "subjectId": "select-membership",
+            "url": "https://meetselect.com/controlled-fixture",
+            "title": "SIMULATED SELECT membership",
+            "excerpt": "SIMULATED: SELECT membership includes participating hotel preferred rates.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          },
+          {
+            "id": "research_453fefdeae801b4342c9",
+            "subjectId": "select-membership",
+            "url": "https://meetselect.com/controlled-fixture",
+            "title": "SIMULATED SELECT membership",
+            "excerpt": "SIMULATED: SELECT membership includes selected local events.",
+            "retrievedAt": "2026-12-03T18:00:00.000Z",
+            "publisher": "Controlled fixture",
+            "publishedOn": null,
+            "effectiveFrom": null,
+            "effectiveUntil": null,
+            "verification": "fixture_validated_not_live",
+            "quantity": null
+          }
+        ],
+        "findings": [
+          {
+            "subjectId": "founderscard-elite",
+            "key": "annual_price",
+            "kind": "annual_price",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_72f818af2573c4b1efaa"
+            ]
+          },
+          {
+            "subjectId": "founderscard-elite",
+            "key": "dining",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_e87b8cc97b59c1118f87"
+            ]
+          },
+          {
+            "subjectId": "founderscard-elite",
+            "key": "hotel",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_6354a26a99f5f5d41b85"
+            ]
+          },
+          {
+            "subjectId": "founderscard-elite",
+            "key": "air",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_722d2d7d2d963e6dff2e"
+            ]
+          },
+          {
+            "subjectId": "founderscard-elite",
+            "key": "terms",
+            "kind": "terms",
+            "status": "unavailable",
+            "evidenceIds": []
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "annual_price",
+            "kind": "annual_price",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_38aba55ea49f5b993673"
+            ]
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "dining",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_84bd02f756b40ec3820d"
+            ]
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "hotel",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_621fab20faaa37bdd42d"
+            ]
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "events",
+            "kind": "benefit",
+            "status": "fixture_validated",
+            "evidenceIds": [
+              "research_453fefdeae801b4342c9"
+            ]
+          },
+          {
+            "subjectId": "select-membership",
+            "key": "terms",
+            "kind": "terms",
+            "status": "unavailable",
+            "evidenceIds": []
+          }
+        ],
+        "answerEvidenceRefs": [
+          "research_72f818af2573c4b1efaa",
+          "research_e87b8cc97b59c1118f87",
+          "research_6354a26a99f5f5d41b85",
+          "research_722d2d7d2d963e6dff2e",
+          "research_38aba55ea49f5b993673",
+          "research_84bd02f756b40ec3820d",
+          "research_621fab20faaa37bdd42d",
+          "research_453fefdeae801b4342c9"
+        ],
+        "assumptions": [
+          "Your existing membership remains available on the terms you described."
+        ],
+        "uncertainties": [
+          "Actual venues, exclusions, renewal and cancellation terms remain unverified.",
+          "Simulated source facts do not establish a live offer or realized savings."
+        ],
+        "verifiedLiveFacts": [],
+        "calculation": {
+          "mode": "add",
+          "baseline": "FoundersCard Elite",
+          "candidate": "SELECT membership",
+          "statements": [
+            "Your stated FoundersCard Elite rate is $650 a year. The fixture public price does not replace your personal rate.",
+            "Adding SELECT membership would cost about $300 a year on top of FoundersCard Elite. It’s worth it if what SELECT membership adds is worth that to you.",
+            "Replacing FoundersCard Elite with SELECT membership instead would save about $350 a year."
+          ],
+          "evidenceIds": [
+            "research_38aba55ea49f5b993673"
+          ],
+          "personalReference": "cost_06e106e815a9f1e79f14",
+          "basis": "user_quote_and_controlled_fixture",
+          "assumptions": [
+            "Controlled fixture price before taxes; no current offer verified.",
+            "Your existing rate is user-supplied, not independently verified.",
+            "Benefits are not cash savings; no invented redemption value."
+          ]
+        },
+        "quotaReserved": true,
+        "reservationState": "reserved",
+        "modeledMicroUsd": 20425,
+        "actualProviderRequests": 0,
+        "usage": {
+          "inputTokens": 1500,
+          "outputTokens": 550,
+          "searchCalls": 2
+        },
+        "answer": {
+          "route": "answer",
+          "intent": "investigate",
+          "understood": "You have changed an assumption, so the earlier cost conclusion needs a fresh check.",
+          "answer": [
+            "I would keep your existing membership for now and avoid paying again for benefits you rarely use.",
+            "The controlled documents list overlapping dining and hotel benefits. Overlap alone does not establish extra value or identical venues and exclusions.",
+            "The separately listed air and events benefits need an applicability check. Missing from the other document does not prove exclusivity.",
+            "Controlled fixture calculation: Your stated FoundersCard Elite rate is $650 a year. The fixture public price does not replace your personal rate. Adding SELECT membership would cost about $300 a year on top of FoundersCard Elite. It’s worth it if what SELECT membership adds is worth that to you. Replacing FoundersCard Elite with SELECT membership instead would save about $350 a year.",
+            "Controlled research simulation. Citations and amounts are test fixtures, not live offers or independently verified facts."
+          ],
+          "points": [],
+          "recommendation": {
+            "verdict": null,
+            "depends_on": []
+          },
+          "to_check": [
+            "Actual venues, exclusions, renewal and cancellation terms remain unverified.",
+            "Simulated source facts do not establish a live offer or realized savings.",
+            "founderscard-elite: terms unavailable.",
+            "select-membership: terms unavailable.",
+            "Your existing membership remains available on the terms you described."
+          ],
+          "question": "Which specific benefit would you use beyond what your existing membership gives you?",
+          "follow_ups": [],
+          "removed": 0
+        }
+      }
+    }
+  ],
+  "persistentQuota": {
+    "month": "2026-12",
+    "quotaVersion": 2,
+    "day": "2026-12-03",
+    "dayCount": 2,
+    "reservedMicroUsd": 50000,
+    "monthCount": 2
+  }
+}
