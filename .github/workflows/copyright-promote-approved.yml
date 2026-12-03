@@ -1,0 +1,171 @@
+name: Verify and promote approved copyright footer baselines
+on:
+  push:
+    branches: [release/hosting-copyright-candidate]
+    paths: ['.github/workflows/copyright-promote-approved.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate exact approved artifact and stage only eleven mobile PNGs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 5d4537dd3c0b07642435ff41b5cf240c8794dc26
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/copyright-promote-approved.yml
+          gh api repos/Dose-Ninja-Inc/ifyoumind/actions/artifacts/15693506515/zip > /tmp/copyright-approved.zip
+          echo 'd37e9d0bde3a5e91dd1541fc74ef5cf99a1ff0f923eb1e6c95dc6bb1b5f3016c  /tmp/copyright-approved.zip' | sha256sum -c -
+          python3 - <<'PY'
+          import hashlib, pathlib, struct, zipfile, json
+          expected={'homepage','homepage-revealed','discovery','registration','public-pricing','dashboard-empty','pricing','account','decision-question','decision-place','decision-local-tax'}
+          root=pathlib.Path('e2e/specs/visual-identity.spec.mjs-snapshots')
+          before={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.glob('*.png')}
+          assert len(before)==32
+          receipts={}
+          with zipfile.ZipFile('/tmp/copyright-approved.zip') as z:
+              names=[n for n in z.namelist() if n.startswith('test-results/e2e/visual-identity-') and '-mobile/' in n and n.endswith('-actual.png')]
+              assert len(names)==11,names
+              for n in names:
+                  key=pathlib.Path(n).name.removesuffix('-actual.png')
+                  assert key in expected and key not in receipts,key
+                  b=z.read(n)
+                  target=root/(key+'-mobile-linux.png')
+                  assert target.is_file()
+                  assert b[:8]==bytes.fromhex('89504e470d0a1a0a') and b[12:16]==b'IHDR'
+                  assert struct.unpack('>II',b[16:24])[0]==390
+                  receipts[key]={'old':before[target.name],'new':hashlib.sha256(b).hexdigest(),'artifact_path':n}
+                  assert receipts[key]['old']!=receipts[key]['new']
+                  target.write_bytes(b)
+          assert set(receipts)==expected
+          after={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in root.glob('*.png')}
+          assert {k for k in before if before[k]!=after[k]}=={k+'-mobile-linux.png' for k in expected}
+          pathlib.Path('docs/verification/copyright-footer/APPROVED_PROMOTION.json').write_text(json.dumps({'artifact':15693506515,'source':'5d4537dd3c0b07642435ff41b5cf240c8794dc26','founder_approved':True,'images':receipts,'unchanged_baselines':21,'strict_transaction_defect':'unresolved; no backend release authorized'},indent=2)+'\n')
+          PY
+      - name: Use Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Use Java 21 (Firestore emulator)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Refuse to run with cloud credentials
+        run: |
+          if [ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ] || [ -n "${FIREBASE_TOKEN:-}" ] || [ -n "${GCP_SA_KEY:-}" ]; then
+            echo "Cloud credentials are present; this job must only ever use emulators." >&2
+            exit 1
+          fi
+      - name: Cache Firebase emulator downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - name: Install app dependencies
+        run: npm ci
+      - name: Install functions dependencies
+        run: npm --prefix functions ci
+
+      - name: Build local application and integrated public routes
+        run: npm run build:local
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Strict visual journeys with approved baselines
+        run: |
+          npm --prefix functions run build
+          npx --no-install firebase emulators:exec --project demo-ifyoumind --only auth,firestore,functions "playwright test --config e2e/playwright.config.mjs visual-identity.spec.mjs"
+      - name: Preserve strict visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-copyright-visual-evidence
+          path: |
+            playwright-report/
+            test-results/e2e/
+            test-results/e2e-junit.xml
+          retention-days: 14
+      - name: Package approved changes
+        run: |
+          git add e2e/specs/visual-identity.spec.mjs-snapshots/ docs/verification/copyright-footer/APPROVED_PROMOTION.json
+          git diff --cached --check
+          git diff --cached --binary > /tmp/copyright-approved.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-copyright-patch
+          path: /tmp/copyright-approved.patch
+  hosting:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify Hosting-only source scope and existing release guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 5d4537dd3c0b07642435ff41b5cf240c8794dc26
+          test "$(git ls-remote origin refs/heads/master | cut -f1)" = 7dc77b6ff7956fa96842afa8b2db514bdc6e8a5a
+          git diff --exit-code 7dc77b6ff7956fa96842afa8b2db514bdc6e8a5a HEAD -- functions/ package.json package-lock.json firebase.json firestore.rules firestore.indexes.json storage.rules .github/workflows/firebase-hosting.yml .github/scripts/
+          bash .github/scripts/release-guard.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/check-discovery-isolation.mjs --production
+      - name: Verify copyright assets and record manifest
+        run: |
+          set -euo pipefail
+          test -f dist/ifyoumind-deploy/browser/copyright-year.js
+          grep -R -l 'Dose Ninja Inc. All rights reserved.' dist/ifyoumind-deploy/browser | head -20
+          (cd dist/ifyoumind-deploy/browser && find . -type f ! -name '.*' | LC_ALL=C sort | xargs sha256sum) > hosting-manifest.sha256
+          (cd dist/ifyoumind-deploy/browser && sha256sum -c --quiet ../../../hosting-manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qualified-copyright-hosting
+          path: |
+            dist/ifyoumind-deploy/browser
+            hosting-manifest.sha256
+          retention-days: 14
+  promote:
+    needs: [verify, hosting]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-copyright-patch
+          path: /tmp
+      - name: Commit only verified approved snapshots and receipt
+        run: |
+          set -euo pipefail
+          git apply --index /tmp/copyright-approved.patch
+          git rm .github/workflows/copyright-promote-approved.yml
+          git diff --cached --check
+          python3 - <<'PY'
+          import subprocess
+          names={'homepage','homepage-revealed','discovery','registration','public-pricing','dashboard-empty','pricing','account','decision-question','decision-place','decision-local-tax'}
+          expected={'e2e/specs/visual-identity.spec.mjs-snapshots/'+n+'-mobile-linux.png' for n in names}
+          expected.update({'docs/verification/copyright-footer/APPROVED_PROMOTION.json','.github/workflows/copyright-promote-approved.yml'})
+          assert set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())==expected
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "test: promote eleven approved copyright mobile baselines"
+          git push origin HEAD:refs/heads/release/hosting-copyright-candidate
