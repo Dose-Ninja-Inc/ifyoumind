@@ -1,7 +1,20 @@
 # ifYouMind — Agent Instructions
 
+> **REPOSITORY OWNERSHIP (2026-12-02):** Canonical repository is `Dose-Ninja-Inc/ifyoumind` (repository ID 963482085), transferred from `alwat83/ifyoumind`. Use the new owner for all new GitHub operations and local origin. Historical evidence links remain historical references; do not rewrite frozen receipts. Keep Dose Ninja and ifYouMind infrastructure, credentials and product records separate. Verify organization integration, Actions/environment permissions and deployment identity before release; the transfer grants no deployment or merge authorization.
+
+> **MANDATORY FOUNDER OPERATING POLICY (2026-12-02):** [Agent ownership and usage policy](docs/agents/CODEX_EFFICIENCY_PROTOCOL.md) governs all future assignments. ChatGPT owns GitHub/PR/CI administration, product planning, research, Notion and management reporting; Codex owns implementation, local debugging/testing/builds and engineering commits/pushes. Codex provides a compact technical receipt and incremental checkpoints; ChatGPT owns A–G reporting and document synchronization. This supersedes older conflicting administrative/reporting requirements, not technical evidence or founder-only spending, merge and release approvals. No duplicated work; stop at scoped acceptance.
+
+> **STANDING CODEX EFFICIENCY DIRECTIVE (2026-11-30):** Apply the [Codex Efficiency Protocol](docs/agents/CODEX_EFFICIENCY_PROTOCOL.md) to every ifYouMind engineering session: one scoped deliverable, targeted checks during development, a single exact-source release gate, baseline-first failure analysis, concise checkpoints and safe near-limit resumption. **Never waive security, factual correctness or approved deployment gates to save usage.**
+
+> **FOUNDATION AGENT POLICY — 2026-11-30:** Founder directs **Codex-only future engineering work for ifYouMind**. Claude Code is a historical contributor only unless the founder explicitly changes this directive. ChatGPT leads product strategy and approvals; Codex owns future code, testing, debugging, and release preparation. See [dated Codex handoff](docs/agents/CODEX_HANDOFF_2026-11-30.md). This does not relax review, deployment, spend, IAM or privacy gates.
+
+> **CURRENT CROSS-AGENT TAKEOVER (2026-11-30):** Read [Codex / Claude handoff](docs/agents/CODEX_HANDOFF_2026-11-30.md) before changing the decision companion. The dated October 10 historical attribution below does not describe late-November Claude Code contributions. Verify live versus draft status and production approvals; this docs branch is not a release authorization.
+
+> **Current agent entry point (2026-11-29):** Read [docs/AGENT_CONTINUITY.md](docs/AGENT_CONTINUITY.md) before starting work or making a handoff. It contains the latest dated product/release/evaluation/growth snapshot, the source-of-truth map, and the mandatory update template. Older status language below is historical when superseded by newer dated founder decisions; security and release approvals are not superseded implicitly. All agents, including Claude, Codex and ChatGPT, must leave self-contained evidence-backed handoffs after meaningful changes.
+
+
 ## Scope and identity
-This file applies ONLY to the **ifYouMind** repository `alwat83/ifyoumind` and website `ifyoumind.com`.
+This file applies ONLY to the **ifYouMind** repository `Dose-Ninja-Inc/ifyoumind` and website `ifyoumind.com`.
 **Never confuse ifYouMind with Dose Ninja.** They have separate codebases, product plans, credentials, Notion spaces, release histories and agent attribution.
 
 **Authoritative historical attribution (founder confirmation, 2026-10-10): ALL ifYouMind development to date has used OpenAI tools and agents (ChatGPT/Codex). Claude, Gemini and other providers have made NO contributions to ifYouMind to date.** Do not invent or infer past contributions from other providers. Future agent contributions must be recorded when they actually occur. A GitHub account or branch name does not prove a specific OpenAI model authored a commit.

@@ -63,6 +63,22 @@ Record unresolved inconsistencies, deferred work, and limits of the evidence.
 
 Record whether the PR is draft, ready for review, approved for merge, or approved for deployment. CI success is separate from founder authorization.
 
+### Agent Continuity / Restart Checkpoint (required)
+
+Use [the agent continuity contract](../docs/AGENT_CONTINUITY.md). Keep this section current when the PR changes materially, at handoff, and before merging. Do not treat an unverified state as complete.
+
+- **Acting agent and last update (date/time/timezone):**
+- **Scope, owner, branch, exact head SHA, and relevant issue/authorization:**
+- **GO / NO-GO, founder permissions, and actions NOT authorized:**
+- **What was implemented and what remains proposal-only:**
+- **Tests and exact CI receipts, failures, skips and NOT_RUN gates:**
+- **Observed live state with timestamp and verification method, or NOT VERIFIED:**
+- **External actions and real provider receipts, or NONE:**
+- **Privacy, cost, IAM, consent, billing and deployment impact:**
+- **Known uncertainties, blockers and dependent agents/PRs:**
+- **Next three executable actions and owner:**
+- **Updated docs and Notion hub (links), or explicit outstanding sync gap:**
+
 ### Final Cross-Surface Confirmation
 
 **Have all affected surfaces been updated or explicitly verified?**
