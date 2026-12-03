@@ -5,6 +5,7 @@ on:
     branches: [fix/eligible-pricing-capture]
     paths:
       - '.github/workflows/visual-review.yml'
+      - 'e2e/support/visual-journeys.mjs'
 permissions:
   contents: read
 
