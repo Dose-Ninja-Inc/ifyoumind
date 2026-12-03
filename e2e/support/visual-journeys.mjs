@@ -66,7 +66,7 @@ test(prefix + 'sample, loading and retry use the report design', async ({ page, 
 });
 
 test(prefix + 'workspace, eligible pricing and Account feel connected', async ({ page, fixtures }) => {
-  const user = await fixtures(FIXTURES.FREE_NO_REPORTS, { runId: `visual-${prefix ? 'readiness-' : ''}${test.info().project.name}` });
+  const user = await fixtures(FIXTURES.FREE_NO_REPORTS, { runId: `visual-${prefix ? 'readiness-' : ''}${test.info().project.name}-${test.info().repeatEachIndex}-${test.info().retry}` });
   await signInThroughUi(page, user);
   await compare(page, 'dashboard-empty', page.getByText('No saved city decisions yet.', { exact: true }), { fullPage: true });
   await page.route('**/getCommercialStatus', async route => {
