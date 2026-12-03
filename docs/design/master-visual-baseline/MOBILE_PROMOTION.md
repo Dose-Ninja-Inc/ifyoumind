@@ -1,0 +1,3 @@
+# Approved mobile reveal correction
+
+Founder approved the corrected single mobile baseline from artifact 15664490931 on December 2, 2026. Diagnostic source ab48155b4fa783ab6a41072523c54e10625ddb0d, run 46989308911. All three PNG bytes identical. Old SHA256: 9c2883d50e99aad85cefe58761ff18d685cd6515c05076a3f3633631750e78c5. New SHA256: 6d089b2c04588b07520fe55600a5181490441c133ee06654cf2f43b398b3c068. Only the mobile revealed-homepage capture and its canonical scroll preparation change; existing assertions, tolerance, product code and other baselines unchanged. Promotion is not a QA pass or deployment approval.
