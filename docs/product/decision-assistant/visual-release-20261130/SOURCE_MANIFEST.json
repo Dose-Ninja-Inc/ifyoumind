@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "5565616269a19fb41fe54344700f1e73bbd4aea5",
+  "base": "7dc77b6ff7956fa96842afa8b2db514bdc6e8a5a",
+  "files": [
+    "src/app/assist/assist-answer.component.ts",
+    "src/app/assist/assist-answer.component.html",
+    "src/app/assist/assist-answer.component.scss",
+    "src/app/assist/assist-visuals.component.ts",
+    "src/app/assist/assist.component.ts",
+    "src/app/assist/assist.component.html",
+    "src/app/assist/assist.component.scss",
+    "src/app/assist/visuals.ts",
+    "src/app/assist/money.ts",
+    "test/assist-money.test.mjs",
+    "test/assist-visuals.test.mjs",
+    "e2e/specs/assist-visuals.spec.mjs",
+    "e2e/specs/subscription-launch.spec.mjs",
+    "e2e/support/assist-sample-reply.mjs",
+    "e2e/support/assist-decision-cases.mjs"
+  ],
+  "excludes": [
+    "functions/",
+    "firebase.json",
+    "research-contract.ts",
+    "calculations.ts",
+    "tax fixtures",
+    "auth/services/routes",
+    "billing/quotas/pricing"
+  ]
+}
