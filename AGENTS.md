@@ -1,5 +1,18 @@
 # ifYouMind — Agent Instructions
 
+## December 3 — Mandatory resource-efficiency protocol
+
+Supersedes earlier efficiency and handoff guidance wherever inconsistent; all security, privacy, spending and release gates remain intact.
+
+- Inspect only relevant files; reuse established architecture and evidence. No broad scans, speculative refactoring, unnecessary research or parallel agents without authorization.
+- Run targeted tests of changed behavior; repeat successful checks only when affected source changes. Comprehensive CI belongs at release gates.
+- Commit and push each verified increment immediately, before optional documentation.
+- Codex owns implementation and targeted verification. ChatGPT owns research/planning, GitHub/CI coordination, Notion, management documentation and release administration. Existing exclusive engineering ownership remains in force.
+- Keep progress concise. Completion receipt: implementation summary, exact SHA, tests passed/failed, blockers, next action. No extensive handoff unless technically necessary.
+- Priority: working implementation, targeted verification, commit/push, compact receipt. Resource efficiency is an acceptance requirement. Nothing half. Nothing redundant.
+
+Current research checkpoint: PR161 `c3bdc08b`; offline-qualified, live disabled. No paid evaluation authorized. Proposed three requests/one search, $0.2525 reservation (not a certified charge ceiling). See [2C evidence](docs/agents/checkpoints/RESEARCH_PROVIDER_2C_2026-12-03.md).
+
 ## December1 — AI-native milestone 1 local authorization
 
 Founder authorized local/emulator implementation of the canonical assessment. [Single milestone checkpoint/evidence](docs/product/decision-assistant/NATIVE_MILESTONE_1.md): conversational final replies, one existing deterministic cost tool/two model rounds, bounded corrected context and cumulative token/cost/deadline controls. Demo native mode is separately flagged and simulated; production still uses the prior one-call companion. No paid evaluation/research/release/budget/IAM/public expansion. Local tests do not establish real-model intelligence; stop after this milestone. Prior assessment/prompt/visual work preserved; PR162 d80eb9a5 remains frozen.
@@ -22,7 +35,7 @@ Founder requested assessment of reasoning/orchestration, native tools, research,
 
 
 ## Scope and identity
-This file applies ONLY to the **ifYouMind** repository `alwat83/ifyoumind` and website `ifyoumind.com`.
+This file applies ONLY to the **ifYouMind** repository `Dose-Ninja-Inc/ifyoumind` and website `ifyoumind.com`.
 **Never confuse ifYouMind with Dose Ninja.** They have separate codebases, product plans, credentials, Notion spaces, release histories and agent attribution.
 
 **Authoritative historical attribution (founder confirmation, 2026-10-10): ALL ifYouMind development to date has used OpenAI tools and agents (ChatGPT/Codex). Claude, Gemini and other providers have made NO contributions to ifYouMind to date.** Do not invent or infer past contributions from other providers. Future agent contributions must be recorded when they actually occur. A GitHub account or branch name does not prove a specific OpenAI model authored a commit.
