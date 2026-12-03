@@ -46,7 +46,9 @@
     "test:marketing-assets": "node --test scripts/marketing-assets/core.test.mjs",
     "build:think": "ng build --configuration think",
     "start:think": "node e2e/support/think-server.mjs 4317",
-    "test:think": "node --test test/think-engine.test.mjs && playwright test --config e2e/think.config.mjs"
+    "test:think": "node --test test/think-engine.test.mjs && playwright test --config e2e/think.config.mjs",
+    "test:assist-prototype": "npm --prefix functions run build && firebase emulators:exec --project demo-ifyoumind --only auth,firestore,functions \"node --test test/decision-assistant-prototype.integration.test.mjs\"",
+    "assist:preview-account": "FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node scripts/assist-preview-account.mjs"
   },
   "private": true,
   "dependencies": {

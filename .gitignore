@@ -60,3 +60,9 @@ cors.json
 
 # Local emulator secret overrides must never be published.
 /functions/.secret.local
+
+# A node_modules symlink (not matched by the directory pattern above)
+**/node_modules
+
+# Release-time Functions environment (generated, never committed)
+functions/.env.ifyoumind-473fe

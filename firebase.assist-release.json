@@ -1,0 +1,5 @@
+{
+  "firestore": [
+    { "database": "ai-assistant", "rules": "firestore.ai-assistant.rules" }
+  ]
+}
