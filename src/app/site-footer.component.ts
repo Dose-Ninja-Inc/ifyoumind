@@ -15,6 +15,7 @@ import { AccountState, CONSUMER_LINKS } from './journey-navigation.component';
 export class SiteFooterComponent {
   @Input() accountLabel: AccountState = 'Account';
   readonly links = CONSUMER_LINKS;
+  readonly currentYear = new Date().getFullYear();
   get signedIn(): boolean { return this.accountLabel === 'Account'; }
   private readonly navigate = inject(SITE_NAVIGATE, { optional: true });
 

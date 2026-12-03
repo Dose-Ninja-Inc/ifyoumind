@@ -1,0 +1,729 @@
+{
+  "qualification": "Public source retrieval only",
+  "source": "046e185d0d4319c3247471ad2e8a112d964b5208",
+  "startedAt": "2026-12-03T23:16:01.431Z",
+  "openAIRequests": 0,
+  "quotaReservations": 0,
+  "productionAccess": false,
+  "limits": {
+    "transferBytes": 65536,
+    "textChars": 20000,
+    "redirects": 1,
+    "requestTimeoutMs": 4000
+  },
+  "documents": [
+    {
+      "url": "https://founderscard.com/tos",
+      "canonical": "https://founderscard.com/tos",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://founderscard.com/tos",
+          "status": 200,
+          "bytes": 80580,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "3.233.227.212",
+            "98.83.58.66"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source size"
+      },
+      "latencyMs": 576
+    },
+    {
+      "url": "https://founderscard.com/apply?code=FC24ELITE",
+      "canonical": "https://founderscard.com/apply?code=FC24ELITE",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "status": 200,
+          "bytes": 64841,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "3.233.227.212",
+            "98.83.58.66"
+          ]
+        }
+      ],
+      "textChars": 1584,
+      "textSha256": "f8d29dff2d88ec58a2a1e91ae8aecb8de9e728a686f7e0006a54c0fd60962a52",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "latencyMs": 475
+    },
+    {
+      "url": "https://www.meetselect.com/faq",
+      "canonical": "https://www.meetselect.com/faq",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://www.meetselect.com/faq",
+          "status": 200,
+          "bytes": 67508,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "www.meetselect.com",
+          "addresses": [
+            "104.26.3.249",
+            "104.26.2.249",
+            "172.67.73.51"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source size"
+      },
+      "latencyMs": 465
+    },
+    {
+      "url": "https://founderscard.com/guest_faq",
+      "canonical": "https://founderscard.com/guest_faq",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://founderscard.com/guest_faq",
+          "status": 200,
+          "bytes": 46227,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "98.83.58.66",
+            "3.233.227.212"
+          ]
+        }
+      ],
+      "textChars": 3605,
+      "textSha256": "02eac1523e9932f9c81c22bd72dc2e6cedc5cd8ce19d5a00cec935dbb7345557",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "latencyMs": 131
+    },
+    {
+      "url": "https://www.meetselect.com/faq/63",
+      "canonical": "https://www.meetselect.com/faq/63",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://www.meetselect.com/faq/63",
+          "status": 200,
+          "bytes": 67508,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "www.meetselect.com",
+          "addresses": [
+            "104.26.3.249",
+            "104.26.2.249",
+            "172.67.73.51"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source size"
+      },
+      "latencyMs": 430
+    },
+    {
+      "url": "https://founderscard.com/articles/Startuppack",
+      "canonical": "https://founderscard.com/articles/Startuppack",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://founderscard.com/articles/Startuppack",
+          "status": 200,
+          "bytes": 45752,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "98.83.58.66",
+            "3.233.227.212"
+          ]
+        }
+      ],
+      "textChars": 3429,
+      "textSha256": "c3b31cebd367f6e52c4cc3bba74a2de5e2d1adf9b6f53c86343e449909c27005",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "latencyMs": 126
+    },
+    {
+      "url": "https://founderscard.com/",
+      "canonical": "https://founderscard.com/",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://founderscard.com/",
+          "status": 200,
+          "bytes": 76569,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "98.83.58.66",
+            "3.233.227.212"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source size"
+      },
+      "latencyMs": 127
+    },
+    {
+      "url": "https://founderscard.com/apply?_hsmi=222269328&code=fcelite2022",
+      "canonical": null,
+      "status": "blocked_url_policy",
+      "hops": []
+    },
+    {
+      "url": "https://founderscard.com/apply?code=fcvipelite6mo",
+      "canonical": "https://founderscard.com/apply?code=fcvipelite6mo",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://founderscard.com/apply?code=fcvipelite6mo",
+          "status": 200,
+          "bytes": 64873,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "98.83.58.66",
+            "3.233.227.212"
+          ]
+        }
+      ],
+      "textChars": 1602,
+      "textSha256": "bc8a310265838cf4b5075a73970642491823934f274209bd2758ee6b95da8c2e",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "latencyMs": 474
+    },
+    {
+      "url": "https://www.meetselect.com/faq/10093",
+      "canonical": "https://www.meetselect.com/faq/10093",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://www.meetselect.com/faq/10093",
+          "status": 200,
+          "bytes": 67333,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "www.meetselect.com",
+          "addresses": [
+            "104.26.3.249",
+            "104.26.2.249",
+            "172.67.73.51"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source size"
+      },
+      "latencyMs": 399
+    },
+    {
+      "url": "https://www.meetselect.com/Select-Membership-Guide",
+      "canonical": "https://www.meetselect.com/Select-Membership-Guide",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://www.meetselect.com/Select-Membership-Guide",
+          "status": 200,
+          "bytes": 67634,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "www.meetselect.com",
+          "addresses": [
+            "104.26.3.249",
+            "104.26.2.249",
+            "172.67.73.51"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source size"
+      },
+      "latencyMs": 269
+    },
+    {
+      "url": "https://founderscard.com/interested?code=VIPYG1",
+      "canonical": "https://founderscard.com/interested?code=VIPYG1",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://founderscard.com/interested?code=VIPYG1",
+          "status": 301,
+          "bytes": 113,
+          "type": "text/html",
+          "encoding": null,
+          "contentLength": "113",
+          "location": "https://founderscard.com/inquiry_new/interested"
+        },
+        {
+          "url": "https://founderscard.com/inquiry_new/interested",
+          "status": 302,
+          "bytes": 91,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": "https://founderscard.com/"
+        }
+      ],
+      "dns": [
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "3.233.227.212",
+            "98.83.58.66"
+          ]
+        },
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "3.233.227.212",
+            "98.83.58.66"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source blocked"
+      },
+      "latencyMs": 245
+    },
+    {
+      "url": "https://founderscard.com/?trk=public_post_reshare-text",
+      "canonical": null,
+      "status": "blocked_url_policy",
+      "hops": []
+    },
+    {
+      "url": "https://founderscard.com/articles/FCvsCreditCards",
+      "canonical": "https://founderscard.com/articles/FCvsCreditCards",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://founderscard.com/articles/FCvsCreditCards",
+          "status": 200,
+          "bytes": 46355,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "founderscard.com",
+          "addresses": [
+            "3.233.227.212",
+            "98.83.58.66"
+          ]
+        }
+      ],
+      "textChars": 5881,
+      "textSha256": "7a8f8e68b0272d78c5949a09f1528adf2f06a6ec39904702ce150e957e9721a9",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "latencyMs": 123
+    },
+    {
+      "url": "https://www.meetselect.com/faq/78",
+      "canonical": "https://www.meetselect.com/faq/78",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://www.meetselect.com/faq/78",
+          "status": 200,
+          "bytes": 68282,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "www.meetselect.com",
+          "addresses": [
+            "104.26.3.249",
+            "104.26.2.249",
+            "172.67.73.51"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source size"
+      },
+      "latencyMs": 447
+    },
+    {
+      "url": "https://meetselect.com/faq",
+      "canonical": "https://meetselect.com/faq",
+      "status": "unavailable",
+      "hops": [
+        {
+          "url": "https://meetselect.com/faq",
+          "status": 301,
+          "bytes": 167,
+          "type": "text/html; charset=UTF-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": "https://www.meetselect.com/faq"
+        },
+        {
+          "url": "https://www.meetselect.com/faq",
+          "status": 200,
+          "bytes": 67502,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "dns": [
+        {
+          "host": "meetselect.com",
+          "addresses": [
+            "104.26.3.249",
+            "172.67.73.51",
+            "104.26.2.249"
+          ]
+        },
+        {
+          "host": "www.meetselect.com",
+          "addresses": [
+            "104.26.3.249",
+            "104.26.2.249",
+            "172.67.73.51"
+          ]
+        }
+      ],
+      "error": {
+        "code": null,
+        "message": "source size"
+      },
+      "latencyMs": 644
+    }
+  ],
+  "claims": [
+    {
+      "evaluation": 1,
+      "index": 0,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "consultedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "excerpt": "“Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)”",
+      "kind": "annual_price",
+      "status": "exact_match",
+      "matchedExcerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)"
+    },
+    {
+      "evaluation": 1,
+      "index": 1,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "consultedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "excerpt": "“renewing at $995 annually”",
+      "kind": "annual_price",
+      "status": "exact_match",
+      "matchedExcerpt": "renewing at $995 annually"
+    },
+    {
+      "evaluation": 1,
+      "index": 2,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/tos",
+      "consultedUrl": "https://founderscard.com/tos",
+      "excerpt": "“Each Membership will automatically renew … at the end of the Initial Term, and at the end of each subsequent Renewal Term … unless and until your Membership is canceled.”",
+      "kind": "terms",
+      "status": "document_unavailable",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 1,
+      "index": 3,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://www.meetselect.com/faq",
+      "consultedUrl": "https://www.meetselect.com/faq",
+      "excerpt": "“Select Membership is currently $795/year.”",
+      "kind": "annual_price",
+      "status": "document_unavailable",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 1,
+      "index": 4,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://www.meetselect.com/faq",
+      "consultedUrl": "https://www.meetselect.com/faq",
+      "excerpt": "“Members are typically grandfathered in at the rate at which they join so long as their membership remains active.”",
+      "kind": "terms",
+      "status": "document_unavailable",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 2,
+      "index": 0,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "consultedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually), and a receive a complimentary All Access Elite companion Membership.",
+      "kind": "terms",
+      "status": "exact_match",
+      "matchedExcerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually), and a receive a complimentary All Access Elite companion Membership."
+    },
+    {
+      "evaluation": 2,
+      "index": 1,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "consultedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "excerpt": "renewing at $995 annually",
+      "kind": "annual_price",
+      "status": "exact_match",
+      "matchedExcerpt": "renewing at $995 annually"
+    },
+    {
+      "evaluation": 2,
+      "index": 2,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://meetselect.com/faq",
+      "consultedUrl": "https://www.meetselect.com/faq",
+      "excerpt": "Select Membership is currently $795/year.",
+      "kind": "annual_price",
+      "status": "document_unavailable",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 2,
+      "index": 3,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/",
+      "consultedUrl": "https://founderscard.com/",
+      "excerpt": "Access elite status, corporate-negotiated rates and preferred privileges that give you an advantage wherever business takes you.",
+      "kind": "benefit",
+      "status": "document_unavailable",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 2,
+      "index": 4,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://www.meetselect.com/faq/63",
+      "consultedUrl": "https://www.meetselect.com/faq/63",
+      "excerpt": "Select's one-of-kind, world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.",
+      "kind": "benefit",
+      "status": "document_unavailable",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 2,
+      "index": 5,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://www.meetselect.com/faq/63",
+      "consultedUrl": "https://www.meetselect.com/faq/63",
+      "excerpt": "Members receive priority access, 15 - 40% off the full bill, complimentary cocktails or small plates for their party at hundreds of the country’s premier restaurants.",
+      "kind": "benefit",
+      "status": "document_unavailable",
+      "matchedExcerpt": null
+    }
+  ],
+  "finishedAt": "2026-12-03T23:18:59.950Z",
+  "summary": {
+    "retrieved": 5,
+    "unavailable": 9,
+    "blocked": 2,
+    "matchedClaims": 4
+  },
+  "partialEvidence": [
+    {
+      "evaluation": 1,
+      "providerMetadataReplayed": true,
+      "newProviderRequests": 0,
+      "synthesisRequests": 0,
+      "verifiedSources": [
+        {
+          "id": "source_0",
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "title": "founderscard.com",
+          "publisher": "founderscard.com",
+          "retrievedAt": "2026-12-03T23:18:59.948Z",
+          "effectiveYear": null,
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "content": "document"
+        }
+      ],
+      "verifiedClaims": [
+        {
+          "id": "claim_0",
+          "sourceId": "source_0",
+          "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": null,
+          "kind": "terms",
+          "key": "promotional_terms"
+        },
+        {
+          "id": "claim_1",
+          "sourceId": "source_0",
+          "excerpt": "renewing at $995 annually",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": {
+            "value": "995",
+            "unit": "USD",
+            "period": "year",
+            "scope": "renewing at $995 annually"
+          },
+          "kind": "annual_price",
+          "key": "annual_price"
+        }
+      ],
+      "limitations": [
+        "Introductory offer text is preserved as terms, with no assumed recurring price or promotional period.",
+        "Some proposed quotations were abridged and could not be independently matched.",
+        "Some consulted documents were inaccessible; their claims remain unverified."
+      ],
+      "selectPrice": "unverified; recurring comparison withheld"
+    },
+    {
+      "evaluation": 2,
+      "providerMetadataReplayed": true,
+      "newProviderRequests": 0,
+      "synthesisRequests": 0,
+      "verifiedSources": [
+        {
+          "id": "source_0",
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "title": "founderscard.com",
+          "publisher": "founderscard.com",
+          "retrievedAt": "2026-12-03T23:18:59.949Z",
+          "effectiveYear": null,
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "content": "document"
+        }
+      ],
+      "verifiedClaims": [
+        {
+          "id": "claim_0",
+          "sourceId": "source_0",
+          "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually), and a receive a complimentary All Access Elite companion Membership.",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": null,
+          "kind": "terms",
+          "key": "introductory_and_renewal_pricing"
+        },
+        {
+          "id": "claim_1",
+          "sourceId": "source_0",
+          "excerpt": "renewing at $995 annually",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": {
+            "value": "995",
+            "unit": "USD",
+            "period": "year",
+            "scope": "renewing at $995 annually"
+          },
+          "kind": "annual_price",
+          "key": "annual_price"
+        }
+      ],
+      "limitations": [
+        "Some consulted documents were inaccessible; their claims remain unverified."
+      ],
+      "selectPrice": "unverified; recurring comparison withheld"
+    }
+  ],
+  "publicHttpsRequests": 16
+}

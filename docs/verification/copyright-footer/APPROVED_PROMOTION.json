@@ -1,0 +1,64 @@
+{
+  "artifact": 15693506515,
+  "source": "5d4537dd3c0b07642435ff41b5cf240c8794dc26",
+  "founder_approved": true,
+  "images": {
+    "decision-local-tax": {
+      "old": "402b1f72df2160d24edef3b178cf0c91f4def8cf7bd4dd0275b33144fa0591f4",
+      "new": "283bcbe5fc81a4a5bd3eebb34682a24f25aecf1d8eb7835fcc99bf8653e8ff76",
+      "artifact_path": "test-results/e2e/visual-identity-a-local-ta-2cc6b--before-an-optional-example-mobile/decision-local-tax-actual.png"
+    },
+    "decision-place": {
+      "old": "1b8b81e8ba2887b1923bc16f09169a44a9d61e60140f485f15995f419aa3fa02",
+      "new": "cee9738f492c897ca00cf20a05d3a4e181d187db825d08e4d061611f1c0a3800",
+      "artifact_path": "test-results/e2e/visual-identity-decision-q-e9009-hare-the-editorial-identity-mobile/decision-place-actual.png"
+    },
+    "decision-question": {
+      "old": "78af0819672001bd7aa597b3ba0ced5f57947cd1111f146ce163252c9d8c9fc0",
+      "new": "b147038b4ad743f41f3f98d5816f0f1321c5034620e5e55b7bf27adc32cf4051",
+      "artifact_path": "test-results/e2e/visual-identity-decision-q-e9009-hare-the-editorial-identity-mobile/decision-question-actual.png"
+    },
+    "discovery": {
+      "old": "7389e5360d5dfeab7911bfb52a2f9a06e81768f25230a1f2131ae7d693c7ee44",
+      "new": "f6c7f2979a623e81afb44d22b9bc77dfb26c5fca531ac3c7bcb7359be383b904",
+      "artifact_path": "test-results/e2e/visual-identity-homepage-D-10e6d-e-editorial-visual-identity-mobile/discovery-actual.png"
+    },
+    "homepage": {
+      "old": "3361a48db27eea3030bdf62a9b8d8336178a42c0079118399af67ef8908123d7",
+      "new": "dc79cd19b9b130ef638b19665da9cd01f7a7183cebad10d2231d948e249e36be",
+      "artifact_path": "test-results/e2e/visual-identity-homepage-D-10e6d-e-editorial-visual-identity-mobile/homepage-actual.png"
+    },
+    "homepage-revealed": {
+      "old": "6d089b2c04588b07520fe55600a5181490441c133ee06654cf2f43b398b3c068",
+      "new": "5e07c1e6b2b20290d2e08836f87a8e6f50551c1108a80891caa2af1c102f218d",
+      "artifact_path": "test-results/e2e/visual-identity-homepage-D-10e6d-e-editorial-visual-identity-mobile/homepage-revealed-actual.png"
+    },
+    "public-pricing": {
+      "old": "9e43b1bb83511e9b2ae743ae2a011ac48a91f3601fd504fbc60f099a76473de2",
+      "new": "00a6f98aa6b613b3d71a2de547f2501f43e7f9649311fd5e188d734f44ab5070",
+      "artifact_path": "test-results/e2e/visual-identity-public-pri-aaf8b-ign-without-private-billing-mobile/public-pricing-actual.png"
+    },
+    "registration": {
+      "old": "05810d7ac379149ec4bf2bdd644834d00de20720a9fa1c0327e228ee267c76f1",
+      "new": "9c94bb96aa00f819b6bb05b0975e9127a9ad2958ed6fb862909b5d9e2e0bf252",
+      "artifact_path": "test-results/e2e/visual-identity-registrati-212da-very-keep-the-public-design-mobile/registration-actual.png"
+    },
+    "account": {
+      "old": "d79017fb1c6ad78e314f9e10f58b6e09f9e8fa43d28740ceea236861f08a0f67",
+      "new": "642032e6e0f528bc5e88ec0a405d2cd7c4241c73a0c50f05cf5cf048e28ca4fc",
+      "artifact_path": "test-results/e2e/visual-identity-workspace--2693c--and-Account-feel-connected-mobile/account-actual.png"
+    },
+    "dashboard-empty": {
+      "old": "f09bce80656e2571968c84a2f4e6a3291ebcea75798aee082515109cf08c9279",
+      "new": "183e9deaba10d10e4e5096fb11a1b43d2602a269fe835181ec0eec6098010465",
+      "artifact_path": "test-results/e2e/visual-identity-workspace--2693c--and-Account-feel-connected-mobile/dashboard-empty-actual.png"
+    },
+    "pricing": {
+      "old": "67c7c90e4d97ae29516deef239d22e88cfb50e153a71cfc42aaa60afa4b949c3",
+      "new": "263975d332f8516d9ad92a346cc4a356cfad72d1578df6acf67c9dc3bd951678",
+      "artifact_path": "test-results/e2e/visual-identity-workspace--2693c--and-Account-feel-connected-mobile/pricing-actual.png"
+    }
+  },
+  "unchanged_baselines": 21,
+  "strict_transaction_defect": "unresolved; no backend release authorized"
+}

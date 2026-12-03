@@ -50,54 +50,21 @@
         @if (e.view.refusal) {
           <p class="lead">{{ e.view.refusal }}</p>
         } @else {
-          <div class="answer">@for (p of e.view.answer; track $index; let first = $first) { <p [class.lead]="first">{{ p }}</p> }</div>
-
-          @if (e.view.recommendation.verdict) {
-            <section class="take" [attr.aria-labelledby]="'take' + i">
-              <h3 [id]="'take' + i">My take</h3>
-              <p>{{ e.view.recommendation.verdict }}</p>
-              @if (e.view.recommendation.depends_on.length) { <p class="muted small">It depends on: {{ e.view.recommendation.depends_on.join('; ') }}.</p> }
-            </section>
-          }
-
-          @if (e.view.points.length) {
-            <section [attr.aria-labelledby]="'pts' + i">
-              <h3 [id]="'pts' + i">What matters for you</h3>
-              <ul class="points">
-                @for (p of e.view.points; track $index) {
-                  <li [attr.data-kind]="p.kind">
-                    <span class="kind">{{ kindLabel(p.kind) }}</span>
-                    <strong>{{ p.title }}.</strong> {{ p.detail }}
-                    @if (p.for_you) { <span class="foryou">For you: {{ p.for_you }}</span> }
-                    <span class="src" [attr.data-basis]="p.basis">{{ source(p) }}@if (p.quote) {: “{{ p.quote }}”}</span>
-                  </li>
-                }
-              </ul>
-            </section>
-          }
-
-          @if (e.view.comparison; as c) {
-            <section [attr.aria-labelledby]="'cmp' + i">
-              <h3 [id]="'cmp' + i">Your figures</h3>
-              <div class="tablebox" tabindex="0" role="region" [attr.aria-label]="'Your figures for question ' + (i + 1)">
-                <table>
-                  <thead><tr><th scope="col"><span class="sr">Consideration</span></th>@for (o of c.options; track o.id) { <th scope="col">{{ o.name }}@if (o.id === c.current) { <span class="tag">what you have</span> }</th> }</tr></thead>
-                  <tbody>@for (r of c.table; track r.criterion.id) { <tr><th scope="row">{{ r.criterion.name }}</th>@for (o of c.options; track o.id) { <td [class.unknown]="!r.cells[o.id] || r.cells[o.id].status === 'unknown'">{{ cell(r.cells[o.id], r.criterion.kind) }}</td> }</tr> }</tbody>
-                </table>
-              </div>
-              @for (l of c.conclusion; track $index) { <p>{{ l }}</p> }
-              <p class="muted small">Worked out only from figures you gave.</p>
-            </section>
-          }
-
-          @if (e.view.to_check.length) {
-            <section [attr.aria-labelledby]="'chk' + i">
-              <h3 [id]="'chk' + i">Worth checking before you decide</h3>
-              <ul class="list">@for (t of e.view.to_check; track $index) { <li>{{ t }}</li> }</ul>
-            </section>
-          }
-          @if (e.view.removed) { <p class="muted small">I left out {{ e.view.removed }} statement{{ e.view.removed === 1 ? '' : 's' }} I couldn’t stand behind, for example a price you didn’t give me.</p> }
-          <p class="muted small">I haven’t looked anything up. General knowledge may be out of date, so check current details before deciding.</p>
+          @if (e.research) {
+            @for (paragraph of e.view.answer; track $index) { @if (paragraph !== e.research.notice) { <p class="lead">{{ paragraph }}</p> } }
+            <p class="note" role="note">{{ e.research.notice }}</p>
+            @if (e.research.reusedEvidence) { <p class="note">Updated from existing evidence; no new search.</p> }
+            @if (e.research.citations.length) {
+              <section [attr.aria-labelledby]="'research-sources-' + i">
+                <h3 [id]="'research-sources-' + i">Sources and limits</h3>
+                <ul>@for (source of e.research.citations; track source.id) {
+                  <li><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+                    <p>{{ source.excerpt }}</p><p class="muted small">{{ e.research.simulation ? 'Simulated source, not verified live' : 'Excerpt checked against source; applicability not confirmed' }} · Retrieved {{ source.retrievedAt }}</p></li>
+                }</ul>
+              </section>
+            }
+            @if (e.view.to_check.length) { <ul>@for (item of e.view.to_check; track $index) { <li>{{ item }}</li> }</ul> }
+          } @else { <app-assist-answer [view]="e.view" [index]="i" /> }
 
           @if (last && e.view.question) {
             <form class="ask-back" (submit)="$event.preventDefault(); answerQuestion()">
@@ -116,6 +83,20 @@
     }
 
     @if (message) { <p class="error" role="alert">{{ message }}</p> }
+    @if (researchAvailable && !pendingResearch) { <button class="link" type="button" [disabled]="working" (click)="prepareResearch()" #researchStart>Check public details</button> }
+    @if (pendingResearch; as pending) {
+      <section class="consent" aria-labelledby="research-permission">
+        <div>
+          <h3 id="research-permission" tabindex="-1" #researchPermission>May I check these public details?</h3>
+          <p>Your personal situation and prices will not be included in public search queries.</p>
+          <ul>@for (query of pending.preview.queries; track query.subjectId) { <li>{{ query.query }}</li> }</ul>
+          <p>Up to ${{ researchReservation }} of the existing shared allowance will be reserved. Public evidence may be reused for corrections for up to one hour. Your conversation is not saved.</p>
+          @if (simulated) { <p class="note">This local check uses simulated research. No live search or paid request will be made.</p> }
+          <div class="chips"><button class="primary" type="button" [disabled]="working" (click)="allowResearch()">Allow public research</button>
+            <button class="link" type="button" (click)="declineResearch()">No thanks</button></div>
+        </div>
+      </section>
+    }
     <form class="follow" (submit)="$event.preventDefault(); askFollowUp()">
       <label for="fu" class="label">Ask a follow-up or correct me</label>
       <textarea id="fu" rows="2" maxlength="500" [value]="followUp" (input)="followUp = $any($event.target).value" placeholder="For example: Actually, I mostly use it for video editing."></textarea>

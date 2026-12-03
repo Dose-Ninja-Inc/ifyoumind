@@ -32,19 +32,33 @@ export const ASSIST_CALLABLE_OPTIONS = {
 
 export const assistDecision = onCall(ASSIST_CALLABLE_OPTIONS, async request => {
   if (localPreview(process.env)) {
+    const native = process.env.DECISION_ASSISTANT_NATIVE_PREVIEW === 'true';
     const { simulatedAnswer } = await import('../preview/simulated-provider');
+    const { simulatedNativeAnswer } = await import('../preview/native-provider');
+    const { cleanNativeHistory } = await import('./native-companion');
     const result = await assistDecisionRequest(request, {
       enabled: () => localPreviewEnabled(process.env, request.auth?.token.email, request.auth?.token.email_verified),
-      readKey: () => 'local-preview-no-key', reserve: reserveAssist, generate: (inputs, _key, history) => simulatedAnswer(inputs, history),
+      readKey: () => 'local-preview-no-key', reserve: (uid, actionId) => reserveAssist(uid, new Date(), actionId), generate: (inputs, _key, history) => native ? simulatedNativeAnswer(inputs, history) : simulatedAnswer(inputs, history),
+      ...(native ? { cleanHistory: cleanNativeHistory } : {}),
     });
     return { ...result, preview: 'simulated' };
   }
-  return assistDecisionRequest(request, { enabled: uid => assistEnabled(process.env, uid), readKey: () => apiKey.value().trim(), reserve: reserveAssist, generate: generateAnswer });
+  return assistDecisionRequest(request, { enabled: uid => assistEnabled(process.env, uid), readKey: () => apiKey.value().trim(), reserve: (uid, actionId) => reserveAssist(uid, new Date(), actionId), generate: generateAnswer });
 });
 
 /** Local preview only: the example questions the simulated provider understands. Verified, allowlisted callers only. */
 export const assistPreviewExamples = onCall({ maxInstances: 1 }, async request => {
   if (!localPreviewEnabled(process.env, request.auth?.token.email, request.auth?.token.email_verified)) return { examples: [] };
+  if (process.env.DECISION_ASSISTANT_NATIVE_PREVIEW === 'true') {
+    const { NATIVE_EXAMPLES } = await import('../preview/native-provider');
+    return { examples: NATIVE_EXAMPLES, researchPreview: process.env.DECISION_ASSISTANT_RESEARCH_PREVIEW === 'true' };
+  }
   const { previewExamples } = await import('../preview/simulated-provider');
-  return { examples: previewExamples() };
+  return { examples: previewExamples(), researchPreview: process.env.DECISION_ASSISTANT_RESEARCH_PREVIEW === 'true' };
+});
+
+/** Mock research is reachable only through an explicit demo-emulator export; never reads a key. */
+export const assistResearchPreview = onCall({ timeoutSeconds: 20, maxInstances: 1, concurrency: 1 }, async request => {
+  const { researchPreviewRequest } = await import('./research-request');
+  return researchPreviewRequest(request, process.env);
 });

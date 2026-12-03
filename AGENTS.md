@@ -1,7 +1,41 @@
 # ifYouMind — Agent Instructions
 
+## December 3 — Mandatory resource-efficiency protocol
+
+Supersedes earlier efficiency and handoff guidance wherever inconsistent; all security, privacy, spending and release gates remain intact.
+
+- Inspect only relevant files; reuse established architecture and evidence. No broad scans, speculative refactoring, unnecessary research or parallel agents without authorization.
+- Run targeted tests of changed behavior; repeat successful checks only when affected source changes. Comprehensive CI belongs at release gates.
+- Commit and push each verified increment immediately, before optional documentation.
+- Codex owns implementation and targeted verification. ChatGPT owns research/planning, GitHub/CI coordination, Notion, management documentation and release administration. Existing exclusive engineering ownership remains in force.
+- Keep progress concise. Completion receipt: implementation summary, exact SHA, tests passed/failed, blockers, next action. No extensive handoff unless technically necessary.
+- Priority: working implementation, targeted verification, commit/push, compact receipt. Resource efficiency is an acceptance requirement. Nothing half. Nothing redundant.
+
+Current research checkpoint: PR161 `c3bdc08b`; offline-qualified, live disabled. No paid evaluation authorized. Proposed three requests/one search, $0.2525 reservation (not a certified charge ceiling). See [2C evidence](docs/agents/checkpoints/RESEARCH_PROVIDER_2C_2026-12-03.md).
+
+## December1 — AI-native milestone 1 local authorization
+
+Founder authorized local/emulator implementation of the canonical assessment. [Single milestone checkpoint/evidence](docs/product/decision-assistant/NATIVE_MILESTONE_1.md): conversational final replies, one existing deterministic cost tool/two model rounds, bounded corrected context and cumulative token/cost/deadline controls. Demo native mode is separately flagged and simulated; production still uses the prior one-call companion. No paid evaluation/research/release/budget/IAM/public expansion. Local tests do not establish real-model intelligence; stop after this milestone. Prior assessment/prompt/visual work preserved; PR162 d80eb9a5 remains frozen.
+
+## November30 — AI-native assessment directive
+
+Founder requested assessment of reasoning/orchestration, native tools, research, context, media, streaming and cost; no broad rewrite, paid activation or production changes. [Single architecture assessment and roadmap](docs/product/decision-assistant/AI_NATIVE_ASSESSMENT.md) inspects source712ea602/PR161, recommends one bounded existing-calculator tool as the first local milestone, and preserves all prior work. Prompt-only refinement does not implement broader intelligence. Assessment is a proposal, not implementation/release/spend authorization; current-status and existing safety gates remain authoritative.
+
+> **Permanent product direction — November30:** [Conversation-first, opinion-driven intelligence](docs/product/decision-assistant/CONVERSATION_JUDGMENT.md). Understand the person and offer a reasoned recommendation when supported; respectfully challenge weak assumptions rather than automatically agreeing. Explain why and what could change the view. Use conversational clarification, honest calibrated uncertainty and user autonomy. Research/data/calculations/visuals support judgment; never fabricate facts/evidence/confidence or force a rigid report. Acceptance is a genuinely useful perspective and feeling understood, not technical correctness alone. Existing high-stakes/privacy/cost/release controls remain.
+
+> **Execution efficiency directive — November30:** finish existing work with one primary agent; reuse successful exact-source evidence unless relevant changes invalidate it. Delegate only independent work that demonstrably saves resources. Use focused correctness checks for #157/#153, run complete suites only when needed, defer cosmetics/architectural experimentation/speculative work, consolidate documentation once and stop when the authorized acceptance criteria or explicit approval gates are reached. Minimize agent execution, not product quality; preserve all security/release/spend protections.
+
+> **Current implementation authorization — November 30, 2026:** [Decision Intelligence 2.0 directive](docs/agents/DECISION_INTELLIGENCE_2026-11-30.md) authorizes autonomous feature-branch visual reconciliation, deterministic offline calculation foundations, research contracts/security fixtures and release preparation. No paid research/model evaluation, personalized numeric tax display before methodology/official-fixture approval, production merge/deploy, IAM, budget, billing or public-access change. Codex remains the exclusive engineering owner.
+
+> **FOUNDATION AGENT POLICY — 2026-11-30:** Founder directs **Codex-only future engineering work for ifYouMind**. Claude Code is a historical contributor only unless the founder explicitly changes this directive. ChatGPT leads product strategy and approvals; Codex owns future code, testing, debugging, and release preparation. See [dated Codex handoff](docs/agents/CODEX_HANDOFF_2026-11-30.md). This does not relax review, deployment, spend, IAM or privacy gates.
+
+> **CURRENT CROSS-AGENT TAKEOVER (2026-11-30):** Read [Codex / Claude handoff](docs/agents/CODEX_HANDOFF_2026-11-30.md) before changing the decision companion. The dated October 10 historical attribution below does not describe late-November Claude Code contributions. Verify live versus draft status and production approvals; this docs branch is not a release authorization.
+
+> **Current agent entry point (2026-11-29):** Read [docs/AGENT_CONTINUITY.md](docs/AGENT_CONTINUITY.md) before starting work or making a handoff. It contains the latest dated product/release/evaluation/growth snapshot, the source-of-truth map, and the mandatory update template. Older status language below is historical when superseded by newer dated founder decisions; security and release approvals are not superseded implicitly. All agents, including Claude, Codex and ChatGPT, must leave self-contained evidence-backed handoffs after meaningful changes.
+
+
 ## Scope and identity
-This file applies ONLY to the **ifYouMind** repository `alwat83/ifyoumind` and website `ifyoumind.com`.
+This file applies ONLY to the **ifYouMind** repository `Dose-Ninja-Inc/ifyoumind` and website `ifyoumind.com`.
 **Never confuse ifYouMind with Dose Ninja.** They have separate codebases, product plans, credentials, Notion spaces, release histories and agent attribution.
 
 **Authoritative historical attribution (founder confirmation, 2026-10-10): ALL ifYouMind development to date has used OpenAI tools and agents (ChatGPT/Codex). Claude, Gemini and other providers have made NO contributions to ifYouMind to date.** Do not invent or infer past contributions from other providers. Future agent contributions must be recorded when they actually occur. A GitHub account or branch name does not prove a specific OpenAI model authored a commit.

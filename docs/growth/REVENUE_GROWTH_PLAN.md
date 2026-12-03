@@ -1,5 +1,25 @@
 # ifYouMind — Zero-to-One Launch Command Center
 
+## December1 — First real native-conversation evidence; no customer outcome
+
+[One authorized real evaluation](../product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.md) returned all10synthetic turns/14Luna calls at modeled$0.001997 (not invoice), while existing quotas reserved$0.025. Natural qualitative advice is promising; corrected arithmetic failed due source-grounding errors. This is engineering evidence, not genuine visitor/customer activity, validated demand, conversion or retention. Launch/revenue scoreboard and unknowns unchanged. Ranked next opportunities: (1) narrow observed tool-provenance failure fix—direct evidence, modest scope, rapid measurable correctness, no extra provider spend authorized; (2) founder transcript/usefulness review—immediate product learning, no new paid call; (3) later cited research—relevant current-fact limits, separate consent/source/cost gates and higher risk. No distribution/release/spending expansion inferred; stopped after evaluation.
+
+## December1 — Local native milestone; business outcomes unmeasured
+
+[Milestone checkpoint](../product/decision-assistant/NATIVE_MILESTONE_1.md) implements broader conversation and optional grounded arithmetic locally, motivated by founder-observed usefulness friction. All model replies remain simulated. No new visitor/customer/revenue or cost records queried; scoreboard/unknowns unchanged. Next opportunities ranked: (1) separately approved small real-model usefulness check—direct observed need, low bounded effort/cost, immediate learning; (2) fix only confirmed acceptance failures—focused engineering, benefit dependent on evidence; (3) cited research after consent/source/budget gates—relevant current-fact gap, higher operational risk. No distribution/spend/release authorization inferred. Stop milestone implementation and prioritize the first evaluation when separately authorized.
+
+## November30 — Less effort without unsupported certainty
+
+[Decision Intelligence implementation](../product/decision-assistant/IMPLEMENTATION_20261130.md) addresses observed conversation/caveat/current-fact friction using the existing companion and approved offline work. Separate visual-only PR162 is locally qualified for review (753 passed/15 skipped; native PARTIAL), not released. No measured comprehension, retention, conversion or revenue result; scoreboard records unchanged and no commercial records queried. Highest near-term learning value is founder acceptance of the integrated truthful presentation (low provider cost; no new paid call authorized), then complete tax methodology evidence (higher accuracy risk), then separately bounded research evaluation. Existing authorized organic operations remain separate; no publication or outreach performed.
+
+
+## November 30, 2026 — Decision usefulness before expansion
+
+[Codex continuation](../agent-handoff/CURRENT_STATUS.md) verified the founder-only release and prepared a [bounded research proposal](../product/decision-assistant/RESEARCH_DESIGN.md), without provider calls, product changes or distribution. Founder observations identify an actual current-fact gap (memberships and tax); no conversion or retention improvement measured. No new scoped commercial/visitor records were queried; all scoreboard values and unknowns remain unchanged. Engineering QA is excluded from traction.
+
+Next opportunities ranked: (1) complete the existing #157 founder conversation acceptance—direct observed friction, low effort/cost, immediate learning; (2) reconcile the already-approved visual draft with that conversation—less reading, modest local effort, comprehension benefit unproven; (3) approve and evaluate a tightly bounded research slice only after consent/cost review—strong relevance to observed questions, higher integrity/operational risk. No new outreach or spend is authorized. Recommended next independent coding assignment is PR156 reconciliation, while research implementation waits for its separate gate.
+
+
 ## November 23, 2026 — GA4 local correction prepared after verified rollback
 
 [Draft corrective PR130](https://github.com/alwat83/ifyoumind/pull/130) is stacked on PR129; no master merge or analytics deployment.

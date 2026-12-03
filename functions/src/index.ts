@@ -22,6 +22,7 @@ const assistRelease = process.env.ENABLE_DECISION_ASSISTANT === 'true' && proces
 const assistModule = assistEmulator || assistRelease ? require('./assist/assist-callable') : undefined;
 export const assistDecision = assistModule?.assistDecision;
 export const assistPreviewExamples = assistEmulator ? assistModule?.assistPreviewExamples : undefined;
+export const assistResearchPreview = assistEmulator && process.env.DECISION_ASSISTANT_RESEARCH_PREVIEW === 'true' ? assistModule?.assistResearchPreview : undefined;
 
 function requireAdmin(req: CallableRequest<any>) {
   if (!req.auth || req.auth.token.admin !== true) {

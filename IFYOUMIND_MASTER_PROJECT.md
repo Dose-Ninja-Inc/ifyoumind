@@ -1,5 +1,42 @@
 # ifYouMind — Master Project Record and Roadmap
 
+December3,2026 — [Research2C technical checkpoint](docs/agents/checkpoints/RESEARCH_PROVIDER_2C_2026-12-03.md), source8c570b1e: disabled OpenAI adapter, independently matched source excerpts, persistent user/decision/freshness-bound public evidence reuse and minimal consent UI qualified offline. Shared monthly$1 cap preserved; larger live preflight reservation documented. No paid/production activation or claim of real-model/source/billing qualification.
+
+
+December3,2026 — [Research Integration2B engineering checkpoint](docs/agents/checkpoints/RESEARCH_INTEGRATION_2B_2026-12-03.md): source3b02ac0c/PR161 implements a generic mock research provider contract, consent-bound public intent, atomic persistent quotas, evidence/uncertainty and trusted-context arithmetic; full controlled conversation recorded. No paid/live provider or browser research activation. Firestore transport recovery remains a separate blocker.
+
+
+> **Real evaluation 1 completed and stopped:** [All five actual conversations and evidence](docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESUMED.md).10turns/14Luna requests, estimated$0.001997, no retries. Qualitative advice promising;3/4tool calls rejected and corrected-price calculation incomplete. Frozen5249038c unchanged. NO-GO full intelligence/release acceptance; next proposed work is narrow source-grounding correction, not implemented.
+
+> **Evaluation credential repair / one unpaid preflight PASS:** [Readiness receipt](docs/product/decision-assistant/EVAL_1_CREDENTIAL_PREFLIGHT.md). Existing CLI identity works for Auth and named ai-assistant reads; unchanged quota projection supports ten turns. Source5249038c/cases/failed receipt preserved. Zero model calls/reservations/writes. Paid evaluation NOT RESUMED; separate authorization required.
+
+> **Authorized real evaluation 1 stopped in preflight:** [Actual report](docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_RESULTS.md). Source5249038c unchanged. Runner used an unsupported Firestore credential adapter; quota headroom unknown. Zero model calls/charges/reservations; all five conversations NOT RUN. No intelligence claim, product change or automatic retry.
+
+> **Real evaluation 1 pending authorization:** [Exact approval package](docs/product/decision-assistant/REAL_INTELLIGENCE_EVAL_1_PLAN.md). Frozen source5249038c; five synthetic two-turn journeys; max20 requests/$0.05 with stricter unchanged quotas. NOT RUN; no model-quality claim or implementation change.
+
+## December1 — Bounded native orchestration, local only
+
+Founder authorized local/emulator implementation of the canonical assessment. [Single milestone checkpoint/evidence](docs/product/decision-assistant/NATIVE_MILESTONE_1.md): conversational final replies, one existing deterministic cost tool/two model rounds, bounded corrected context and cumulative token/cost/deadline controls. Demo native mode is separately flagged and simulated; production still uses the prior one-call companion. No paid evaluation/research/release/budget/IAM/public expansion. Local tests do not establish real-model intelligence; stop after this milestone. Prior assessment/prompt/visual work preserved; PR162 d80eb9a5 remains frozen.
+
+## November30 — Incremental AI-native direction
+
+Founder requested assessment of reasoning/orchestration, native tools, research, context, media, streaming and cost; no broad rewrite, paid activation or production changes. [Single architecture assessment and roadmap](docs/product/decision-assistant/AI_NATIVE_ASSESSMENT.md) inspects source712ea602/PR161, recommends one bounded existing-calculator tool as the first local milestone, and preserves all prior work. Prompt-only refinement does not implement broader intelligence. Assessment is a proposal, not implementation/release/spend authorization; current-status and existing safety gates remain authoritative.
+
+## November30 — Permanent conversation-first judgment direction
+
+The founder makes natural conversation and informed opinion the primary product: understand circumstances, recommend with reasons, challenge unsupported premises, calibrate uncertainty and preserve autonomy. Data/research/calculations/visuals support judgment. [Architecture inspection, smallest prompt-only implementation and acceptance limits](docs/product/decision-assistant/CONVERSATION_JUDGMENT.md). Existing companion architecture reused; no rewrite, provider activation or production release. Build/18 focused tests pass; meaningful behavior remains unverified until an authorized real conversation.
+
+
+## November30 — Decision Intelligence2.0 offline implementation
+
+[Founder directive](docs/agents/DECISION_INTELLIGENCE_2026-11-30.md) authorizes Codex implementation/testing/release preparation. [Implementation and independent release decisions](docs/product/decision-assistant/IMPLEMENTATION_20261130.md) reconcile existing visual work with the conversation fix, add exact arithmetic reused by charts and offline evidence/research contracts. Tax component references stay explicitly incomplete and methodology-unapproved; no personal tax totals or external research activated. Security, budget, public access, Business/billing and production gates remain. Exact current source/test status stays in the shared checkpoint rather than another roadmap. Development PR161 is separate from master-based visual-only PR162 d80eb9a5:19 selected local checks/753 tests passed,15 skipped; overall native PARTIAL and no production approval.
+
+
+## November 30, 2026 — Claude-to-Codex continuation
+
+OpenAI/Codex independently reconciled late-November Claude Code contributions, PR148/149/156, live founder-only assistant and existing Notion hub. No runtime/release changes. [Current checkpoint](docs/agent-handoff/CURRENT_STATUS.md) records exact refs, CI limitations, preserved dirty work and production verification. [Research and calculation design](docs/product/decision-assistant/RESEARCH_DESIGN.md) proposes a minimal source-backed membership slice, explicit research consent and bounded accounting within the unchanged cap; it is not implemented or approved for paid use. Tax methodology and public research remain separately gated. Preserve the working companion, conversation-direction correction and visual draft. No human acceptance or new customer/revenue outcome inferred.
+
+
 ## November 23, 2026 — GA4 local correction prepared after verified rollback
 
 [Draft corrective PR130](https://github.com/alwat83/ifyoumind/pull/130) is stacked on PR129; no master merge or analytics deployment.
