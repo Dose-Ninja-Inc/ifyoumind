@@ -23,7 +23,7 @@ function reserved(s: WeightedQuotaState, now: Date): number | null {
   return Math.max(n, floor);
 }
 /** Both ordinary and research actions share the existing $1 pool and count limits. No automatic refund. */
-export function nextWeightedQuota(s: WeightedQuotaState, now: Date, founder: boolean, kind: ResearchActionKind) {
+export function nextWeightedQuota(s: WeightedQuotaState, now: Date, founder: boolean, kind: ResearchActionKind, reservationMicroUsd?: number) {
   if (!['ordinary', 'research'].includes(kind) || typeof founder !== 'boolean' || !Number.isFinite(now.getTime())) return null;
   // Corrupt/missing date keys must not turn existing counts or a weighted balance into a fresh pool.
   const validDay = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
@@ -33,7 +33,9 @@ export function nextWeightedQuota(s: WeightedQuotaState, now: Date, founder: boo
     || (s.day === undefined && s.dayCount !== undefined) || (s.userDay === undefined && s.userCount !== undefined)
     || (s.quotaVersion === 2 && [s.day, s.dayCount, s.month, s.monthCount, s.reservedMicroUsd].some(v => v === undefined))) return null;
   const next = nextAssistQuota(s, now, founder ? ASSIST_QUOTA.founderDay : ASSIST_QUOTA.userDay), used = reserved(s, now);
-  const weight = kind === 'research' ? RESEARCH_RESERVATION_MICRO_USD : ASSIST_QUOTA.reservedMicroUsd;
+  const minimum = kind === 'research' ? RESEARCH_RESERVATION_MICRO_USD : ASSIST_QUOTA.reservedMicroUsd;
+  const weight = reservationMicroUsd ?? minimum;
+  if (!Number.isSafeInteger(weight) || weight < minimum || weight > ASSIST_QUOTA.monthlyMicroUsd || (kind === 'ordinary' && weight !== minimum)) return null;
   if (!next || used === null || used + weight > ASSIST_QUOTA.monthlyMicroUsd) return null;
   return { ...next, global: { ...next.global, reservedMicroUsd: used + weight, quotaVersion: 2 } };
 }

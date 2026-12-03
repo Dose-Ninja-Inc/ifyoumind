@@ -50,7 +50,21 @@
         @if (e.view.refusal) {
           <p class="lead">{{ e.view.refusal }}</p>
         } @else {
-          <app-assist-answer [view]="e.view" [index]="i" />
+          @if (e.research) {
+            @for (paragraph of e.view.answer; track $index) { @if (paragraph !== e.research.notice) { <p class="lead">{{ paragraph }}</p> } }
+            <p class="note" role="note">{{ e.research.notice }}</p>
+            @if (e.research.reusedEvidence) { <p class="note">Updated from existing evidence; no new search.</p> }
+            @if (e.research.citations.length) {
+              <section [attr.aria-labelledby]="'research-sources-' + i">
+                <h3 [id]="'research-sources-' + i">Sources and limits</h3>
+                <ul>@for (source of e.research.citations; track source.id) {
+                  <li><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+                    <p>{{ source.excerpt }}</p><p class="muted small">{{ e.research.simulation ? 'Simulated source, not verified live' : 'Excerpt checked against source; applicability not confirmed' }} · Retrieved {{ source.retrievedAt }}</p></li>
+                }</ul>
+              </section>
+            }
+            @if (e.view.to_check.length) { <ul>@for (item of e.view.to_check; track $index) { <li>{{ item }}</li> }</ul> }
+          } @else { <app-assist-answer [view]="e.view" [index]="i" /> }
 
           @if (last && e.view.question) {
             <form class="ask-back" (submit)="$event.preventDefault(); answerQuestion()">
@@ -69,6 +83,20 @@
     }
 
     @if (message) { <p class="error" role="alert">{{ message }}</p> }
+    @if (researchAvailable && !pendingResearch) { <button class="link" type="button" [disabled]="working" (click)="prepareResearch()" #researchStart>Check public details</button> }
+    @if (pendingResearch; as pending) {
+      <section class="consent" aria-labelledby="research-permission">
+        <div>
+          <h3 id="research-permission" tabindex="-1" #researchPermission>May I check these public details?</h3>
+          <p>Your personal situation and prices will not be included in public search queries.</p>
+          <ul>@for (query of pending.preview.queries; track query.subjectId) { <li>{{ query.query }}</li> }</ul>
+          <p>Up to ${{ researchReservation }} of the existing shared allowance will be reserved. Public evidence may be reused for corrections for up to one hour. Your conversation is not saved.</p>
+          @if (simulated) { <p class="note">This local check uses simulated research. No live search or paid request will be made.</p> }
+          <div class="chips"><button class="primary" type="button" [disabled]="working" (click)="allowResearch()">Allow public research</button>
+            <button class="link" type="button" (click)="declineResearch()">No thanks</button></div>
+        </div>
+      </section>
+    }
     <form class="follow" (submit)="$event.preventDefault(); askFollowUp()">
       <label for="fu" class="label">Ask a follow-up or correct me</label>
       <textarea id="fu" rows="2" maxlength="500" [value]="followUp" (input)="followUp = $any($event.target).value" placeholder="For example: Actually, I mostly use it for video editing."></textarea>

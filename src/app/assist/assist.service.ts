@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { approvedSourceUrl, PUBLIC_SUBJECTS } from './research-contract';
 import { Functions, httpsCallable } from '@angular/fire/functions';
 
 // Founder-only decision assistant. Shapes mirror functions/src/assist (decision-assistant.ts, assist-request.ts).
@@ -31,9 +32,23 @@ export interface Turn { question: string; understood: string; asked?: string; to
 export interface AssistResult { state: 'ok' | 'disabled' | 'limit' | 'unavailable'; answer?: CompanionView; preview?: 'simulated' }
 export interface PreviewExample extends Inputs { id: string }
 
+export interface ResearchReply { state: 'ok' | 'consent_required' | 'declined' | 'invalid' | 'not_found' | 'disabled' | 'limit' | 'unavailable';
+  answer?: CompanionView; notice: string; simulation: boolean; reusedEvidence: boolean;
+  consentPreview?: { consent: string; queries: { subjectId: string; query: string }[]; reservationMicroUsd: number };
+  citations: { id: string; subjectId: string; url: string; title: string; excerpt: string; retrievedAt: string; verification: string }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class AssistService {
   private readonly functions = inject(Functions);
+  researchEnabled = false;
+  async research(inputs: Inputs, history: Turn[], actionId: string, decisionId: string, research?: { consent: string; confirmedQueries: string[] }): Promise<ResearchReply> {
+    if (!this.researchEnabled) throw new Error('Research disabled');
+    const r = (await httpsCallable<object, ResearchReply>(this.functions, 'assistResearchPreview')({ consent: ASSIST_CONSENT, ...inputs, history, actionId, decisionId, ...(research ? { research } : {}) })).data;
+    // Defense in depth for escaped clickable citations, including intercepted preview responses.
+    r.citations = (r.citations ?? []).filter(c => { const s = PUBLIC_SUBJECTS.find(s => s.id === c.subjectId); return s && approvedSourceUrl(c.url, s.domains); });
+    return r;
+  }
   /** A new question: one bounded model request (counted against the daily and monthly limits). */
   async start(inputs: Inputs): Promise<AssistResult> {
     return (await httpsCallable<object, AssistResult>(this.functions, 'assistDecision')({ consent: ASSIST_CONSENT, ...inputs })).data;
@@ -47,6 +62,6 @@ export class AssistService {
     // The examples function exists only in the local emulator preview; production never calls it. Same test as
     // firebase.config's useLocalEmulators (not imported here, so the config stays in the main bundle).
     if (typeof window === 'undefined' || !['localhost', '127.0.0.1'].includes(window.location.hostname)) return [];
-    try { return (await httpsCallable<object, { examples: PreviewExample[] }>(this.functions, 'assistPreviewExamples')({})).data.examples; } catch { return []; }
+    try { const r = (await httpsCallable<object, { examples: PreviewExample[]; researchPreview?: boolean }>(this.functions, 'assistPreviewExamples')({})).data; this.researchEnabled = r.researchPreview === true; return r.examples; } catch { return []; }
   }
 }

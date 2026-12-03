@@ -12,7 +12,7 @@ const hash = (s: string) => createHash('sha256').update(s).digest('hex');
  * Duplicate IDs return false (never permission to repeat a provider call). Receipts survive month rollover.
  * No refunds or provider retries. Firestore transaction retries execute counter logic only.
  */
-export async function reserveWeightedQuota(uid: string, actionId: string, kind: ResearchActionKind, founder: boolean, now = new Date()): Promise<boolean> {
+export async function reserveWeightedQuota(uid: string, actionId: string, kind: ResearchActionKind, founder: boolean, now = new Date(), reservationMicroUsd?: number): Promise<boolean> {
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !/^[A-Za-z0-9_-]{1,64}$/.test(actionId)
     || !['ordinary', 'research'].includes(kind) || typeof founder !== 'boolean' || !Number.isFinite(now.getTime())) return false;
   // Never fall back to (default), including in emulator tests. Reject a misconfigured database before I/O.
@@ -25,12 +25,12 @@ export async function reserveWeightedQuota(uid: string, actionId: string, kind: 
     if (prior.exists) return false;
     const gd = g.data() ?? {}, ud = u.data() ?? {};
     const next = nextWeightedQuota({ day: gd.day, month: gd.month, dayCount: gd.dayCount, monthCount: gd.monthCount,
-      reservedMicroUsd: gd.reservedMicroUsd, quotaVersion: gd.quotaVersion, userDay: ud.day, userCount: ud.count }, now, founder, kind);
+      reservedMicroUsd: gd.reservedMicroUsd, quotaVersion: gd.quotaVersion, userDay: ud.day, userCount: ud.count }, now, founder, kind, reservationMicroUsd);
     if (!next) return false;
     // Preserve unrelated legacy metadata while atomically migrating the authoritative quota fields.
     tx.set(global, next.global, { merge: true }); tx.set(user, next.user, { merge: true });
     tx.create(receipt, { quotaVersion: 2, kind, month: next.global.month,
-      reservedMicroUsd: kind === 'research' ? RESEARCH_RESERVATION_MICRO_USD : ASSIST_QUOTA.reservedMicroUsd, state: 'reserved' });
+      reservedMicroUsd: reservationMicroUsd ?? (kind === 'research' ? RESEARCH_RESERVATION_MICRO_USD : ASSIST_QUOTA.reservedMicroUsd), state: 'reserved' });
     return true;
   }, { maxAttempts: 3 });
 }

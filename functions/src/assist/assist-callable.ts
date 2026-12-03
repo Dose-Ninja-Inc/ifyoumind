@@ -51,10 +51,10 @@ export const assistPreviewExamples = onCall({ maxInstances: 1 }, async request =
   if (!localPreviewEnabled(process.env, request.auth?.token.email, request.auth?.token.email_verified)) return { examples: [] };
   if (process.env.DECISION_ASSISTANT_NATIVE_PREVIEW === 'true') {
     const { NATIVE_EXAMPLES } = await import('../preview/native-provider');
-    return { examples: NATIVE_EXAMPLES };
+    return { examples: NATIVE_EXAMPLES, researchPreview: process.env.DECISION_ASSISTANT_RESEARCH_PREVIEW === 'true' };
   }
   const { previewExamples } = await import('../preview/simulated-provider');
-  return { examples: previewExamples() };
+  return { examples: previewExamples(), researchPreview: process.env.DECISION_ASSISTANT_RESEARCH_PREVIEW === 'true' };
 });
 
 /** Mock research is reachable only through an explicit demo-emulator export; never reads a key. */
