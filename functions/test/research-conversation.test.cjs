@@ -157,3 +157,28 @@ test('ambiguous add or replace request withholds arithmetic', async () => {
   const r=await R.researchConversation(await consent(data,s.deps),s.deps);
   assert.equal(r.state,'ok'); assert.equal(r.calculation,null);
 });
+
+test('ambiguous membership asks one operation question and keep-both reply retains personal evidence',async()=>{
+ const s=setup();const cache=new Map();s.deps.cache={get:async()=>cache.get('e')??null,put:async(_u,_d,_m,_q,_n,e)=>cache.set('e',{...e,usage:{inputTokens:0,outputTokens:0,searchCalls:0}})};
+ const data={...request(),decisionId:'clarification',question:'I have FoundersCard Elite at $595 a year. Should I add SELECT or replace FoundersCard Elite?',context:''};
+ const first=await R.researchConversation(await consent(data,s.deps),s.deps);
+ assert.equal(first.calculation,null);assert.equal(first.answer.question,'Would you keep both, or would the new option replace the existing one?');
+ const next=await R.researchConversation({...data,actionId:'reply',question:"I'd keep both.",history:[{question:data.question,understood:first.answer.understood,asked:first.answer.question,replying:true}]},s.deps);
+ assert.equal(next.state,'ok');assert.equal(next.calculation?.mode,'add');assert.match(next.calculation.statements.join(' '),/\$595/);assert.match(next.calculation.statements.join(' '),/\$300 a year on top/);
+ assert.equal(next.reusedEvidence,true);assert.equal(s.calls.retrieve.length,1);assert.equal(next.usage.searchCalls,0);
+});
+
+test('internet clarification reuses ownership and price; unresolved reply never calculates',async()=>{
+ const s=setup();const cache=new Map();s.deps.cache={get:async()=>cache.get('e')??null,put:async(_u,_d,_m,_q,_n,e)=>cache.set('e',{...e,usage:{inputTokens:0,outputTokens:0,searchCalls:0}})};
+ const data={...request(),decisionId:'internet',question:'I already have Spectrum Internet at $80 a month. I am considering Starlink Residential.',context:''};
+ const first=await R.researchConversation(await consent(data,s.deps),s.deps);
+ assert.equal(first.state,'ok');assert.equal(first.calculation,null);assert.equal(first.answer.question,'Would you keep both, or would the new option replace the existing one?');
+ const history=[{question:data.question,understood:first.answer.understood,asked:first.answer.question,replying:true}];
+ const unresolved=await R.researchConversation({...data,actionId:'uncertain',question:'I have no intention of replacing my existing service.',history},s.deps);
+ assert.equal(unresolved.calculation,null);assert.equal(unresolved.answer.question,first.answer.question);
+ const next=await R.researchConversation({...data,actionId:'both',question:"I'd keep both.",history},s.deps);
+ assert.equal(next.calculation?.mode,'add');assert.match(next.calculation.statements.join(' '),/\$1,200 a year on top/);assert.match(next.calculation.statements.join(' '),/\$80 a month/);
+ assert.equal(next.reusedEvidence,true);assert.equal(s.calls.retrieve.length,1);
+ const replacement=await R.researchConversation({...data,actionId:'replace',question:'Replace the existing one.',history},s.deps);
+ assert.equal(replacement.calculation?.mode,'replace');assert.match(replacement.calculation.statements.join(' '),/\$240 a year more/);
+});
