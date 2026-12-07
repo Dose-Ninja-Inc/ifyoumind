@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { ASSIST_CONSENT, ASSIST_LIMITS, Inputs, DecisionFrame, inspectFrame, analyze } from './decision-assistant';
 import { cleanHistory, inspectCompanion, CompanionView } from './companion';
+import { explicitCostIntent } from './cost-intent';
 import { collectCostEvidence } from './cost-evidence';
 import { PUBLIC_SUBJECTS, RESEARCH_CONSENT, RESEARCH_RESERVATION_MICRO_USD, previewResearchQuery, planResearch, groundResearchEvidence } from './research-contract';
 import { LIVE_RESEARCH_COST, researchCharge } from './research-cost';
@@ -56,7 +57,8 @@ export function researchIntent(inputs: Inputs, history: ReturnType<typeof cleanH
  */
 function calculation(live: boolean, inputs: Inputs, history: ReturnType<typeof cleanHistory>, queries: ResearchQuery[], findings: ResearchFinding[], citations: ResearchCitation[]): ResearchCalculation | null {
   if (/\b(?:no longer|do not have|don't have|cancelled|canceled|stopped using)\b/i.test(inputs.question)) return null;
-  if (queries.length !== 2 || !/\b(add|adding|replace|replacing|switch|switching)\b/i.test(inputs.question)) return null;
+  const mode = explicitCostIntent(inputs.question);
+  if (queries.length !== 2 || !mode) return null;
   const set = collectCostEvidence(inputs, history);
   if (set.overflow) return null;
   const personal = queries.flatMap(q => {
@@ -77,7 +79,6 @@ function calculation(live: boolean, inputs: Inputs, history: ReturnType<typeof c
   const quantity = evidence?.quantity;
   if (!quantity || quantity.unit !== 'USD' || quantity.period !== 'year' || (!live && quantity.scope !== 'before taxes') || !/^\d{1,6}(?:\.\d{1,2})?$/.test(quantity.value)) return null;
   const candidate = PUBLIC_SUBJECTS.find(s => s.id === candidateQuery.subjectId)!.label;
-  const mode = /\b(replace|replacing|switch|switching)\b/i.test(inputs.question) ? 'replace' : 'add';
   const ownership = set.mentions.find(m => m.source !== 'pasted' && contains(m.quote, baseline.name) && /\bI (?:have|own|hold)\b|\bmy (?:current|existing)\b/i.test(m.quote))?.quote;
   if (!ownership) return null;
   const quotes = [baseline.fact.quote, `${candidate} costs $${quantity.value} a year.`];

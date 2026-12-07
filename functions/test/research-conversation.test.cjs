@@ -143,3 +143,17 @@ test('real deadline aborts an unresponsive provider once and preserves the reser
   assert.equal(r.state, 'unavailable'); assert.equal(r.failure, 'deadline'); assert.equal(received.aborted, true);
   assert.equal(r.quotaReserved, true); assert.equal(calls.synthesize.length, 0);
 });
+
+// Controlled fixture amounts, not current membership offers or live model evaluation.
+test('explicit addition does not become replacement when replacement is negated', async () => {
+  const s=setup(), data={...request(),question:'Should I add SELECT, not replace FoundersCard Elite?'};
+  const r=await R.researchConversation(await consent(data,s.deps),s.deps);
+  assert.equal(r.state,'ok'); assert.equal(r.calculation?.mode,'add');
+  assert.match(r.calculation.statements.join(' '),/\$300 a year on top/);
+  assert.match(r.calculation.statements.join(' '),/\$595/);
+});
+test('ambiguous add or replace request withholds arithmetic', async () => {
+  const s=setup(), data={...request(),question:'Should I add SELECT or replace FoundersCard Elite?'};
+  const r=await R.researchConversation(await consent(data,s.deps),s.deps);
+  assert.equal(r.state,'ok'); assert.equal(r.calculation,null);
+});
