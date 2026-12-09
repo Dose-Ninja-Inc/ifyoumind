@@ -1,0 +1,241 @@
+{
+  "evaluation": "Controlled Live Research Evaluation 2",
+  "source": "b8946b150648eeb9a410a23e51f2887a50b5f109",
+  "authorization": "Founder authorized one live evaluation; accepts documented billing-bound limitation.",
+  "limits": {
+    "providerRequests": 3,
+    "searchEnabledRequests": 1,
+    "synthesisRequests": 2,
+    "webSearchCalls": 1,
+    "reservedMicroUsd": 252500,
+    "automaticRetries": 0
+  },
+  "startedAt": "2026-12-03T22:42:10.936Z",
+  "status": "stopped",
+  "preflight": {
+    "sourcePinned": true,
+    "verifiedMatchingEnrolledFounder": true,
+    "unchangedLeastPrivilegeRuntime": true,
+    "existingFirebaseCliCredentialPattern": true,
+    "namedDatabase": "ai-assistant",
+    "sameClientAsReservationWriter": true,
+    "headroomForEntireEvaluation": true,
+    "projectedReservationMicroUsd": 252500,
+    "configurationChanges": 0
+  },
+  "reservations": [
+    {
+      "turn": 1,
+      "kind": "research",
+      "reservedMicroUsd": 250000,
+      "state": "reserved",
+      "actionId": "7df9f175-b3d5-4e2b-96f8-ca49106c7dfb"
+    }
+  ],
+  "providerAttempts": [
+    {
+      "turn": 1,
+      "kind": "search",
+      "requestedModel": "gpt-6-luna",
+      "status": "response_received",
+      "startedAt": "2026-12-03T22:42:16.354Z",
+      "httpStatus": 200,
+      "latencyMs": 7073.666,
+      "inputTokens": 13145,
+      "outputTokens": 669,
+      "billableSearchCalls": 1,
+      "estimatedStandardMicroUsd": 11649,
+      "conservativeMicroUsd": 11978,
+      "requestId": "req_985abcfba1c94d7c87e9e5c2115e5270",
+      "returnedModel": "gpt-6-luna",
+      "providerStatus": "completed",
+      "visibleProviderOutput": [
+        {
+          "id": "ws_0ae0140cfccfe7e8016b11f04a4f0487d0bf4fa33a66e34857",
+          "type": "web_search_call",
+          "status": "completed",
+          "action": {
+            "type": "search",
+            "queries": [
+              "site:founderscard.com FoundersCard Elite annual membership fee benefits",
+              "site:meetselect.com SELECT membership annual fee benefits"
+            ],
+            "query": "site:founderscard.com FoundersCard Elite annual membership fee benefits",
+            "sources": [
+              {
+                "type": "url",
+                "url": "https://founderscard.com/tos"
+              },
+              {
+                "type": "url",
+                "url": "https://founderscard.com/apply?code=FC24ELITE"
+              },
+              {
+                "type": "url",
+                "url": "https://www.meetselect.com/faq"
+              },
+              {
+                "type": "url",
+                "url": "https://www.meetselect.com/faq/63"
+              },
+              {
+                "type": "url",
+                "url": "https://founderscard.com/guest_faq"
+              },
+              {
+                "type": "url",
+                "url": "https://founderscard.com/articles/Startuppack"
+              },
+              {
+                "type": "url",
+                "url": "https://founderscard.com/apply?_hsmi=222269328&code=fcelite2022"
+              },
+              {
+                "type": "url",
+                "url": "https://founderscard.com/"
+              },
+              {
+                "type": "url",
+                "url": "https://www.meetselect.com/faq/10093"
+              },
+              {
+                "type": "url",
+                "url": "https://founderscard.com/?trk=public_post_reshare-text"
+              },
+              {
+                "type": "url",
+                "url": "https://founderscard.com/articles/FCvsCreditCards"
+              },
+              {
+                "type": "url",
+                "url": "https://www.meetselect.com/faq/78"
+              }
+            ]
+          }
+        },
+        {
+          "id": "msg_0ae0140cfccfe7e8016b11f04ccc7887d0b06da2fd8bfe8ccb",
+          "type": "message",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "annotations": [],
+              "logprobs": [],
+              "text": "{\"claims\":[{\"sourceUrl\":\"https://founderscard.com/apply?code=FC24ELITE\",\"excerpt\":\"Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually), and a receive a complimentary All Access Elite companion Membership.\",\"subjectId\":\"founderscard-elite\",\"kind\":\"terms\",\"key\":\"introductory_and_renewal_pricing\",\"quantity\":null},{\"sourceUrl\":\"https://founderscard.com/apply?code=FC24ELITE\",\"excerpt\":\"renewing at $995 annually\",\"subjectId\":\"founderscard-elite\",\"kind\":\"annual_price\",\"key\":\"annual_price\",\"quantity\":{\"value\":\"995\",\"unit\":\"USD\",\"period\":\"year\",\"scope\":\"All Access Elite renewal rate\"}},{\"sourceUrl\":\"https://meetselect.com/faq\",\"excerpt\":\"Select Membership is currently $795/year.\",\"subjectId\":\"select-membership\",\"kind\":\"annual_price\",\"key\":\"annual_price\",\"quantity\":{\"value\":\"795\",\"unit\":\"USD\",\"period\":\"year\",\"scope\":\"Select Membership\"}},{\"sourceUrl\":\"https://founderscard.com/\",\"excerpt\":\"Access elite status, corporate-negotiated rates and preferred privileges that give you an advantage wherever business takes you.\",\"subjectId\":\"founderscard-elite\",\"kind\":\"benefit\",\"key\":\"travel_status_and_preferred_rates\",\"quantity\":null},{\"sourceUrl\":\"https://www.meetselect.com/faq/63\",\"excerpt\":\"Select's one-of-kind, world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.\",\"subjectId\":\"select-membership\",\"kind\":\"benefit\",\"key\":\"hotel_rates_and_perks\",\"quantity\":null},{\"sourceUrl\":\"https://www.meetselect.com/faq/63\",\"excerpt\":\"Members receive priority access, 15 - 40% off the full bill, complimentary cocktails or small plates for their party at hundreds of the country’s premier restaurants.\",\"subjectId\":\"select-membership\",\"kind\":\"benefit\",\"key\":\"dining_discounts_and_perks\",\"quantity\":null}]}"
+            }
+          ],
+          "phase": "final_answer",
+          "role": "assistant"
+        }
+      ],
+      "reasoningTokens": 198
+    }
+  ],
+  "sources": [],
+  "turns": [
+    {
+      "number": 1,
+      "user": {
+        "question": "Is SELECT worth adding if I already have FoundersCard Elite?",
+        "context": "I have FoundersCard Elite at a locked-in rate of $595 a year. I travel occasionally and care about benefits I will actually use. Do not assume a SELECT price or benefit.",
+        "pasted": ""
+      },
+      "startedAt": "2026-12-03T22:42:15.638Z",
+      "result": {
+        "state": "unavailable",
+        "simulation": false,
+        "notice": "Research citations are matched to retrieved source excerpts, not independently confirmed as true or applicable. Check dates, exclusions and eligibility.",
+        "citations": [],
+        "findings": [],
+        "answerEvidenceRefs": [],
+        "assumptions": [],
+        "uncertainties": [],
+        "verifiedLiveFacts": [],
+        "calculation": null,
+        "quotaReserved": true,
+        "reservationState": "reserved",
+        "modeledMicroUsd": 11978,
+        "actualProviderRequests": 1,
+        "reusedEvidence": false,
+        "reservationMicroUsd": 250000,
+        "usage": {
+          "inputTokens": 13145,
+          "outputTokens": 669,
+          "searchCalls": 1
+        },
+        "providerAccounting": [
+          {
+            "phase": "retrieval",
+            "responseReceived": true,
+            "inputTokens": 13145,
+            "outputTokens": 669,
+            "searchCalls": 1,
+            "rejectedClaims": []
+          }
+        ],
+        "usageComplete": true,
+        "failure": "reservation_or_provider_failure"
+      },
+      "consentPreview": {
+        "state": "consent_required",
+        "simulation": false,
+        "notice": "Research citations are matched to retrieved source excerpts, not independently confirmed as true or applicable. Check dates, exclusions and eligibility.",
+        "citations": [],
+        "findings": [],
+        "answerEvidenceRefs": [],
+        "assumptions": [],
+        "uncertainties": [],
+        "verifiedLiveFacts": [],
+        "calculation": null,
+        "quotaReserved": false,
+        "reservationState": "not_requested",
+        "modeledMicroUsd": 0,
+        "actualProviderRequests": 0,
+        "reusedEvidence": false,
+        "reservationMicroUsd": 0,
+        "usage": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "searchCalls": 0
+        },
+        "consentPreview": {
+          "consent": "decision-research-v1",
+          "queries": [
+            {
+              "subjectId": "founderscard-elite",
+              "query": "FoundersCard Elite US official annual membership fee terms benefits",
+              "domains": [
+                "founderscard.com"
+              ]
+            },
+            {
+              "subjectId": "select-membership",
+              "query": "SELECT membership US official annual membership fee terms benefits",
+              "domains": [
+                "meetselect.com"
+              ]
+            }
+          ],
+          "reservationMicroUsd": 250000
+        }
+      },
+      "latencyMs": 7639.014332999999
+    }
+  ],
+  "actualInvoiceCharge": "unverified",
+  "stopReason": "conversation_reservation_or_provider_failure",
+  "sourceArchiveSha256": "c9b97ada9410c281e416eb92a7c29992fb7262ae6b5277b2924a31c55b0de128",
+  "compilation": "frozen source compiled; existing successful verification reused",
+  "failedStage": "evaluation",
+  "finishedAt": "2026-12-03T22:42:23.433Z",
+  "summary": {
+    "providerRequests": 1,
+    "reservedMicroUsd": 250000,
+    "unknownReservations": 0,
+    "unknownProviderUsage": 0,
+    "confirmedBillableSearchCalls": 1,
+    "estimatedStandardMicroUsd": 11649,
+    "conservativeAccountedMicroUsd": 11978
+  }
+}

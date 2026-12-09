@@ -2,6 +2,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { test, expect, expectNoHorizontalScroll, signInThroughUi } from '../support/test.mjs';
 import { FIXTURES, callable } from '../support/fixtures.mjs';
 
+// Drain intercepted requests before Playwright closes the page. Errors still fail; none are ignored.
+test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'wait' }); });
+
 for (const [offer, plan, allowance] of [['starter', 'Starter', 1], ['plus', 'Plus', 3]]) {
   test(`${plan} checkout, payment confirmation, report credit and cancellation`, async ({ page, fixtures }) => {
     const user = await fixtures(FIXTURES.FREE_WITH_DECISION, { decisions: 1 });

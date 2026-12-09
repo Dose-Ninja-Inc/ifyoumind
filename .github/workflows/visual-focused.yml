@@ -1,0 +1,41 @@
+name: Focused homepage capture and consent diagnostic
+# Investigation only. Existing QA/release workflows and baseline gates remain unchanged.
+on:
+  push:
+    branches: [fix/master-visual-baseline]
+    paths:
+      - '.github/workflows/visual-focused.yml'
+      - 'e2e/diagnostics/homepage-consent.mjs'
+      - 'src/styles.scss'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Refuse cloud credentials
+        run: test -z "$GOOGLE_APPLICATION_CREDENTIALS"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build only the local demo frontend
+        run: npx ng build --configuration local --output-path dist/ifyoumind-local && node scripts/build-seo.js dist/ifyoumind-local/browser
+      - name: Targeted capture and mobile consent checks only
+        shell: bash
+        run: |
+          node e2e/support/static-server.mjs 4325 > /tmp/focused-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for i in {1..30}; do curl -sf http://127.0.0.1:4325/ >/dev/null && break; sleep 1; done
+          node e2e/diagnostics/homepage-consent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: focused-homepage-consent
+          path: test-results/homepage-consent/
+          retention-days: 7

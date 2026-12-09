@@ -1,0 +1,3 @@
+# Hosting-only release isolation decision
+
+Founder authorized independent qualification and proceeding toward Hosting-only release. December 2, 2026. Evidence run 47043546064: unchanged master 7dc77b6f strict diagnostic 2 pass / 2 fail (read-abort and aggregate-abort, code 3 invalid or closed transaction); same failures at PR164 7def134c. Candidate commerce 82 pass / 0 fail / 0 skip. Source isolation job passed for both PRs. PR164 browser 291 pass / 0 fail / 1 existing skip. This does not fix or waive the strict diagnostic; no backend release authorized. Combined candidate preserves PR164 approved snapshots until footer-only differences are reviewed. No merge or deployment until candidate verification and release decision are recorded. Existing CI gates unchanged.

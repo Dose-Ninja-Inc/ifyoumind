@@ -1,0 +1,182 @@
+{
+  "milestone": "2D evidence reconciliation",
+  "qualifiedAt": "2026-12-09T02:10:47.642Z",
+  "source": "0b351ed3d8d57c071c4242b774fd726d89cc4a71",
+  "networkRequests": 0,
+  "paidAIRequests": 0,
+  "productionAccess": false,
+  "implementationChanges": false,
+  "inputs": {
+    "ledger": {
+      "file": "$LOCAL_SAVED_DOCUMENTS/ledger.json",
+      "sha256": "cfa3525a835c91d41a24c9e030d28a4d76759e49edaa66c644dcad603e811d31"
+    },
+    "originalCaptures": [
+      {
+        "file": "$REPOSITORY/docs/agents/checkpoints/research-2c/LIVE_EVALUATION_1.json",
+        "sha256": "3136bdc4c0f24e1190b84b362275cb296ab953c7404cae43f323a439e104c315"
+      },
+      {
+        "file": "$REPOSITORY/docs/agents/checkpoints/research-2c/LIVE_EVALUATION_2.json",
+        "sha256": "a91e6f3d9f3b6c29832bbd49877700eb85e28ee3f502d71acdace4da6a8dd6e2"
+      }
+    ],
+    "pureValidatorSourceSha256": {
+      "research-contract": "49822fdc2140a00b60d20d1b2b1684b25ed80dbf2632dabc883cc57a67014065",
+      "research-citations": "fcdd9acf02d551b1c5177dc34c48423277459259aa5043d10e79c6b32dd45015"
+    },
+    "documents": [
+      {
+        "url": "https://founderscard.com/apply?code=FC24ELITE",
+        "file": "$LOCAL_SAVED_DOCUMENTS/9904cf37902c3f597140c183ea1fe2a1b0b73660e395f1b217b56e1d793058cc.txt",
+        "textSha256": "f8d29dff2d88ec58a2a1e91ae8aecb8de9e728a686f7e0006a54c0fd60962a52",
+        "bytes": [
+          64841
+        ],
+        "textChars": 1584
+      },
+      {
+        "url": "https://www.meetselect.com/faq",
+        "file": "$LOCAL_SAVED_DOCUMENTS/5845d39a42b9033e6bae53d8871aa20e99f8326858efc6de3a7beb1cff9688b7.txt",
+        "textSha256": "44e9c1f6fd3083ade3987b9abd36d4827fcc26563134e023cfb614599f83a1e5",
+        "bytes": [
+          197641
+        ],
+        "textChars": 9658
+      },
+      {
+        "url": "https://www.meetselect.com/faq/63",
+        "file": "$LOCAL_SAVED_DOCUMENTS/0ea601828323a53522a1bcd38fb2f25b66ee4c4c654cb497cee88e15443eaf1a.txt",
+        "textSha256": "9981dde0713520835b62aa67399bb6cbee20931cff8767cfa5dcc57b5e97a932",
+        "bytes": [
+          200566
+        ],
+        "textChars": 4152
+      },
+      {
+        "url": "https://founderscard.com/",
+        "file": "$LOCAL_SAVED_DOCUMENTS/8a455e10b48348d7abcec5ced21167d56de0072cdeec3a69a1008de93d2a1d02.txt",
+        "textSha256": "869482a157ddc683981ea9d8edf0eb429ef872c4285cb80d70d55b7a0315d303",
+        "bytes": [
+          203125
+        ],
+        "textChars": 16134
+      }
+    ]
+  },
+  "mismatches": [
+    {
+      "evaluation": 1,
+      "claimIndex": 3,
+      "originalExcerpt": "\u201cSelect Membership is currently $795/year.\u201d",
+      "originalStatus": "rejected_excerpt_mismatch",
+      "sourceUrl": "https://www.meetselect.com/faq",
+      "diagnosis": "Captured $795 price is unsupported by saved document; saved document states $895. Historical cause of difference is not established.",
+      "originalClaimRemainsRejected": true
+    },
+    {
+      "evaluation": 2,
+      "claimIndex": 2,
+      "originalExcerpt": "Select Membership is currently $795/year.",
+      "originalStatus": "rejected_excerpt_mismatch",
+      "sourceUrl": "https://www.meetselect.com/faq",
+      "diagnosis": "Captured $795 price is unsupported by saved document; saved document states $895. Historical cause of difference is not established.",
+      "originalClaimRemainsRejected": true
+    },
+    {
+      "evaluation": 2,
+      "claimIndex": 4,
+      "originalExcerpt": "Select's one-of-kind, world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.",
+      "originalStatus": "rejected_excerpt_mismatch",
+      "sourceUrl": "https://www.meetselect.com/faq/63",
+      "diagnosis": "HTML entity representation differs: frozen extractor retains &#x27; instead of apostrophe. Exact validator correctly rejects the original.",
+      "originalClaimRemainsRejected": true
+    }
+  ],
+  "supportingExcerpts": [
+    {
+      "url": "https://www.meetselect.com/faq",
+      "kind": "annual_price",
+      "excerpt": "Select Membership is currently $895/year.",
+      "quantity": {
+        "value": "895",
+        "unit": "USD",
+        "period": "year",
+        "scope": "Select Membership is currently $895/year."
+      },
+      "offset": 2304,
+      "length": 41,
+      "documentTextSha256": "44e9c1f6fd3083ade3987b9abd36d4827fcc26563134e023cfb614599f83a1e5",
+      "status": "new_independently_selected_exact_excerpt_not_original_provider_output",
+      "retrievedAt": "2026-12-09T00:22:59.578Z",
+      "publicationDate": null
+    },
+    {
+      "url": "https://www.meetselect.com/faq/63",
+      "kind": "annual_price",
+      "excerpt": "Select Membership is currently $895/year.",
+      "quantity": {
+        "value": "895",
+        "unit": "USD",
+        "period": "year",
+        "scope": "Select Membership is currently $895/year."
+      },
+      "offset": 93,
+      "length": 41,
+      "documentTextSha256": "9981dde0713520835b62aa67399bb6cbee20931cff8767cfa5dcc57b5e97a932",
+      "status": "new_independently_selected_exact_excerpt_not_original_provider_output",
+      "retrievedAt": "2026-12-09T00:22:59.578Z",
+      "publicationDate": null
+    },
+    {
+      "url": "https://www.meetselect.com/faq",
+      "kind": "supporting_terms",
+      "excerpt": "If accepted, your credit card will be used to pay the $895 USD annual Membership fee.",
+      "quantity": null,
+      "offset": 1955,
+      "length": 85,
+      "documentTextSha256": "44e9c1f6fd3083ade3987b9abd36d4827fcc26563134e023cfb614599f83a1e5",
+      "status": "new_independently_selected_exact_excerpt_not_original_provider_output",
+      "retrievedAt": "2026-12-09T00:22:59.578Z",
+      "publicationDate": null
+    },
+    {
+      "url": "https://www.meetselect.com/faq/63",
+      "kind": "supporting_terms",
+      "excerpt": "world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.",
+      "quantity": null,
+      "offset": 672,
+      "length": 302,
+      "documentTextSha256": "9981dde0713520835b62aa67399bb6cbee20931cff8767cfa5dcc57b5e97a932",
+      "status": "new_independently_selected_exact_excerpt_not_original_provider_output",
+      "retrievedAt": "2026-12-09T00:22:59.578Z",
+      "publicationDate": null
+    }
+  ],
+  "pricing": {
+    "value": "895",
+    "currency": "USD",
+    "period": "year",
+    "status": "exact_source_supported_as_of_saved_retrieval",
+    "corroboration": "Two pages from the same publisher, not two independent publishers.",
+    "taxFeesEligibilityAndFutureRenewal": "Not established by the selected price excerpts."
+  },
+  "personalRate": {
+    "value": "595",
+    "currency": "USD",
+    "period": "year",
+    "origin": "founder supplied locked annual rate",
+    "independentlyVerified": false,
+    "overriddenByPublicPrice": false
+  },
+  "limitations": [
+    "Original $795 claims remain rejected; source history was not retrieved, so stale versus fabricated origin is unknown.",
+    "Hotel benefit is a publisher claim, not independently proven savings or incremental value beyond FoundersCard.",
+    "No decoder change, fuzzy matching, new retrieval, synthesis, recommendation or paid evaluation.",
+    "Exact excerpts establish saved-document support, not present-day availability or personal eligibility."
+  ],
+  "status": "PASS offline reconciliation: saved SELECT price supported; original mismatches remain rejected.",
+  "checkpointNote": "Sanitized preserved receipt. Full document bodies remain local; repository replay uses separately selected qualified excerpts, not a new retrieval or original provider response.",
+  "originalOfflineScriptSha256": "a8f69a11cd4070333609a45aa1895353ab7c7177c0d4a5360b8025aaba908e31",
+  "repositoryReplay": "node scripts/assist-evaluation/personalized-decision-offline.cjs"
+}

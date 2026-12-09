@@ -1,0 +1,364 @@
+{
+  "source": "0b351ed3d8d57c071c4242b774fd726d89cc4a71",
+  "evidenceAsOf": "2026-12-09T00:22:59.578Z",
+  "executedAt": "2026-12-09T02:14:43.889Z",
+  "status": "PASS offline contract checks only; recommendation text is scripted",
+  "cases": [
+    {
+      "name": "replace",
+      "user": "I have FoundersCard Elite at a locked-in rate of $595 a year. Would it make sense to replace FoundersCard Elite with SELECT?",
+      "history": [],
+      "answer": [
+        "I would keep your existing membership unless concrete benefits you would actually use justify the higher recurring cost and losing your locked rate.",
+        "The sources suggest travel-category overlap; they do not establish identical hotel availability, rates, eligibility or benefits. Overlap is not additional value.",
+        "Published benefit claims do not establish realized savings. No verified dining or business-spending benefit in this evidence establishes incremental value or a break-even usage count.",
+        "From your quote and retrieved evidence: Your stated FoundersCard Elite rate is $595 a year. The published price does not replace your personal rate. Replacing FoundersCard Elite with SELECT membership would cost about $300 a year more.",
+        "Research citations are matched to retrieved source excerpts, not independently confirmed as true or applicable. Check dates, exclusions and eligibility."
+      ],
+      "question": "Which planned booking or purchase could you compare under both memberships?",
+      "uncertainties": [
+        "Tax, fees, cancellation and personal eligibility are not verified.",
+        "Exact benefit overlap and usable incremental savings remain unknown.",
+        "Saved source evidence may no longer reflect available offers.",
+        "founderscard-elite: annual_price unavailable.",
+        "select-membership: terms unavailable.",
+        "Your stated locked rate remains available while you retain your membership."
+      ],
+      "calculation": {
+        "mode": "replace",
+        "baseline": "FoundersCard Elite",
+        "candidate": "SELECT membership",
+        "statements": [
+          "Your stated FoundersCard Elite rate is $595 a year. The published price does not replace your personal rate.",
+          "Replacing FoundersCard Elite with SELECT membership would cost about $300 a year more."
+        ],
+        "evidenceIds": [
+          "research_ce025374da99fc069077"
+        ],
+        "personalReference": "cost_f93212341316bca40870",
+        "basis": "user_quote_and_retrieved_source",
+        "assumptions": [
+          "Uses the quoted recurring fee as stated; unspecified taxes, fees and eligibility are not assumed.",
+          "Your existing rate is user-supplied, not independently verified.",
+          "Benefits are not cash savings; no invented redemption value."
+        ]
+      },
+      "citations": [
+        {
+          "id": "research_875cd877a497705e430c",
+          "subjectId": "founderscard-elite",
+          "url": "https://founderscard.com/",
+          "title": "founderscard.com",
+          "excerpt": "Status, upgrades and preferred access for wherever business takes you.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "founderscard.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        },
+        {
+          "id": "research_2e8d86a9f6f95d677fa9",
+          "subjectId": "founderscard-elite",
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "title": "founderscard.com",
+          "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "founderscard.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        },
+        {
+          "id": "research_ce025374da99fc069077",
+          "subjectId": "select-membership",
+          "url": "https://www.meetselect.com/faq",
+          "title": "www.meetselect.com",
+          "excerpt": "Select Membership is currently $895/year.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "www.meetselect.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": {
+            "value": "895",
+            "unit": "USD",
+            "period": "year",
+            "scope": "Select Membership is currently $895/year."
+          }
+        },
+        {
+          "id": "research_ab81b97ffe82a000dd49",
+          "subjectId": "select-membership",
+          "url": "https://www.meetselect.com/faq/63",
+          "title": "www.meetselect.com",
+          "excerpt": "world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "www.meetselect.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        }
+      ],
+      "evidenceReuse": false
+    },
+    {
+      "name": "both",
+      "user": "I have FoundersCard Elite at a locked-in rate of $595 a year. Would adding SELECT while keeping FoundersCard Elite be worthwhile?",
+      "history": [],
+      "answer": [
+        "I would hold off on adding another membership until distinct usable benefits justify the entire extra fee.",
+        "The sources suggest travel-category overlap; they do not establish identical hotel availability, rates, eligibility or benefits. Overlap is not additional value.",
+        "Published benefit claims do not establish realized savings. No verified dining or business-spending benefit in this evidence establishes incremental value or a break-even usage count.",
+        "From your quote and retrieved evidence: Your stated FoundersCard Elite rate is $595 a year. The published price does not replace your personal rate. Adding SELECT membership would cost about $895 a year on top of FoundersCard Elite. It’s worth it if what SELECT membership adds is worth that to you. Replacing FoundersCard Elite with SELECT membership instead would cost about $300 a year more.",
+        "Research citations are matched to retrieved source excerpts, not independently confirmed as true or applicable. Check dates, exclusions and eligibility."
+      ],
+      "question": "Which planned booking or purchase could you compare under both memberships?",
+      "uncertainties": [
+        "Tax, fees, cancellation and personal eligibility are not verified.",
+        "Exact benefit overlap and usable incremental savings remain unknown.",
+        "Saved source evidence may no longer reflect available offers.",
+        "founderscard-elite: annual_price unavailable.",
+        "select-membership: terms unavailable.",
+        "Your stated locked rate remains available while you retain your membership."
+      ],
+      "calculation": {
+        "mode": "add",
+        "baseline": "FoundersCard Elite",
+        "candidate": "SELECT membership",
+        "statements": [
+          "Your stated FoundersCard Elite rate is $595 a year. The published price does not replace your personal rate.",
+          "Adding SELECT membership would cost about $895 a year on top of FoundersCard Elite. It’s worth it if what SELECT membership adds is worth that to you.",
+          "Replacing FoundersCard Elite with SELECT membership instead would cost about $300 a year more."
+        ],
+        "evidenceIds": [
+          "research_ce025374da99fc069077"
+        ],
+        "personalReference": "cost_044a578d6a27810358fc",
+        "basis": "user_quote_and_retrieved_source",
+        "assumptions": [
+          "Uses the quoted recurring fee as stated; unspecified taxes, fees and eligibility are not assumed.",
+          "Your existing rate is user-supplied, not independently verified.",
+          "Benefits are not cash savings; no invented redemption value."
+        ]
+      },
+      "citations": [
+        {
+          "id": "research_875cd877a497705e430c",
+          "subjectId": "founderscard-elite",
+          "url": "https://founderscard.com/",
+          "title": "founderscard.com",
+          "excerpt": "Status, upgrades and preferred access for wherever business takes you.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "founderscard.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        },
+        {
+          "id": "research_2e8d86a9f6f95d677fa9",
+          "subjectId": "founderscard-elite",
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "title": "founderscard.com",
+          "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "founderscard.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        },
+        {
+          "id": "research_ce025374da99fc069077",
+          "subjectId": "select-membership",
+          "url": "https://www.meetselect.com/faq",
+          "title": "www.meetselect.com",
+          "excerpt": "Select Membership is currently $895/year.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "www.meetselect.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": {
+            "value": "895",
+            "unit": "USD",
+            "period": "year",
+            "scope": "Select Membership is currently $895/year."
+          }
+        },
+        {
+          "id": "research_ab81b97ffe82a000dd49",
+          "subjectId": "select-membership",
+          "url": "https://www.meetselect.com/faq/63",
+          "title": "www.meetselect.com",
+          "excerpt": "world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "www.meetselect.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        }
+      ],
+      "evidenceReuse": false
+    },
+    {
+      "name": "changed-habits",
+      "user": "Actually I travel frequently, dine out often and make regular business purchases. Is adding SELECT now worthwhile?",
+      "history": [
+        {
+          "question": "I have FoundersCard Elite at a locked-in rate of $595 a year. Would adding SELECT while keeping FoundersCard Elite be worthwhile?",
+          "understood": "You already hold a membership on a personal locked rate."
+        }
+      ],
+      "answer": [
+        "With regular travel, dining and business purchases, I would now investigate specific incremental benefits against trips and purchases you already plan. This does not yet justify buying another membership.",
+        "The sources suggest travel-category overlap; they do not establish identical hotel availability, rates, eligibility or benefits. Overlap is not additional value.",
+        "Published benefit claims do not establish realized savings. No verified dining or business-spending benefit in this evidence establishes incremental value or a break-even usage count.",
+        "From your quote and retrieved evidence: Your stated FoundersCard Elite rate is $595 a year. The published price does not replace your personal rate. Adding SELECT membership would cost about $895 a year on top of FoundersCard Elite. It’s worth it if what SELECT membership adds is worth that to you. Replacing FoundersCard Elite with SELECT membership instead would cost about $300 a year more.",
+        "Research citations are matched to retrieved source excerpts, not independently confirmed as true or applicable. Check dates, exclusions and eligibility."
+      ],
+      "question": "Which planned booking or purchase could you compare under both memberships?",
+      "uncertainties": [
+        "Tax, fees, cancellation and personal eligibility are not verified.",
+        "Exact benefit overlap and usable incremental savings remain unknown.",
+        "Saved source evidence may no longer reflect available offers.",
+        "founderscard-elite: annual_price unavailable.",
+        "select-membership: terms unavailable.",
+        "Your stated locked rate remains available while you retain your membership."
+      ],
+      "calculation": {
+        "mode": "add",
+        "baseline": "FoundersCard Elite",
+        "candidate": "SELECT membership",
+        "statements": [
+          "Your stated FoundersCard Elite rate is $595 a year. The published price does not replace your personal rate.",
+          "Adding SELECT membership would cost about $895 a year on top of FoundersCard Elite. It’s worth it if what SELECT membership adds is worth that to you.",
+          "Replacing FoundersCard Elite with SELECT membership instead would cost about $300 a year more."
+        ],
+        "evidenceIds": [
+          "research_ce025374da99fc069077"
+        ],
+        "personalReference": "cost_044a578d6a27810358fc",
+        "basis": "user_quote_and_retrieved_source",
+        "assumptions": [
+          "Uses the quoted recurring fee as stated; unspecified taxes, fees and eligibility are not assumed.",
+          "Your existing rate is user-supplied, not independently verified.",
+          "Benefits are not cash savings; no invented redemption value."
+        ]
+      },
+      "citations": [
+        {
+          "id": "research_875cd877a497705e430c",
+          "subjectId": "founderscard-elite",
+          "url": "https://founderscard.com/",
+          "title": "founderscard.com",
+          "excerpt": "Status, upgrades and preferred access for wherever business takes you.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "founderscard.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        },
+        {
+          "id": "research_2e8d86a9f6f95d677fa9",
+          "subjectId": "founderscard-elite",
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "title": "founderscard.com",
+          "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "founderscard.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        },
+        {
+          "id": "research_ce025374da99fc069077",
+          "subjectId": "select-membership",
+          "url": "https://www.meetselect.com/faq",
+          "title": "www.meetselect.com",
+          "excerpt": "Select Membership is currently $895/year.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "www.meetselect.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": {
+            "value": "895",
+            "unit": "USD",
+            "period": "year",
+            "scope": "Select Membership is currently $895/year."
+          }
+        },
+        {
+          "id": "research_ab81b97ffe82a000dd49",
+          "subjectId": "select-membership",
+          "url": "https://www.meetselect.com/faq/63",
+          "title": "www.meetselect.com",
+          "excerpt": "world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "publisher": "www.meetselect.com",
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "verification": "source_excerpt_validated",
+          "quantity": null
+        }
+      ],
+      "evidenceReuse": true
+    }
+  ],
+  "arithmeticOracle": {
+    "retainedRateCents": 59500,
+    "selectRateCents": 89500,
+    "replacementExtraAnnualCents": 30000,
+    "holdingBothAnnualCents": 149000,
+    "additionAnnualCents": 89500,
+    "note": "Combined total is an evaluation oracle, not new application calculator output."
+  },
+  "calls": {
+    "retrieve": 2,
+    "synthesize": 3,
+    "reservations": [
+      {
+        "kind": "research",
+        "weight": 250000,
+        "simulated": true
+      },
+      {
+        "kind": "research",
+        "weight": 250000,
+        "simulated": true
+      },
+      {
+        "kind": "ordinary",
+        "weight": 2500,
+        "simulated": true
+      }
+    ]
+  },
+  "networkRequests": 0,
+  "paidAIRequests": 0,
+  "productionAccess": false,
+  "limitations": [
+    "Scripted recommendations establish no real-model judgment or benefit valuation.",
+    "Qualified excerpt fixtures preserve source hashes but are not complete documents or new retrievals.",
+    "No verified incremental savings or numeric break-even can be inferred from marketing claims."
+  ]
+}

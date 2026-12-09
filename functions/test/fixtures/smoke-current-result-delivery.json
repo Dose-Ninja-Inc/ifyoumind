@@ -1,0 +1,85 @@
+{
+  "receiptSha256": "8908355ce0db4f377baf22b42159f925ce7e89f7df05d16a5740775caa9e9cd4",
+  "frozenSource": "4520e89c8722c06bb6788ade940d8d178a85e822",
+  "originalResult": {
+    "state": "unavailable"
+  },
+  "input": {
+    "question": "Actually Fiber is $80 a month. Please update the difference.",
+    "context": "Assume equal reliability and no setup fees. These are synthetic USD quotes.",
+    "pasted": ""
+  },
+  "history": [
+    {
+      "question": "Compare Cable at $70 a month versus Fiber at $90 a month. What is the actual yearly cost difference?",
+      "understood": "You want the yearly cost difference between the two plans.",
+      "localContext": {
+        "said": [
+          "On cost, Cable is about $240 a year cheaper than Fiber."
+        ],
+        "calculation": {
+          "mode": "compare",
+          "baseline": {
+            "name": "Cable",
+            "amount": 70,
+            "per": "month",
+            "quote": "Compare Cable at $70 a month",
+            "source": "question"
+          },
+          "candidate": {
+            "name": "Fiber",
+            "amount": 90,
+            "per": "month",
+            "quote": "Fiber at $90 a month.",
+            "source": "question"
+          }
+        }
+      }
+    }
+  ],
+  "providerResponses": [
+    {
+      "status": "completed",
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 872,
+        "output_tokens": 67
+      },
+      "output": [
+        {
+          "arguments": "{\"mode\":\"compare\",\"baseline\":{\"name\":\"Cable\",\"evidence_id\":\"cost_23c937d09deafd8e630d\"},\"candidate\":{\"name\":\"Fiber\",\"evidence_id\":\"cost_d07495704517d600c278\"}}",
+          "call_id": "call_655f80c2ce134a26bfcb3a0531f17bbb",
+          "id": "fc_0b5f9dd5da17ce26016b104920f38487d0b10400bc8641a389",
+          "name": "compare_stated_costs",
+          "status": "completed",
+          "type": "function_call"
+        }
+      ]
+    },
+    {
+      "status": "completed",
+      "model": "gpt-6-luna",
+      "usage": {
+        "input_tokens": 1231,
+        "output_tokens": 56
+      },
+      "output": [
+        {
+          "content": [
+            {
+              "annotations": [],
+              "logprobs": [],
+              "text": "{\"route\":\"answer\",\"understood\":\"You’ve updated Fiber’s monthly price to $80.\",\"answer\":[\"On cost, Cable is about $120 a year cheaper than Fiber, assuming the quoted monthly prices stay the same.\"],\"question\":null}",
+              "type": "output_text"
+            }
+          ],
+          "id": "msg_0b5f9dd5da17ce26016b104921e5ac87d080c19951aae4b833",
+          "phase": "final_answer",
+          "role": "assistant",
+          "status": "completed",
+          "type": "message"
+        }
+      ]
+    }
+  ]
+}

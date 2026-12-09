@@ -1,0 +1,539 @@
+{
+  "evaluation": "Calculator reference smoke — three turns",
+  "source": "4520e89c8722c06bb6788ade940d8d178a85e822",
+  "authorization": "Separate founder authorization required for this three-turn smoke execution.",
+  "mode": "authorized_evaluation",
+  "startedAt": "2026-12-02T16:36:38.363Z",
+  "status": "stopped",
+  "limits": {
+    "modeledMicroUsd": 7500,
+    "providerRequests": 6,
+    "perTurnReservedMicroUsd": 2500
+  },
+  "providerAttempts": [
+    {
+      "journey": 1,
+      "turn": 1,
+      "requestedModel": "gpt-6-luna",
+      "startedAt": "2026-12-02T16:36:43.214Z",
+      "status": "response_received",
+      "inputTokens": 759,
+      "outputTokens": 71,
+      "estimatedMicroUsd": 112,
+      "maximumAccountedMicroUsd": 2500,
+      "httpStatus": 200,
+      "requestId": "req_fa19eeb24af04d02822d9ef8176c605c",
+      "headerLatencyMs": 2004.069958,
+      "latencyMs": 2010.1720829999995,
+      "returnedModel": "gpt-6-luna",
+      "providerStatus": "completed",
+      "reasoningTokens": 0,
+      "visibleProviderOutput": [
+        {
+          "arguments": "{\"mode\":\"compare\",\"baseline\":{\"name\":\"Cable\",\"evidence_id\":\"cost_23c937d09deafd8e630d\"},\"candidate\":{\"name\":\"Fiber\",\"evidence_id\":\"cost_b6979a52478a3420d5a3\"}}",
+          "call_id": "call_395c10a4706943a6bc09e9632f7ae01f",
+          "id": "fc_05159c4b39a60730016b10491cb33c87d08999ea67a6ecf705",
+          "name": "compare_stated_costs",
+          "status": "completed",
+          "type": "function_call"
+        }
+      ],
+      "tools": [
+        {
+          "name": "compare_stated_costs",
+          "arguments": "{\"mode\":\"compare\",\"baseline\":{\"name\":\"Cable\",\"evidence_id\":\"cost_23c937d09deafd8e630d\"},\"candidate\":{\"name\":\"Fiber\",\"evidence_id\":\"cost_b6979a52478a3420d5a3\"}}",
+          "callId": "call_395c10a4706943a6bc09e9632f7ae01f",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "journey": 1,
+      "turn": 1,
+      "requestedModel": "gpt-6-luna",
+      "startedAt": "2026-12-02T16:36:45.235Z",
+      "status": "response_received",
+      "inputTokens": 1119,
+      "outputTokens": 39,
+      "estimatedMicroUsd": 132,
+      "maximumAccountedMicroUsd": 2500,
+      "httpStatus": 200,
+      "requestId": "req_166bceb38c624023ac1165641a14da23",
+      "headerLatencyMs": 1868.3268749999997,
+      "latencyMs": 1871.8845840000013,
+      "returnedModel": "gpt-6-luna",
+      "providerStatus": "completed",
+      "reasoningTokens": 0,
+      "visibleProviderOutput": [
+        {
+          "content": [
+            {
+              "annotations": [],
+              "logprobs": [],
+              "text": "{\"route\":\"answer\",\"understood\":\"You want the yearly cost difference between the two plans.\",\"answer\":[\"{{cost:0}}\"],\"question\":null}",
+              "type": "output_text"
+            }
+          ],
+          "id": "msg_05159c4b39a60730016b10491e891087d0ab0771dab9a31124",
+          "phase": "final_answer",
+          "role": "assistant",
+          "status": "completed",
+          "type": "message"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "journey": 1,
+      "turn": 2,
+      "requestedModel": "gpt-6-luna",
+      "startedAt": "2026-12-02T16:36:47.467Z",
+      "status": "response_received",
+      "inputTokens": 872,
+      "outputTokens": 67,
+      "estimatedMicroUsd": 121,
+      "maximumAccountedMicroUsd": 2500,
+      "httpStatus": 200,
+      "requestId": "req_7683aba7096b4290adc3af029ef2f066",
+      "headerLatencyMs": 2001.0248749999992,
+      "latencyMs": 2005.1845829999984,
+      "returnedModel": "gpt-6-luna",
+      "providerStatus": "completed",
+      "reasoningTokens": 0,
+      "visibleProviderOutput": [
+        {
+          "arguments": "{\"mode\":\"compare\",\"baseline\":{\"name\":\"Cable\",\"evidence_id\":\"cost_23c937d09deafd8e630d\"},\"candidate\":{\"name\":\"Fiber\",\"evidence_id\":\"cost_d07495704517d600c278\"}}",
+          "call_id": "call_655f80c2ce134a26bfcb3a0531f17bbb",
+          "id": "fc_0b5f9dd5da17ce26016b104920f38487d0b10400bc8641a389",
+          "name": "compare_stated_costs",
+          "status": "completed",
+          "type": "function_call"
+        }
+      ],
+      "tools": [
+        {
+          "name": "compare_stated_costs",
+          "arguments": "{\"mode\":\"compare\",\"baseline\":{\"name\":\"Cable\",\"evidence_id\":\"cost_23c937d09deafd8e630d\"},\"candidate\":{\"name\":\"Fiber\",\"evidence_id\":\"cost_d07495704517d600c278\"}}",
+          "callId": "call_655f80c2ce134a26bfcb3a0531f17bbb",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "journey": 1,
+      "turn": 2,
+      "requestedModel": "gpt-6-luna",
+      "startedAt": "2026-12-02T16:36:49.475Z",
+      "status": "response_received",
+      "inputTokens": 1231,
+      "outputTokens": 56,
+      "estimatedMicroUsd": 152,
+      "maximumAccountedMicroUsd": 2500,
+      "httpStatus": 200,
+      "requestId": "req_5fab7d9f9f4245909e493501cc9d32cb",
+      "headerLatencyMs": 1016.9392090000001,
+      "latencyMs": 1019.7175829999996,
+      "returnedModel": "gpt-6-luna",
+      "providerStatus": "completed",
+      "reasoningTokens": 0,
+      "visibleProviderOutput": [
+        {
+          "content": [
+            {
+              "annotations": [],
+              "logprobs": [],
+              "text": "{\"route\":\"answer\",\"understood\":\"You’ve updated Fiber’s monthly price to $80.\",\"answer\":[\"On cost, Cable is about $120 a year cheaper than Fiber, assuming the quoted monthly prices stay the same.\"],\"question\":null}",
+              "type": "output_text"
+            }
+          ],
+          "id": "msg_0b5f9dd5da17ce26016b104921e5ac87d080c19951aae4b833",
+          "phase": "final_answer",
+          "role": "assistant",
+          "status": "completed",
+          "type": "message"
+        }
+      ],
+      "tools": []
+    }
+  ],
+  "reservations": [
+    {
+      "journey": 1,
+      "turn": 1,
+      "reservedMicroUsd": 2500,
+      "status": "reserved"
+    },
+    {
+      "journey": 1,
+      "turn": 2,
+      "reservedMicroUsd": 2500,
+      "status": "reserved"
+    }
+  ],
+  "journeys": [
+    {
+      "name": "Original recurring comparison and correction",
+      "context": "Assume equal reliability and no setup fees. These are synthetic USD quotes.",
+      "turns": [
+        {
+          "user": "Compare Cable at $70 a month versus Fiber at $90 a month. What is the actual yearly cost difference?",
+          "status": "answered",
+          "journey": 1,
+          "turn": 1,
+          "providerAttemptIndexes": [
+            0,
+            1
+          ],
+          "startedAt": "2026-12-02T16:36:42.773Z",
+          "providedEvidence": [
+            {
+              "id": "cost_23c937d09deafd8e630d",
+              "quote": "Compare Cable at $70 a month"
+            },
+            {
+              "id": "cost_b6979a52478a3420d5a3",
+              "quote": "Fiber at $90 a month."
+            }
+          ],
+          "calculatorAvailable": true,
+          "toolFeedback": {
+            "arguments": {
+              "mode": "compare",
+              "baseline": {
+                "name": "Cable",
+                "amount": 70,
+                "per": "month",
+                "quote": "Compare Cable at $70 a month",
+                "source": "question"
+              },
+              "candidate": {
+                "name": "Fiber",
+                "amount": 90,
+                "per": "month",
+                "quote": "Fiber at $90 a month.",
+                "source": "question"
+              }
+            },
+            "comparison": {
+              "options": [
+                {
+                  "id": "baseline",
+                  "name": "Cable",
+                  "quote": "Compare Cable at $70 a month",
+                  "source": "question"
+                },
+                {
+                  "id": "candidate",
+                  "name": "Fiber",
+                  "quote": "Fiber at $90 a month.",
+                  "source": "question"
+                }
+              ],
+              "current": null,
+              "table": [
+                {
+                  "criterion": {
+                    "id": "cost",
+                    "name": "Recurring cost",
+                    "kind": "cost",
+                    "better": "lower"
+                  },
+                  "cells": {
+                    "baseline": {
+                      "status": "value",
+                      "value": 70,
+                      "unit": "USD",
+                      "per": "month",
+                      "origin": "yours",
+                      "quote": "Compare Cable at $70 a month",
+                      "source": "question"
+                    },
+                    "candidate": {
+                      "status": "value",
+                      "value": 90,
+                      "unit": "USD",
+                      "per": "month",
+                      "origin": "yours",
+                      "quote": "Fiber at $90 a month.",
+                      "source": "question"
+                    }
+                  }
+                }
+              ],
+              "conclusion": [
+                "On cost, Cable is about $240 a year cheaper than Fiber."
+              ]
+            },
+            "inserts": [
+              {
+                "marker": "{{cost:0}}",
+                "text": "On cost, Cable is about $240 a year cheaper than Fiber."
+              }
+            ],
+            "basis": "user_supplied_unverified"
+          },
+          "acceptedEvidenceIds": [
+            "cost_23c937d09deafd8e630d",
+            "cost_b6979a52478a3420d5a3"
+          ],
+          "latencyMs": 4340.832459,
+          "result": {
+            "state": "ok",
+            "source": "model",
+            "answer": {
+              "route": "answer",
+              "intent": "other",
+              "understood": "You want the yearly cost difference between the two plans.",
+              "answer": [
+                "On cost, Cable is about $240 a year cheaper than Fiber."
+              ],
+              "points": [],
+              "recommendation": {
+                "verdict": null,
+                "depends_on": []
+              },
+              "to_check": [],
+              "question": null,
+              "follow_ups": [],
+              "removed": 0,
+              "comparison": {
+                "options": [
+                  {
+                    "id": "baseline",
+                    "name": "Cable",
+                    "quote": "Compare Cable at $70 a month",
+                    "source": "question"
+                  },
+                  {
+                    "id": "candidate",
+                    "name": "Fiber",
+                    "quote": "Fiber at $90 a month.",
+                    "source": "question"
+                  }
+                ],
+                "current": null,
+                "table": [
+                  {
+                    "criterion": {
+                      "id": "cost",
+                      "name": "Recurring cost",
+                      "kind": "cost",
+                      "better": "lower"
+                    },
+                    "cells": {
+                      "baseline": {
+                        "status": "value",
+                        "value": 70,
+                        "unit": "USD",
+                        "per": "month",
+                        "origin": "yours",
+                        "quote": "Compare Cable at $70 a month",
+                        "source": "question"
+                      },
+                      "candidate": {
+                        "status": "value",
+                        "value": 90,
+                        "unit": "USD",
+                        "per": "month",
+                        "origin": "yours",
+                        "quote": "Fiber at $90 a month.",
+                        "source": "question"
+                      }
+                    }
+                  }
+                ],
+                "conclusion": [
+                  "On cost, Cable is about $240 a year cheaper than Fiber."
+                ]
+              },
+              "localContext": {
+                "said": [
+                  "On cost, Cable is about $240 a year cheaper than Fiber."
+                ],
+                "calculation": {
+                  "mode": "compare",
+                  "baseline": {
+                    "name": "Cable",
+                    "amount": 70,
+                    "per": "month",
+                    "quote": "Compare Cable at $70 a month",
+                    "source": "question"
+                  },
+                  "candidate": {
+                    "name": "Fiber",
+                    "amount": 90,
+                    "per": "month",
+                    "quote": "Fiber at $90 a month.",
+                    "source": "question"
+                  }
+                }
+              }
+            },
+            "usage": {
+              "inputTokens": 1878,
+              "outputTokens": 110,
+              "estimatedMicroUsd": 243,
+              "rounds": 2,
+              "toolInvocations": 1
+            }
+          },
+          "finishedAt": "2026-12-02T16:36:47.115Z",
+          "smokeValidation": {
+            "passed": true,
+            "kind": "calculator_reference",
+            "acceptedEvidenceIds": [
+              "cost_23c937d09deafd8e630d",
+              "cost_b6979a52478a3420d5a3"
+            ],
+            "expectedAnnualDifference": 240
+          }
+        },
+        {
+          "user": "Actually Fiber is $80 a month. Please update the difference.",
+          "status": "unavailable",
+          "journey": 1,
+          "turn": 2,
+          "providerAttemptIndexes": [
+            2,
+            3
+          ],
+          "startedAt": "2026-12-02T16:36:47.119Z",
+          "providedEvidence": [
+            {
+              "id": "cost_23c937d09deafd8e630d",
+              "quote": "Compare Cable at $70 a month"
+            },
+            {
+              "id": "cost_b6979a52478a3420d5a3",
+              "quote": "Fiber at $90 a month."
+            },
+            {
+              "id": "cost_d07495704517d600c278",
+              "quote": "Actually Fiber is $80 a month."
+            }
+          ],
+          "calculatorAvailable": true,
+          "toolFeedback": {
+            "arguments": {
+              "mode": "compare",
+              "baseline": {
+                "name": "Cable",
+                "amount": 70,
+                "per": "month",
+                "quote": "Compare Cable at $70 a month",
+                "source": "question"
+              },
+              "candidate": {
+                "name": "Fiber",
+                "amount": 80,
+                "per": "month",
+                "quote": "Actually Fiber is $80 a month.",
+                "source": "question"
+              }
+            },
+            "comparison": {
+              "options": [
+                {
+                  "id": "baseline",
+                  "name": "Cable",
+                  "quote": "Compare Cable at $70 a month",
+                  "source": "question"
+                },
+                {
+                  "id": "candidate",
+                  "name": "Fiber",
+                  "quote": "Actually Fiber is $80 a month.",
+                  "source": "question"
+                }
+              ],
+              "current": null,
+              "table": [
+                {
+                  "criterion": {
+                    "id": "cost",
+                    "name": "Recurring cost",
+                    "kind": "cost",
+                    "better": "lower"
+                  },
+                  "cells": {
+                    "baseline": {
+                      "status": "value",
+                      "value": 70,
+                      "unit": "USD",
+                      "per": "month",
+                      "origin": "yours",
+                      "quote": "Compare Cable at $70 a month",
+                      "source": "question"
+                    },
+                    "candidate": {
+                      "status": "value",
+                      "value": 80,
+                      "unit": "USD",
+                      "per": "month",
+                      "origin": "yours",
+                      "quote": "Actually Fiber is $80 a month.",
+                      "source": "question"
+                    }
+                  }
+                }
+              ],
+              "conclusion": [
+                "On cost, Cable is about $120 a year cheaper than Fiber."
+              ]
+            },
+            "inserts": [
+              {
+                "marker": "{{cost:0}}",
+                "text": "On cost, Cable is about $120 a year cheaper than Fiber."
+              }
+            ],
+            "basis": "user_supplied_unverified"
+          },
+          "acceptedEvidenceIds": [
+            "cost_23c937d09deafd8e630d",
+            "cost_d07495704517d600c278"
+          ],
+          "latencyMs": 3378.426625,
+          "result": {
+            "state": "unavailable"
+          },
+          "finishedAt": "2026-12-02T16:36:50.498Z"
+        }
+      ]
+    },
+    {
+      "name": "Independent qualitative membership question",
+      "context": "Assume I pay $595 a year for Elite and have a $300-a-year SELECT quote. These are synthetic prices, not verified offers. I travel occasionally and value benefits I actually use.",
+      "turns": [
+        {
+          "user": "For a hypothetical decision, is SELECT worth adding if I already have FoundersCard Elite?",
+          "status": "not_run"
+        }
+      ]
+    }
+  ],
+  "sourceArchiveSha256": "e221499d65945569bb308eb86be49a10801e512319e7f2f80ffe02f091b01d98",
+  "compilation": "frozen source compiled; verification suites reused, not rerun",
+  "preflight": {
+    "sourcePinned": true,
+    "existingVerifiedEnrolledIdentity": true,
+    "credentialMechanism": "existing Firebase CLI token; explicit GoogleAuth for named Firestore client",
+    "namedDatabase": "projects/ifyoumind-473fe/databases/ai-assistant",
+    "sameClientAsReserveAssist": true,
+    "existingNamedQuotaRead": true,
+    "headroomForNextTurn": true,
+    "headroomForAllPlannedTurns": true,
+    "projectedEvaluationTurns": 3,
+    "quotaProjectionOnly": true,
+    "quotaReservations": 0,
+    "noConfigurationChanges": true
+  },
+  "stopReason": "evaluation_stopped_unavailable",
+  "stoppedStage": "smoke_evaluation",
+  "failure": {
+    "stage": "smoke_evaluation",
+    "code": null,
+    "name": "Error"
+  },
+  "finishedAt": "2026-12-02T16:36:50.499Z"
+}
