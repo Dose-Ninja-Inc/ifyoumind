@@ -1,0 +1,67 @@
+{
+  "source": "0b351ed3d8d57c071c4242b774fd726d89cc4a71",
+  "basis": "Manually selected exact excerpts from previously retrieved, hash-verified documents. Not original provider output.",
+  "evidence": [
+    {
+      "url": "https://www.meetselect.com/faq",
+      "subjectId": "select-membership",
+      "kind": "annual_price",
+      "key": "annual_price",
+      "excerpt": "Select Membership is currently $895/year.",
+      "offset": 2304,
+      "documentTextSha256": "44e9c1f6fd3083ade3987b9abd36d4827fcc26563134e023cfb614599f83a1e5",
+      "retrievedAt": "2026-12-09T00:22:59.578Z",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "quantity": {
+        "value": "895",
+        "unit": "USD",
+        "period": "year",
+        "scope": "Select Membership is currently $895/year."
+      }
+    },
+    {
+      "url": "https://www.meetselect.com/faq/63",
+      "subjectId": "select-membership",
+      "kind": "benefit",
+      "key": "travel",
+      "excerpt": "world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.",
+      "offset": 672,
+      "documentTextSha256": "9981dde0713520835b62aa67399bb6cbee20931cff8767cfa5dcc57b5e97a932",
+      "retrievedAt": "2026-12-09T00:22:59.578Z",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "quantity": null
+    },
+    {
+      "url": "https://founderscard.com/",
+      "subjectId": "founderscard-elite",
+      "kind": "benefit",
+      "key": "travel",
+      "excerpt": "Status, upgrades and preferred access for wherever business takes you.",
+      "offset": 721,
+      "documentTextSha256": "869482a157ddc683981ea9d8edf0eb429ef872c4285cb80d70d55b7a0315d303",
+      "retrievedAt": "2026-12-09T00:22:59.578Z",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "quantity": null
+    },
+    {
+      "url": "https://founderscard.com/apply?code=FC24ELITE",
+      "subjectId": "founderscard-elite",
+      "kind": "terms",
+      "key": "promotional_terms",
+      "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)",
+      "offset": 158,
+      "documentTextSha256": "f8d29dff2d88ec58a2a1e91ae8aecb8de9e728a686f7e0006a54c0fd60962a52",
+      "retrievedAt": "2026-12-09T00:22:59.578Z",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null,
+      "quantity": null
+    }
+  ]
+}

@@ -1,0 +1,416 @@
+{
+  "qualification": "Public source retrieval only",
+  "source": "0b351ed3d8d57c071c4242b774fd726d89cc4a71",
+  "startedAt": "2026-12-09T00:22:57.871Z",
+  "finishedAt": "2026-12-09T00:22:59.578Z",
+  "executionHost": "local Mac",
+  "openAIRequests": 0,
+  "quotaReservations": 0,
+  "productionAccess": false,
+  "limits": {
+    "transferBytes": 262144,
+    "aggregateBytes": 1048576,
+    "maxDocuments": 4,
+    "textChars": 20000,
+    "redirects": 1,
+    "requestTimeoutMs": 4000
+  },
+  "summary": {
+    "retrieved": 4,
+    "unavailable": 0,
+    "blocked": 0,
+    "matchedClaims": 7
+  },
+  "publicHttpsRequests": 4,
+  "remainingTransferBytes": 382403,
+  "compiledAdapterEvidence": "Reused successful compilation and 35 offline tests for unchanged frozen source; not rerun",
+  "documents": [
+    {
+      "url": "https://founderscard.com/apply?code=FC24ELITE",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "status": 200,
+          "bytes": 64841,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "latencyMs": 578,
+      "textChars": 1584,
+      "textSha256": "f8d29dff2d88ec58a2a1e91ae8aecb8de9e728a686f7e0006a54c0fd60962a52",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null
+    },
+    {
+      "url": "https://www.meetselect.com/faq",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://www.meetselect.com/faq",
+          "status": 200,
+          "bytes": 197641,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "latencyMs": 451,
+      "textChars": 9658,
+      "textSha256": "44e9c1f6fd3083ade3987b9abd36d4827fcc26563134e023cfb614599f83a1e5",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null
+    },
+    {
+      "url": "https://www.meetselect.com/faq/63",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://www.meetselect.com/faq/63",
+          "status": 200,
+          "bytes": 200566,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "latencyMs": 402,
+      "textChars": 4152,
+      "textSha256": "9981dde0713520835b62aa67399bb6cbee20931cff8767cfa5dcc57b5e97a932",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null
+    },
+    {
+      "url": "https://founderscard.com/",
+      "status": "retrieved",
+      "hops": [
+        {
+          "url": "https://founderscard.com/",
+          "status": 200,
+          "bytes": 203125,
+          "type": "text/html; charset=utf-8",
+          "encoding": null,
+          "contentLength": null,
+          "location": null
+        }
+      ],
+      "latencyMs": 202,
+      "textChars": 16134,
+      "textSha256": "869482a157ddc683981ea9d8edf0eb429ef872c4285cb80d70d55b7a0315d303",
+      "publishedOn": null,
+      "effectiveFrom": null,
+      "effectiveUntil": null
+    }
+  ],
+  "claims": [
+    {
+      "evaluation": 1,
+      "index": 0,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "consultedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "excerpt": "\u201cApply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)\u201d",
+      "kind": "annual_price",
+      "status": "exact_match",
+      "matchedExcerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)"
+    },
+    {
+      "evaluation": 1,
+      "index": 1,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "consultedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "excerpt": "\u201crenewing at $995 annually\u201d",
+      "kind": "annual_price",
+      "status": "exact_match",
+      "matchedExcerpt": "renewing at $995 annually"
+    },
+    {
+      "evaluation": 1,
+      "index": 2,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/tos",
+      "consultedUrl": "https://founderscard.com/tos",
+      "excerpt": "\u201cEach Membership will automatically renew \u2026 at the end of the Initial Term, and at the end of each subsequent Renewal Term \u2026 unless and until your Membership is canceled.\u201d",
+      "kind": "terms",
+      "status": "not_requested_outside_four_document_scope",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 1,
+      "index": 3,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://www.meetselect.com/faq",
+      "consultedUrl": "https://www.meetselect.com/faq",
+      "excerpt": "\u201cSelect Membership is currently $795/year.\u201d",
+      "kind": "annual_price",
+      "status": "excerpt_mismatch",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 1,
+      "index": 4,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://www.meetselect.com/faq",
+      "consultedUrl": "https://www.meetselect.com/faq",
+      "excerpt": "\u201cMembers are typically grandfathered in at the rate at which they join so long as their membership remains active.\u201d",
+      "kind": "terms",
+      "status": "exact_match",
+      "matchedExcerpt": "Members are typically grandfathered in at the rate at which they join so long as their membership remains active."
+    },
+    {
+      "evaluation": 2,
+      "index": 0,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "consultedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually), and a receive a complimentary All Access Elite companion Membership.",
+      "kind": "terms",
+      "status": "exact_match",
+      "matchedExcerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually), and a receive a complimentary All Access Elite companion Membership."
+    },
+    {
+      "evaluation": 2,
+      "index": 1,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "consultedUrl": "https://founderscard.com/apply?code=FC24ELITE",
+      "excerpt": "renewing at $995 annually",
+      "kind": "annual_price",
+      "status": "exact_match",
+      "matchedExcerpt": "renewing at $995 annually"
+    },
+    {
+      "evaluation": 2,
+      "index": 2,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://meetselect.com/faq",
+      "consultedUrl": "https://www.meetselect.com/faq",
+      "excerpt": "Select Membership is currently $795/year.",
+      "kind": "annual_price",
+      "status": "excerpt_mismatch",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 2,
+      "index": 3,
+      "subjectId": "founderscard-elite",
+      "requestedUrl": "https://founderscard.com/",
+      "consultedUrl": "https://founderscard.com/",
+      "excerpt": "Access elite status, corporate-negotiated rates and preferred privileges that give you an advantage wherever business takes you.",
+      "kind": "benefit",
+      "status": "exact_match",
+      "matchedExcerpt": "Access elite status, corporate-negotiated rates and preferred privileges that give you an advantage wherever business takes you."
+    },
+    {
+      "evaluation": 2,
+      "index": 4,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://www.meetselect.com/faq/63",
+      "consultedUrl": "https://www.meetselect.com/faq/63",
+      "excerpt": "Select's one-of-kind, world-leading hotel program provides members with unpublished rates up to 60% off, VIP status, complimentary credits, complimentary breakfast, upgrades, and other amenities at over a million properties worldwide, including Four Seasons, Rosewood, Hyatt, Marriott, Hilton, Ritz Carlton, and many others.",
+      "kind": "benefit",
+      "status": "excerpt_mismatch",
+      "matchedExcerpt": null
+    },
+    {
+      "evaluation": 2,
+      "index": 5,
+      "subjectId": "select-membership",
+      "requestedUrl": "https://www.meetselect.com/faq/63",
+      "consultedUrl": "https://www.meetselect.com/faq/63",
+      "excerpt": "Members receive priority access, 15 - 40% off the full bill, complimentary cocktails or small plates for their party at hundreds of the country\u2019s premier restaurants.",
+      "kind": "benefit",
+      "status": "exact_match",
+      "matchedExcerpt": "Members receive priority access, 15 - 40% off the full bill, complimentary cocktails or small plates for their party at hundreds of the country\u2019s premier restaurants."
+    }
+  ],
+  "capturedProviderReplays": [
+    {
+      "evaluation": 1,
+      "providerMetadataReplayed": true,
+      "newProviderRequests": 0,
+      "synthesisRequests": 0,
+      "verifiedSources": [
+        {
+          "id": "source_0",
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "title": "founderscard.com",
+          "publisher": "founderscard.com",
+          "retrievedAt": "2026-12-09T00:22:59.575Z",
+          "effectiveYear": null,
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "content": "document"
+        },
+        {
+          "id": "source_1",
+          "url": "https://www.meetselect.com/faq",
+          "title": "www.meetselect.com",
+          "publisher": "www.meetselect.com",
+          "retrievedAt": "2026-12-09T00:22:59.576Z",
+          "effectiveYear": null,
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "content": "document"
+        }
+      ],
+      "verifiedClaims": [
+        {
+          "id": "claim_0",
+          "sourceId": "source_0",
+          "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually)",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": null,
+          "kind": "terms",
+          "key": "promotional_terms"
+        },
+        {
+          "id": "claim_1",
+          "sourceId": "source_0",
+          "excerpt": "renewing at $995 annually",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": {
+            "value": "995",
+            "unit": "USD",
+            "period": "year",
+            "scope": "renewing at $995 annually"
+          },
+          "kind": "annual_price",
+          "key": "annual_price"
+        },
+        {
+          "id": "claim_2",
+          "sourceId": "source_1",
+          "excerpt": "Members are typically grandfathered in at the rate at which they join so long as their membership remains active.",
+          "subjectId": "select-membership",
+          "taxYear": null,
+          "quantity": null,
+          "kind": "terms",
+          "key": "rate_continuity"
+        }
+      ],
+      "limitations": [
+        "Introductory offer text is preserved as terms, with no assumed recurring price or promotional period.",
+        "Some proposed quotations were abridged and could not be independently matched.",
+        "Some proposed quotations did not match the retrieved documents and were excluded."
+      ],
+      "selectPrice": "unverified; recurring comparison withheld"
+    },
+    {
+      "evaluation": 2,
+      "providerMetadataReplayed": true,
+      "newProviderRequests": 0,
+      "synthesisRequests": 0,
+      "verifiedSources": [
+        {
+          "id": "source_0",
+          "url": "https://founderscard.com/apply?code=FC24ELITE",
+          "title": "founderscard.com",
+          "publisher": "founderscard.com",
+          "retrievedAt": "2026-12-09T00:22:59.577Z",
+          "effectiveYear": null,
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "content": "document"
+        },
+        {
+          "id": "source_2",
+          "url": "https://founderscard.com/",
+          "title": "founderscard.com",
+          "publisher": "founderscard.com",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "effectiveYear": null,
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "content": "document"
+        },
+        {
+          "id": "source_3",
+          "url": "https://www.meetselect.com/faq/63",
+          "title": "www.meetselect.com",
+          "publisher": "www.meetselect.com",
+          "retrievedAt": "2026-12-09T00:22:59.578Z",
+          "effectiveYear": null,
+          "publishedOn": null,
+          "effectiveFrom": null,
+          "effectiveUntil": null,
+          "content": "document"
+        }
+      ],
+      "verifiedClaims": [
+        {
+          "id": "claim_0",
+          "sourceId": "source_0",
+          "excerpt": "Apply for FoundersCard All Access Elite Membership at the preferred rate of $595 (renewing at $995 annually), and a receive a complimentary All Access Elite companion Membership.",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": null,
+          "kind": "terms",
+          "key": "introductory_and_renewal_pricing"
+        },
+        {
+          "id": "claim_1",
+          "sourceId": "source_0",
+          "excerpt": "renewing at $995 annually",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": {
+            "value": "995",
+            "unit": "USD",
+            "period": "year",
+            "scope": "renewing at $995 annually"
+          },
+          "kind": "annual_price",
+          "key": "annual_price"
+        },
+        {
+          "id": "claim_2",
+          "sourceId": "source_2",
+          "excerpt": "Access elite status, corporate-negotiated rates and preferred privileges that give you an advantage wherever business takes you.",
+          "subjectId": "founderscard-elite",
+          "taxYear": null,
+          "quantity": null,
+          "kind": "benefit",
+          "key": "travel_status_and_preferred_rates"
+        },
+        {
+          "id": "claim_3",
+          "sourceId": "source_3",
+          "excerpt": "Members receive priority access, 15 - 40% off the full bill, complimentary cocktails or small plates for their party at hundreds of the country\u2019s premier restaurants.",
+          "subjectId": "select-membership",
+          "taxYear": null,
+          "quantity": null,
+          "kind": "benefit",
+          "key": "dining_discounts_and_perks"
+        }
+      ],
+      "limitations": [
+        "Some proposed quotations did not match the retrieved documents and were excluded."
+      ],
+      "selectPrice": "unverified; recurring comparison withheld"
+    }
+  ],
+  "limitations": [
+    "Exact excerpt matching confirms document support, not universal truth or offer applicability.",
+    "Only four approved URLs were requested; FoundersCard terms-of-service claim was outside scope.",
+    "No synthesis, new calculation, production activation or paid evaluation was executed.",
+    "The personal $595 locked annual rate remains user supplied; public promotional or renewal prices do not replace it."
+  ],
+  "verificationStatus": "PASS: four bounded document retrievals; PARTIAL: only individually validated claims retained.",
+  "checkpointNote": "Sanitized preserved receipt. Full document bodies remain local; repository replay uses separately selected qualified excerpts, not a new retrieval or original provider response."
+}
