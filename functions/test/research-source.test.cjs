@@ -19,7 +19,7 @@ test('mixed private DNS blocks before connection; redirects are revalidated and 
  const loop=transport([{status:302,location:'/again'},{status:302,location:'/again'}]);await assert.rejects(read(url,domains,new AbortController().signal,0,loop));assert.equal(loop.calls.length,2);
 });
 test('oversize, unsupported media, inaccessible status and pre-cancelled reads fail closed',async()=>{
- for(const fixture of [{body:'x'.repeat(65537)},{type:'application/pdf'},{status:403}])await assert.rejects(read(url,domains,new AbortController().signal,0,transport([fixture])));
+ for(const fixture of [{body:'x'.repeat(262145)},{type:'application/pdf'},{status:403}])await assert.rejects(read(url,domains,new AbortController().signal,0,transport([fixture])));
  const controller=new AbortController();controller.abort();const t=transport([]);await assert.rejects(read(url,domains,controller.signal,0,t));assert.equal(t.calls.length,0);
 });
 
@@ -27,4 +27,32 @@ test('explicit offer validity is preserved conservatively; retrieval never suppl
  const {documentText}=require('../lib/assist/research-source');
  const d=documentText('<script type="application/ld+json">{"@type":"Offer","priceValidUntil":"2025-01-01","validFrom":"2024-01-01","datePublished":"2024-01-01"}</script><p>Archived offer</p>');
  assert.equal(d.effectiveUntil,'2025-01-01');assert.equal(d.effectiveFrom,'2024-01-01');assert.equal(d.publishedOn,'2024-01-01');assert.doesNotMatch(d.text,/@type/);
+});
+
+const bodyAt=(bytes,text='Select Membership is currently $795/year.')=>{
+ const shell='<script></script><p>'+text+'</p>';
+ return '<script>'+ 'x'.repeat(bytes-Buffer.byteLength(shell))+'</script><p>'+text+'</p>';
+};
+test('legitimate script-heavy document at 256 KiB retains exact evidence; one extra byte fails',async()=>{
+ const signal=new AbortController().signal;
+ const d=await read(url,domains,signal,0,transport([{body:bodyAt(262144)}]));
+ assert.equal(d.text,'Select Membership is currently $795/year.');assert.equal(d.publishedOn,null);
+ await assert.rejects(read(url,domains,signal,0,transport([{body:bodyAt(262145)}])),/source size/);
+ await assert.rejects(read(url,domains,signal,0,transport([{body:'x'.repeat(20001)}])),/source text bounds/);
+});
+test('four documents share 1 MiB; exhausted or malformed budget blocks before DNS/connection',async()=>{
+ const signal=new AbortController().signal,budget={remainingBytes:1048576};
+ for(let i=0;i<4;i++)await read(url,domains,signal,0,transport([{body:bodyAt(262144)}]),budget);
+ assert.equal(budget.remainingBytes,0);
+ for(const remainingBytes of [0,-1,NaN,Infinity,1048577]){
+  const t=transport([]);await assert.rejects(read(url,domains,signal,0,t,{remainingBytes}));assert.equal(t.calls.length,0);
+ }
+});
+test('redirect and rejected response bytes consume the shared budget; no partial evidence is returned',async()=>{
+ const signal=new AbortController().signal;
+ const t=transport([{status:302,location:'/faq/63',body:'x'.repeat(100)},{body:bodyAt(262144)}]);
+ const budget={remainingBytes:262244};await read(url,domains,signal,0,t,budget);assert.equal(budget.remainingBytes,0);
+ const over=transport([{status:302,location:'/faq/63',body:'x'.repeat(101)},{body:bodyAt(262144)}]);
+ await assert.rejects(read(url,domains,signal,0,over,{remainingBytes:262244}),/source size/);
+ const rejected={remainingBytes:1048576};await assert.rejects(read(url,domains,signal,0,transport([{status:403,body:'denied'}]),rejected));assert.equal(rejected.remainingBytes,1048570);
 });

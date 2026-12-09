@@ -33,24 +33,25 @@ export function documentText(html: string): PublicDocument {
     .replace(/&#(\d{1,6});/g, (_, n) => Number(n) <= 0x10ffff ? String.fromCodePoint(Number(n)) : '').replace(/\s+/g, ' ').trim();
   return { text, publishedOn: publication.length === 1 ? publication[0] : null, effectiveFrom: from.at(-1) ?? null, effectiveUntil: until[0] ?? null };
 }
+export const PUBLIC_SOURCE_LIMITS = { responseBytes: 262_144, aggregateBytes: 1_048_576 } as const;
 export interface PublicSourceTransport { lookup: (host: string) => Promise<{ address: string }[]>; request: typeof request }
 const sourceTransport: PublicSourceTransport = { lookup: host => lookup(host, { all: true, family: 4 }), request };
-export async function retrievePublicDocument(url: string, domains: readonly string[], signal: AbortSignal, redirects = 0, transport = sourceTransport): Promise<PublicDocument> {
+export async function retrievePublicDocument(url: string, domains: readonly string[], signal: AbortSignal, redirects = 0, transport = sourceTransport, budget = { remainingBytes: PUBLIC_SOURCE_LIMITS.aggregateBytes as number }): Promise<PublicDocument> {
   const canonical = canonicalResearchSourceUrl(url, domains);
-  if (!canonical || signal.aborted || redirects > 1) throw new Error('source blocked');
+  if (!canonical || signal.aborted || redirects > 1 || !Number.isSafeInteger(budget.remainingBytes) || budget.remainingBytes <= 0 || budget.remainingBytes > PUBLIC_SOURCE_LIMITS.aggregateBytes) throw new Error('source blocked');
   const u = new URL(canonical), answers = await transport.lookup(u.hostname);
   if (!answers.length || answers.some(a => !publicAddress(a.address)) || signal.aborted) throw new Error('source DNS');
   const response = await new Promise<{ status: number; location?: string; type: string; body: string }>((resolve, reject) => {
     const req = transport.request(u, { method: 'GET', family: 4, signal, timeout: 4000, headers: { Accept: 'text/html,text/plain', 'User-Agent': 'ifYouMind-source-verifier/1' },
       lookup: (_host, _options, callback) => callback(null, answers[0].address, 4) }, res => {
       const chunks: Buffer[] = []; let size = 0;
-      res.on('data', chunk => { size += chunk.length; if (size > 65_536) { req.destroy(new Error('source size')); return; } chunks.push(chunk); });
+      res.on('data', chunk => { size += chunk.length; budget.remainingBytes -= chunk.length; if (size > PUBLIC_SOURCE_LIMITS.responseBytes || budget.remainingBytes < 0) { req.destroy(new Error('source size')); return; } chunks.push(chunk); });
       res.on('end', () => resolve({ status: res.statusCode ?? 0, location: res.headers.location, type: res.headers['content-type'] ?? '', body: Buffer.concat(chunks).toString('utf8') }));
       res.on('error', reject);
     });
     req.on('error', reject); req.on('timeout', () => req.destroy(new Error('source timeout'))); req.end();
   });
-  if (response.status >= 300 && response.status < 400 && response.location) return retrievePublicDocument(new URL(response.location, url).href, domains, signal, redirects + 1, transport);
+  if (response.status >= 300 && response.status < 400 && response.location) return retrievePublicDocument(new URL(response.location, url).href, domains, signal, redirects + 1, transport, budget);
   if (response.status !== 200 || !/^text\/(?:html|plain)(?:;|$)/i.test(response.type)) throw new Error('source inaccessible');
   const doc = documentText(response.body);
   if (!doc.text.length || doc.text.length > 20_000) throw new Error('source text bounds');

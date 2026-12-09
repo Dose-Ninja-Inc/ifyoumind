@@ -95,6 +95,7 @@ export function openAIResearchProvider(options: OpenAIResearchOptions = {}): Res
     // No application citation is created here: the document and exact excerpt must still be verified.
     if (!rec(value) || Object.keys(value).join() !== 'claims' || !Array.isArray(value.claims) || value.claims.length > 8) throw new Error('extraction contract');
     const sources: ResearchRetrieval['sources'] = [], claims: ResearchRetrieval['claims'] = [];
+    const documentBudget = { remainingBytes: 1_048_576 };
     const docs = new Map<string, { id: string; doc: PublicDocument } | null>();
     const proposedClaims = value.claims;
     for (const [index, candidate] of proposedClaims.entries()) {
@@ -112,7 +113,7 @@ export function openAIResearchProvider(options: OpenAIResearchOptions = {}): Res
       if (!docs.has(url)) {
         if (docs.size >= 4) { reject('document_bound'); continue; }
         let doc: PublicDocument | null = null;
-        try { doc = await (options.document ?? retrievePublicDocument)(url, q.domains, signal); } catch { if (signal.aborted) throw new Error('cancelled'); }
+        try { doc = await (options.document ? options.document(url, q.domains, signal) : retrievePublicDocument(url, q.domains, signal, 0, undefined, documentBudget)); } catch { if (signal.aborted) throw new Error('cancelled'); }
         const id = 'source_' + docs.size; docs.set(url, doc ? { id, doc } : null);
         if (doc) sources.push({ id, url, title: new URL(url).hostname, publisher: new URL(url).hostname, retrievedAt: new Date(now()).toISOString(),
           effectiveYear: null, publishedOn: doc.publishedOn, effectiveFrom: doc.effectiveFrom, effectiveUntil: doc.effectiveUntil, text: doc.text, content: 'document' });
