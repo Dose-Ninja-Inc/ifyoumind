@@ -21,7 +21,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Decline optional analytics so the consent banner doesn't cover the follow-up box on small screens.
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
-    await expect(page.getByRole('note')).toContainText('simulated model');
+    await expect(page.getByRole('note')).toContainText('scripted examples');
     await expectAccessible(page);
 
     // Ask: an explanatory question, not a comparison. Consent first.
@@ -29,7 +29,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await page.getByRole('button', { name: 'Ask' }).click();
     await expect(page.getByRole('alert').first()).toContainText('Tick the box');
     expect(calls).toEqual([]);
-    await page.getByLabel(/Send my questions and the text above to OpenAI/).check();
+    await page.getByLabel(/Send my questions|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
 
     // Understand + explain: the answer leads, and it explains rather than quoting a price.
@@ -37,7 +37,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await expect(turn.getByRole('heading', { level: 2 })).toBeFocused();
     await expect(turn.locator('.para').first()).toContainText('you may not need to');   // "why" keeps its first paragraph in view
     await expect(turn.getByText('The reasons people upgrade are usually specific')).toBeVisible();
-    await expect(turn.getByRole('heading', { name: 'My take' })).toBeVisible();
+    await expect(turn.locator('.verdict')).toBeVisible();
     await expect(turn.getByText('General knowledge · check', { exact: true }).first()).toBeVisible();
     await expect(turn.getByText(/^(Worth checking before you decide|Other things to check)$/)).toBeVisible();
     await expect(turn).toContainText('I haven’t looked anything up.');
@@ -53,7 +53,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Personal circumstances: what they already have changes the question; their own figure is shown and sourced.
     await page.getByRole('button', { name: 'Start a new question' }).click();
     await page.getByRole('button', { name: /Is SELECT worth adding/ }).click();
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     const add = page.getByRole('article').first();
     await expect(add.getByRole('heading', { level: 2 })).toContainText('already have FoundersCard Elite');
@@ -70,25 +70,25 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Issue #157: the assistant asks, the person answers. Its question is never a button that sends it as theirs.
     const price = 'What Select price were you quoted?';
     await expect(page.getByRole('button', { name: price })).toHaveCount(0);
-    await expect(page.getByRole('group', { name: 'You could ask me:' }).getByRole('button')).toHaveText(['Should I switch to SELECT instead of adding it?', 'How do I work out which benefits I actually use?']);
+    await expect(page.getByRole('group', { name: 'You could ask me:' })).toHaveCount(0); // One natural-language composer replaces suggestion controls.
     const box = page.getByLabel(price);
-    await page.getByRole('button', { name: 'Send answer' }).click();
-    await expect(page.getByRole('alert').filter({ hasText: 'Write your answer first.' })).toBeVisible();
+    await page.getByRole('button', { name: 'Send' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Write your reply first.' })).toBeVisible();
     const sentBefore = calls.length;
     await box.fill('About $300 a year');
-    await expect(page.getByText('Write your answer first.')).toHaveCount(0);
+    await expect(page.getByText('Write your reply first.')).toHaveCount(0);
     await expectAccessible(page);
     const size = page.viewportSize();
     for (const w of [320, 390, 820, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await expectNoHorizontalScroll(page); }
     await page.setViewportSize(size);
-    await page.locator('form.ask-back').screenshot({ path: `test-results/assist-prototype/question-${info.project.name}.png` });
-    await page.getByRole('button', { name: 'Send answer' }).click();
+    await page.locator('form.follow').screenshot({ path: `test-results/assist-prototype/question-${info.project.name}.png` });
+    await page.getByRole('button', { name: 'Send' }).click();
     await expect(page.getByRole('article')).toHaveCount(2);
     expect(calls.length).toBe(sentBefore + 1);
     expect(calls.at(-1)).toMatchObject({ question: 'About $300 a year', context: expect.stringContaining('$595 a year'), consent: 'decision-assistant-v1' });
     expect(calls.at(-1).history.at(-1)).toMatchObject({ question: 'Is SELECT worth adding if I already have FoundersCard Elite?', asked: price, replying: true });
     const second = page.getByRole('article').nth(1);
-    await expect(second).toContainText('You answered');
+    await expect(second).toContainText('You:');
     await expect(second).toContainText('About $300 a year');
     await expect(second).not.toContainText('haven’t told me');
     await expect(page.getByLabel(price)).toHaveCount(0);   // answered: not asked again
@@ -96,8 +96,8 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await expectAccessible(page);
 
     // Correct it in plain words: a follow-up, not a form.
-    await page.getByLabel('Ask a follow-up or correct me').fill('Actually, should I switch to SELECT instead of adding it?');
-    await page.getByRole('button', { name: 'Ask' }).click();
+    await page.locator('#fu').fill('Actually, should I switch to SELECT instead of adding it?');
+    await page.getByRole('button', { name: 'Send' }).click();
     await expect(page.getByRole('article')).toHaveCount(3);
     expect(calls.at(-1).history[1]).toMatchObject({ question: 'About $300 a year', answered: price });
 
@@ -124,7 +124,7 @@ test('not knowing is an answer: one tap replies to the question, as the person',
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('Is it worth adding?');
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     await page.getByRole('button', { name: 'I don’t know' }).click();
     await expect(page.getByRole('article')).toHaveCount(2);
@@ -141,7 +141,7 @@ test('a signed-in account that is not on the allowlist sees a plain message, and
     await expect(page.getByRole('heading', { name: 'What’s on your mind?' })).toBeVisible();
     await expect(page.getByRole('note')).toHaveCount(0);
     await page.getByLabel('Your question').fill('Should I cancel my streaming bundle?');
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'isn’t open to this account yet' })).toBeVisible();
     await expectAccessible(page);

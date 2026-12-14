@@ -43,3 +43,7 @@ thead th { font-size:14px; } tbody th { font-size:16px; }
 td { font-weight:600; } td.unknown { color:var(--iy-muted); font-weight:400; }
 .tag { display:block; font-size:12px; color:var(--iy-periwinkle); }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+// Native disclosures retain keyboard and screen-reader semantics.
+summary { cursor:pointer; min-height:44px; padding-block:10px; color:var(--iy-periwinkle); text-decoration:underline; text-underline-offset:3px; }
+details { min-width:0; }

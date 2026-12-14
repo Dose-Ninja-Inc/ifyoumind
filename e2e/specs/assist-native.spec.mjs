@@ -13,14 +13,14 @@ test('native preview: tool result, correction context, clear and open-ended advi
     await page.addStyleTag({ content: '.firebase-emulator-warning{display:none}' });
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
-    await expect(page.getByRole('note')).toContainText('simulated model');
+    await expect(page.getByRole('note')).toContainText('scripted examples');
     await page.getByRole('button', { name: /Compare Cable/ }).click();
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     await expect(page.getByRole('article').first()).toContainText('$240');
     await expectAccessible(page);
-    await page.getByLabel('Ask a follow-up or correct me').fill('Actually Fiber is $80 a month.');
-    await page.getByRole('button', { name: 'Ask' }).click();
+    await page.locator('#fu').fill('Actually Fiber is $80 a month.');
+    await page.getByRole('button', { name: 'Send' }).click();
     await expect(page.getByRole('article')).toHaveCount(2);
     await expect(page.getByRole('article').last()).toContainText('$120');
     await expect(page.getByRole('article').last()).not.toContainText('$240');
@@ -30,7 +30,7 @@ test('native preview: tool result, correction context, clear and open-ended advi
     await page.getByRole('button', { name: 'Start a new question' }).click();
     await expect(page.getByRole('article')).toHaveCount(0);
     await page.getByRole('button', { name: /How can I make evenings/ }).click();
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     await expect(page.getByRole('article').first()).toContainText('one essential task');
     expect(calls.at(-1).history).toBeUndefined();

@@ -54,6 +54,14 @@ export class AssistComponent implements OnInit {
     await this.send(this.inputs, []);
   }
 
+  /** One composer; keep the existing question-answer history contract. */
+  async sendMessage() {
+    if (this.entries.at(-1)?.view.question) {
+      if (!this.followUp.trim()) { this.error = 'Write your reply first.'; return; }
+      await this.answerQuestion(this.followUp);
+    } else await this.askFollowUp();
+  }
+
   /** The person's own question or correction, including a tapped suggestion. */
   async askFollowUp(text = this.followUp) {
     this.error = ''; this.replyError = '';

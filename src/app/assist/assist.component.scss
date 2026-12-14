@@ -43,3 +43,7 @@ h2.understood { font-size:15px; font-weight:500; color:var(--iy-muted); margin:0
 .follow { display:grid; gap:8px; }
 // Grid children may shrink below their content.
 main > *, .turn > * { min-width:0; }
+
+// Native disclosures retain keyboard and screen-reader semantics.
+summary { cursor:pointer; min-height:44px; padding-block:10px; color:var(--iy-periwinkle); text-decoration:underline; text-underline-offset:3px; }
+details { min-width:0; }
