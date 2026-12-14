@@ -10,6 +10,7 @@ try {for(const width of [1280,390,320]){
  ['internet','Compare Cable at $70 a month versus Fiber at $90 a month.','Actually Fiber is $80 a month.','lower Fiber quote'],
  ['membership','I have FoundersCard Elite at $595 a year. Should I add SELECT or replace my membership?',"I'd keep both.",'entire fee would be additional']]){
  await page.goto('http://127.0.0.1:'+(process.env.CONVERSATION_PORT||4327));await page.getByText('Local demo with scripted examples, not live AI.',{exact:false}).waitFor();
+ await page.evaluate(()=>document.fonts.ready);
  if(name==='electricity')await page.screenshot({path:path.join(out,`opening-${width}.jpg`),type:'jpeg',quality:80,fullPage:true});
  assert.equal(await page.getByRole('group',{name:'Example questions'}).getByRole('button').count(),3);
  await page.getByRole('heading',{name:'Let’s figure it out.'}).waitFor();
