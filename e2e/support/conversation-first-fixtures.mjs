@@ -10,6 +10,7 @@ export const examples=[
 const comparison=amount=>executeCostTool({mode:'compare',baseline:{name:'Cable',amount:70,per:'month',quote:'Cable at $70 a month',source:'question'},candidate:{name:'Fiber',amount,per:'month',quote:`Fiber at $${amount} a month`,source:'question'}},{question:`Compare Cable at $70 a month versus Fiber at $${amount} a month.`,context:'',pasted:''}).comparison;
 export const replies={
  electricity:base(['Check how much electricity you used before assuming your rate went up. Compare the usage and billing days on both bills; the total alone cannot explain the increase.'],'Did the amount of electricity you used increase?'),
+ electricityUnsure:base(['Start with the usage and billing days on the two bills. If you can find the kWh line on each one, that will help separate higher usage from higher charges.']),
  electricityReply:base(['If usage stayed the same, compare the unit rate, fixed charges and billing days next. I would check those bill lines before changing plans.'],'Do the bills cover the same number of days?'),
  internet:{...base(['I would keep Cable unless Fiber solves a problem that matters to you. The price difference alone does not tell us whether its reliability or speed is worth it.'],'What would Fiber improve for you?'),comparison:comparison(90)},
  internetReply:{...base(['That lower Fiber quote narrows the cost difference. I would still compare the service you actually need before switching.'],'What would Fiber improve for you?'),comparison:comparison(80)},

@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, ViewChild, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit } from '@angular/core';
 import { AssistAnswerComponent } from './assist-answer.component';
 import { AssistResult, AssistService, CompanionView, Inputs, PreviewExample, Turn, ResearchReply } from './assist.service';
 import { historyToSend } from './history';
@@ -16,6 +16,7 @@ const MESSAGES: Record<string, string> = {
 
 @Component({ selector: 'app-assist', standalone: true, imports: [AssistAnswerComponent], templateUrl: './assist.component.html', styleUrls: ['./assist.component.scss'] })
 export class AssistComponent implements OnInit {
+  @ViewChild('questionInput') questionInput?: ElementRef<HTMLTextAreaElement>;
   @ViewChildren('researchPermission') researchPermission?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('researchStart') researchStart?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('turnHeading') turnHeadings?: QueryList<ElementRef<HTMLElement>>;
@@ -33,18 +34,26 @@ export class AssistComponent implements OnInit {
   reply = '';
   replyError = '';
   examples: PreviewExample[] = [];
+  get openingExamples(): PreviewExample[] {
+    if (this.examples.length) return this.examples.slice(0, 3);
+    return [
+      'Why has my electricity bill gone up?',
+      'Is a faster internet plan worth the cost?',
+      'Would I use a second membership enough to make it worthwhile?',
+    ].map((question, index) => ({ id: 'example-' + index, question, context: '', pasted: '' }));
+  }
   simulated = false;
   researchAvailable = false;
   researchActive = false;
   decisionId: string = crypto.randomUUID();
-  pendingResearch?: { inputs: Inputs; history: Turn[]; actionId: string; preview: NonNullable<ResearchReply['consentPreview']> };
+  pendingResearch?: { inputs: Inputs; history: Turn[]; actionId: string; preview: NonNullable<ResearchReply['consentPreview']>; answered?: string };
   get researchReservation() { return ((this.pendingResearch?.preview.reservationMicroUsd ?? 0) / 1_000_000).toFixed(3); }
   /** This conversation, in this browser only. */
   entries: Entry[] = [];
 
   async ngOnInit() { this.examples = await this.api.examples(); this.simulated = this.examples.length > 0; this.researchAvailable = this.api.researchEnabled; }
 
-  useExample(e: PreviewExample) { this.inputs = { question: e.question, context: e.context, pasted: e.pasted }; this.showMore = !!(e.context || e.pasted); this.error = ''; }
+  useExample(e: PreviewExample) { this.inputs = { question: e.question, context: e.context, pasted: e.pasted }; this.showMore = !!(e.context || e.pasted); this.error = ''; this.questionInput?.nativeElement.focus(); }
   set(field: keyof Inputs, value: string) { this.inputs = { ...this.inputs, [field]: value }; }
 
   async ask() {
@@ -87,7 +96,7 @@ export class AssistComponent implements OnInit {
   }
 
   private async send(inputs: Inputs, history: Turn[], answered?: string) {
-    if (this.researchActive && this.researchAvailable) { await this.sendResearch(inputs, history); return; }
+    if (this.researchActive && this.researchAvailable) { await this.sendResearch(inputs, history, undefined, undefined, answered); return; }
     if (this.working) return;
     const generation = ++this.generation;
     this.working = true; this.status = 'Thinking it through…';
@@ -114,9 +123,9 @@ export class AssistComponent implements OnInit {
     const pending = this.pendingResearch;
     if (!pending) return;
     this.pendingResearch = undefined;
-    await this.sendResearch(pending.inputs, pending.history, pending.actionId, { consent: pending.preview.consent, confirmedQueries: pending.preview.queries.map(q => q.query) });
+    await this.sendResearch(pending.inputs, pending.history, pending.actionId, { consent: pending.preview.consent, confirmedQueries: pending.preview.queries.map(q => q.query) }, pending.answered);
   }
-  private async sendResearch(inputs: Inputs, history: Turn[], actionId: string = crypto.randomUUID(), permission?: { consent: string; confirmedQueries: string[] }) {
+  private async sendResearch(inputs: Inputs, history: Turn[], actionId: string = crypto.randomUUID(), permission?: { consent: string; confirmedQueries: string[] }, answered?: string) {
     if (this.working) return;
     const generation = ++this.generation;
     this.working = true; this.message = ''; this.status = 'Checking public details…';
@@ -124,10 +133,10 @@ export class AssistComponent implements OnInit {
       const r = await this.api.research(inputs, history, actionId, this.decisionId, permission);
       if (generation !== this.generation) return;
       if (r.state === 'consent_required' && r.consentPreview) {
-        this.pendingResearch = { inputs, history, actionId, preview: r.consentPreview }; this.status = 'Your permission is needed before public research.'; afterNextRender(() => { if (generation === this.generation) this.researchPermission?.first?.nativeElement.focus(); }, { injector: this.injector }); return;
+        this.pendingResearch = { inputs, history, actionId, preview: r.consentPreview, answered }; this.status = 'Your permission is needed before public research.'; afterNextRender(() => { if (generation === this.generation) this.researchPermission?.first?.nativeElement.focus(); }, { injector: this.injector }); return;
       }
       if (r.state !== 'ok' || !r.answer) { this.message = r.state === 'not_found' ? 'I couldn’t find usable source evidence. Your conversation is still here.' : MESSAGES[r.state] ?? 'I couldn’t complete that check. Your conversation is still here.'; this.status = this.message; return; }
-      this.entries = [...this.entries, { question: inputs.question, view: r.answer, research: r }];
+      this.entries = [...this.entries, { question: inputs.question, view: r.answer, research: r, ...(answered ? { answered } : {}) }];
       this.researchActive = true; this.followUp = ''; this.reply = ''; this.status = r.reusedEvidence ? 'Updated using existing evidence; no new search.' : 'Research answer ready.';
       afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });
     } catch { if (generation === this.generation) { this.message = 'That check didn’t finish. Your conversation is still here; no automatic retry was made.'; this.status = this.message; } }

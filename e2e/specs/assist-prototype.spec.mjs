@@ -17,7 +17,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
   await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.firebase-emulator-warning{display:none!important}'; document.head.appendChild(st); }));
   try {
     await signInThroughUi(page, f, '/login?returnUrl=' + encodeURIComponent('/assist'));
-    await expect(page.getByRole('heading', { name: 'What’s on your mind?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Let’s figure it out.' })).toBeVisible();
     // Decline optional analytics so the consent banner doesn't cover the follow-up box on small screens.
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
@@ -88,7 +88,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     expect(calls.at(-1)).toMatchObject({ question: 'About $300 a year', context: expect.stringContaining('$595 a year'), consent: 'decision-assistant-v1' });
     expect(calls.at(-1).history.at(-1)).toMatchObject({ question: 'Is SELECT worth adding if I already have FoundersCard Elite?', asked: price, replying: true });
     const second = page.getByRole('article').nth(1);
-    await expect(second).toContainText('You:');
+    await expect(second).toContainText('You answered');
     await expect(second).toContainText('About $300 a year');
     await expect(second).not.toContainText('haven’t told me');
     await expect(page.getByLabel(price)).toHaveCount(0);   // answered: not asked again
@@ -126,7 +126,7 @@ test('not knowing is an answer: one tap replies to the question, as the person',
     await page.getByLabel('Your question').fill('Is it worth adding?');
     await page.getByLabel(/Send my questions|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
-    await page.getByRole('button', { name: 'I don’t know' }).click();
+    await page.getByRole('button', { name: 'I’m not sure' }).click();
     await expect(page.getByRole('article')).toHaveCount(2);
     expect(calls.at(-1)).toMatchObject({ question: 'I don’t know.', consent: 'decision-assistant-v1' });
     expect(calls.at(-1).history.at(-1)).toMatchObject({ asked: 'How often would you use it?', replying: true });
@@ -138,7 +138,7 @@ test('a signed-in account that is not on the allowlist sees a plain message, and
   const other = await createFixture('T92-assist-other');
   try {
     await signInThroughUi(page, other, '/login?returnUrl=' + encodeURIComponent('/assist'));
-    await expect(page.getByRole('heading', { name: 'What’s on your mind?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Let’s figure it out.' })).toBeVisible();
     await expect(page.getByRole('note')).toHaveCount(0);
     await page.getByLabel('Your question').fill('Should I cancel my streaming bundle?');
     await page.getByLabel(/Send my questions|Use my question/).check();

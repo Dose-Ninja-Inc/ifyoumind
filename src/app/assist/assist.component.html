@@ -11,13 +11,13 @@
   <p class="sr" aria-live="polite">{{ status }}</p>
 
   @if (!entries.length) {
-    <section aria-labelledby="ask-title">
-      <h1 id="ask-title">What’s on your <em>mind</em>?</h1>
-      <p class="lede">Tell me what you’re trying to work out. We’ll take it one step at a time.</p>
+    <section class="welcome" aria-labelledby="ask-title">
+      <h1 id="ask-title">Let’s figure it out.</h1>
+      <p class="lede">Life is complicated. Decisions don’t have to be.</p>
       <form class="ask" (submit)="$event.preventDefault(); ask()">
         <label for="q" class="label">Your question</label>
-        <textarea id="q" rows="2" maxlength="500" [value]="inputs.question" (input)="set('question', $any($event.target).value)"
-          placeholder="For example: Why has my electricity bill gone up?" [attr.aria-invalid]="error ? 'true' : null" aria-describedby="ask-error"></textarea>
+        <textarea #questionInput id="q" rows="2" maxlength="500" [value]="inputs.question" (input)="set('question', $any($event.target).value)"
+          placeholder="What’s on your mind?" [attr.aria-invalid]="error ? 'true' : null" aria-describedby="ask-error"></textarea>
         @if (!showMore) {
           <button class="link" type="button" (click)="showMore = true">Add your situation or pasted text (optional)</button>
         } @else {
@@ -34,17 +34,26 @@
         <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Ask' }}</button>
       </form>
       @if (message) { <p class="error" role="alert">{{ message }}</p> }
-      @if (examples.length) {
-        <p class="muted small">Example questions for the local preview:</p>
-        <div class="chips">@for (e of examples; track e.id) { <button class="chip" type="button" (click)="useExample(e)">{{ e.question }}</button> }</div>
+      <div class="examples" role="group" aria-label="Example questions">
+        @for (e of openingExamples; track e.id) {
+          <button class="example" type="button" (click)="useExample(e)">{{ e.question }}</button>
+        }
+      </div>
+      @if (examples.length > 3) {
+        <details class="extra-examples">
+          <summary>More scripted examples</summary>
+          @for (e of examples.slice(3); track e.id) {
+            <button class="example" type="button" (click)="useExample(e)">{{ e.question }}</button>
+          }
+        </details>
       }
     </section>
   } @else {
     <div class="bar"><span class="muted small">This conversation stays on this page. Nothing is saved.</span><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
 
-    @for (e of entries; track $index; let last = $last; let i = $index) {
+    @for (e of entries; track $index; let i = $index) {
       <article class="turn" [attr.aria-labelledby]="'t' + i">
-        <p class="you"><span class="sr">You: </span>{{ e.question }}</p>
+        <p class="you"><span class="sr">{{ e.answered ? 'You answered: ' : 'You: ' }}</span>{{ e.question }}</p>
         <h2 [id]="'t' + i" tabindex="-1" #turnHeading class="understood sr">{{ e.view.understood }}</h2>
 
         @if (e.view.refusal) {
@@ -91,6 +100,17 @@
       <textarea id="fu" rows="2" maxlength="500" [value]="followUp" (input)="followUp = $any($event.target).value; error = ''" placeholder="Your reply, question or correction"></textarea>
       <p class="error" role="alert">{{ error }}</p>
       <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Send' }}</button>
+      @if (!followUp.trim()) {
+        <div class="chips" role="group" aria-label="Quick replies">
+          @if (entries[entries.length - 1].view.question) {
+            <button class="chip small" type="button" [disabled]="working" (click)="answerQuestion('I don’t know.')">I’m not sure</button>
+          } @else {
+            @for (suggestion of entries[entries.length - 1].view.follow_ups.slice(0, 2); track $index) {
+              <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(suggestion)">{{ suggestion }}</button>
+            }
+          }
+        </div>
+      }
     </form>
   }
 </main>

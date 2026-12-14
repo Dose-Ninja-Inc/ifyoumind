@@ -29,6 +29,7 @@ test('native preview: tool result, correction context, clear and open-ended advi
     await expectNoHorizontalScroll(page);
     await page.getByRole('button', { name: 'Start a new question' }).click();
     await expect(page.getByRole('article')).toHaveCount(0);
+    await page.getByText('More scripted examples', { exact:true }).click();
     await page.getByRole('button', { name: /How can I make evenings/ }).click();
     await page.getByLabel(/Send my questions|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();

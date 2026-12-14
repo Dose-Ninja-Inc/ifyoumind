@@ -47,3 +47,6 @@ td { font-weight:600; } td.unknown { color:var(--iy-muted); font-weight:400; }
 // Native disclosures retain keyboard and screen-reader semantics.
 summary { cursor:pointer; min-height:44px; padding-block:10px; color:var(--iy-periwinkle); text-decoration:underline; text-underline-offset:3px; }
 details { min-width:0; }
+
+.lead, .verdict { font-size:20px; font-weight:500; }
+.insight { border-left:2px solid var(--iy-accent); padding:3px 0 3px 12px; font-weight:600; font-variant-numeric:tabular-nums; }

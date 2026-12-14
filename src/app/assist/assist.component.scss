@@ -47,3 +47,19 @@ main > *, .turn > * { min-width:0; }
 // Native disclosures retain keyboard and screen-reader semantics.
 summary { cursor:pointer; min-height:44px; padding-block:10px; color:var(--iy-periwinkle); text-decoration:underline; text-underline-offset:3px; }
 details { min-width:0; }
+
+main { width:min(740px, 100% - 2 * var(--iy-gutter)); gap:24px; }
+.welcome { padding-block:clamp(12px, 4vw, 48px); }
+h1 { font:400 clamp(52px, 9vw, 84px)/1 var(--iy-display); letter-spacing:-.035em; }
+.ask, .follow { gap:12px; }
+.ask { margin-block:28px 16px; }
+textarea { background:color-mix(in srgb, var(--iy-paper), var(--iy-warn) 4%); }
+.examples, .extra-examples { border-top:1px solid var(--iy-line); padding-top:8px; }
+.example { display:block; text-align:left; background:none; border:0; color:var(--iy-muted); padding:8px 0; font-size:16px; }
+.example:hover { color:var(--iy-ink); text-decoration:underline; }
+.badge { background:none; color:var(--iy-muted); letter-spacing:normal; text-transform:none; padding:0; }
+.notice { background:transparent; border-left:2px solid var(--iy-warn); padding:4px 12px; color:var(--iy-muted); }
+.turn { background:none; border:0; border-bottom:1px solid var(--iy-line); border-radius:0; padding:0 0 24px; gap:16px; }
+.you { justify-self:end; max-width:min(100%, 52ch); background:color-mix(in srgb, var(--iy-panel), var(--iy-warn) 7%); padding:10px 16px; border-radius:12px 12px 3px 12px; font:400 17px/1.5 var(--iy-body); overflow-wrap:anywhere; }
+.follow .label { font-size:18px; }
+.chip { background:var(--iy-paper); }

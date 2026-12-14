@@ -6,7 +6,7 @@
 }
 @for (p of plan.shown; track $index; let first = $first) { <p class="para" [class.lead]="first && !plan.verdict">{{ p }}</p> }
 @if (view.comparison; as c) {
-  @for (l of c.conclusion; track $index) { <p class="para">{{ l }}</p> }
+  @for (l of c.conclusion; track $index) { <p class="para" [class.insight]="plan.charts.length > 0">{{ l }}</p> }
 }
 <p class="note capability" role="note">I haven’t looked anything up. General knowledge may be out of date; check current details before deciding.</p>
 @if (view.removed) { <p class="note">I left out {{ view.removed }} statement{{ view.removed === 1 ? '' : 's' }} I couldn’t stand behind, for example a price you didn’t give me.</p> }
