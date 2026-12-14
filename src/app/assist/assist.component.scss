@@ -63,3 +63,13 @@ textarea { background:color-mix(in srgb, var(--iy-paper), var(--iy-warn) 4%); }
 .you { justify-self:end; max-width:min(100%, 52ch); background:color-mix(in srgb, var(--iy-panel), var(--iy-warn) 7%); padding:10px 16px; border-radius:12px 12px 3px 12px; font:400 17px/1.5 var(--iy-body); overflow-wrap:anywhere; }
 .follow .label { font-size:18px; }
 .chip { background:var(--iy-paper); }
+
+.welcome { padding-block:clamp(8px, 2vw, 24px); }
+.ask { margin-block:20px 12px; }
+.ask .consent { display:grid; gap:2px; margin:0; }
+.ask .consent label { display:flex; gap:10px; align-items:center; min-height:44px; font-size:16px; cursor:pointer; }
+.ask .consent input { margin:0; }
+.ask .consent p { margin:0 0 0 32px; }
+.examples { display:flex; flex-wrap:wrap; gap:0 18px; }
+.example { text-decoration:underline; text-underline-offset:3px; }
+textarea::placeholder { color:var(--iy-muted); opacity:1; }

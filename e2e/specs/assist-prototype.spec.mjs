@@ -21,15 +21,15 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Decline optional analytics so the consent banner doesn't cover the follow-up box on small screens.
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
-    await expect(page.getByRole('note')).toContainText('scripted examples');
+    await expect(page.getByRole('note')).toContainText('Scripted answers');
     await expectAccessible(page);
 
     // Ask: an explanatory question, not a comparison. Consent first.
     await page.getByRole('button', { name: /Why should I upgrade my MacBook Air M2/ }).click();
     await page.getByRole('button', { name: 'Ask' }).click();
-    await expect(page.getByRole('alert').first()).toContainText('Tick the box');
+    await expect(page.getByRole('alert').first()).toContainText('Check the box');
     expect(calls).toEqual([]);
-    await page.getByLabel(/Send my questions|Use my question/).check();
+    await page.getByLabel(/Send my question|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
 
     // Understand + explain: the answer leads, and it explains rather than quoting a price.
@@ -53,7 +53,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Personal circumstances: what they already have changes the question; their own figure is shown and sourced.
     await page.getByRole('button', { name: 'Start a new question' }).click();
     await page.getByRole('button', { name: /Is SELECT worth adding/ }).click();
-    await page.getByLabel(/Send my questions|Use my question/).check();
+    await page.getByLabel(/Send my question|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     const add = page.getByRole('article').first();
     await expect(add.getByRole('heading', { level: 2 })).toContainText('already have FoundersCard Elite');
@@ -124,7 +124,7 @@ test('not knowing is an answer: one tap replies to the question, as the person',
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('Is it worth adding?');
-    await page.getByLabel(/Send my questions|Use my question/).check();
+    await page.getByLabel(/Send my question|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     await page.getByRole('button', { name: 'I’m not sure' }).click();
     await expect(page.getByRole('article')).toHaveCount(2);
@@ -141,7 +141,7 @@ test('a signed-in account that is not on the allowlist sees a plain message, and
     await expect(page.getByRole('heading', { name: 'Let’s figure it out.' })).toBeVisible();
     await expect(page.getByRole('note')).toHaveCount(0);
     await page.getByLabel('Your question').fill('Should I cancel my streaming bundle?');
-    await page.getByLabel(/Send my questions|Use my question/).check();
+    await page.getByLabel(/Send my question|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'isn’t open to this account yet' })).toBeVisible();
     await expectAccessible(page);

@@ -6,7 +6,7 @@
 
 <main id="assist-main" tabindex="-1">
   @if (simulated) {
-    <p class="notice" role="note">Local demo with scripted examples, not live AI. Nothing is sent to OpenAI.</p>
+    <p class="notice" role="note">Local demo · Scripted answers. Nothing is saved or sent to OpenAI.</p>
   }
   <p class="sr" aria-live="polite">{{ status }}</p>
 
@@ -17,18 +17,24 @@
       <form class="ask" (submit)="$event.preventDefault(); ask()">
         <label for="q" class="label">Your question</label>
         <textarea #questionInput id="q" rows="2" maxlength="500" [value]="inputs.question" (input)="set('question', $any($event.target).value)"
-          placeholder="What’s on your mind?" [attr.aria-invalid]="error ? 'true' : null" aria-describedby="ask-error"></textarea>
+          placeholder="What’s on your mind?" [attr.aria-invalid]="error && (consent || inputs.question.trim().length < 5) ? 'true' : null" aria-describedby="ask-error"></textarea>
         @if (!showMore) {
-          <button class="link" type="button" (click)="showMore = true">Add your situation or pasted text (optional)</button>
+          <button class="link" type="button" (click)="showMore = true">Add details (optional)</button>
         } @else {
-          <label for="ctx" class="label">Your situation <span class="muted">(optional: what you have, use or pay)</span></label>
+          <label for="ctx" class="label">What else should I know?</label>
           <textarea id="ctx" rows="2" maxlength="1500" [value]="inputs.context" (input)="set('context', $any($event.target).value)"></textarea>
-          <label for="pasted" class="label">Text you copied from elsewhere <span class="muted">(optional, treated as unchecked)</span></label>
+          <label for="pasted" class="label">Copied text <span class="muted">(not checked)</span></label>
           <textarea id="pasted" rows="3" maxlength="4000" [value]="inputs.pasted" (input)="set('pasted', $any($event.target).value)"></textarea>
         }
         <div class="consent">
-          <input id="consent" type="checkbox" [checked]="consent" (change)="consent = $any($event.target).checked">
-          <label for="consent">@if (simulated) { Use my question in this local scripted demo. Nothing is sent to OpenAI or saved. } @else { Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. } Please leave out names, account numbers and health details.</label>
+          <label for="consent">
+            <input #consentInput id="consent" type="checkbox" [checked]="consent" (change)="setConsent($any($event.target).checked)" aria-describedby="question-privacy">
+            {{ simulated ? 'Use my question in this demo' : 'Send my question and details to OpenAI' }}
+          </label>
+          <p id="question-privacy" class="muted small">
+            @if (!simulated) { We don’t save your text and ask OpenAI not to store it. }
+            Leave out names, account numbers and health details.
+          </p>
         </div>
         <p id="ask-error" class="error" role="alert">{{ error }}</p>
         <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Ask' }}</button>
@@ -36,20 +42,20 @@
       @if (message) { <p class="error" role="alert">{{ message }}</p> }
       <div class="examples" role="group" aria-label="Example questions">
         @for (e of openingExamples; track e.id) {
-          <button class="example" type="button" (click)="useExample(e)">{{ e.question }}</button>
+          <button class="example" type="button" (click)="useExample(e)">{{ e.label || e.question }}</button>
         }
       </div>
       @if (examples.length > 3) {
         <details class="extra-examples">
           <summary>More scripted examples</summary>
           @for (e of examples.slice(3); track e.id) {
-            <button class="example" type="button" (click)="useExample(e)">{{ e.question }}</button>
+            <button class="example" type="button" (click)="useExample(e)">{{ e.label || e.question }}</button>
           }
         </details>
       }
     </section>
   } @else {
-    <div class="bar"><span class="muted small">This conversation stays on this page. Nothing is saved.</span><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
+    <div class="bar"><span class="muted small">This conversation isn’t saved.</span><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
 
     @for (e of entries; track $index; let i = $index) {
       <article class="turn" [attr.aria-labelledby]="'t' + i">
@@ -100,16 +106,18 @@
       <textarea id="fu" rows="2" maxlength="500" [value]="followUp" (input)="followUp = $any($event.target).value; error = ''" placeholder="Your reply, question or correction"></textarea>
       <p class="error" role="alert">{{ error }}</p>
       <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Send' }}</button>
-      @if (!followUp.trim()) {
-        <div class="chips" role="group" aria-label="Quick replies">
-          @if (entries[entries.length - 1].view.question) {
-            <button class="chip small" type="button" [disabled]="working" (click)="answerQuestion('I don’t know.')">I’m not sure</button>
-          } @else {
-            @for (suggestion of entries[entries.length - 1].view.follow_ups.slice(0, 2); track $index) {
-              <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(suggestion)">{{ suggestion }}</button>
+      @if (!followUp.trim() && entries[entries.length - 1].view; as latest) {
+        @if (latest.question || latest.follow_ups.length) {
+          <div class="chips" role="group" aria-label="Quick replies">
+            @if (latest.question) {
+              <button class="chip small" type="button" [disabled]="working" (click)="answerQuestion('I don’t know.')">I’m not sure</button>
+            } @else {
+              @for (suggestion of latest.follow_ups.slice(0, 2); track $index) {
+                <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(suggestion)">{{ suggestion }}</button>
+              }
             }
-          }
-        </div>
+          </div>
+        }
       }
     </form>
   }

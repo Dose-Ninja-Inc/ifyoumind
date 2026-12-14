@@ -25,7 +25,7 @@ test('the recommendation and picture lead; detail and sources open on a tap', as
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('Should I switch my internet service?');
-    await page.getByLabel(/Send my questions|Use my question/).check();
+    await page.getByLabel(/Send my question|Use my question/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     const turn = page.getByRole('article').first();
     await expect(turn.getByRole('heading', { level: 2 })).toBeVisible();
@@ -77,7 +77,7 @@ for (const scenario of decisionCases) {
       const reject = page.getByRole('button', { name: 'Reject analytics' });
       if (await reject.isVisible().catch(() => false)) await reject.click();
       await page.getByLabel('Your question').fill(scenario.question);
-      await page.getByLabel(/Send my questions|Use my question/).check();
+      await page.getByLabel(/Send my question|Use my question/).check();
       await page.getByRole('button', { name: 'Ask' }).click();
       const turn = page.getByRole('article').first();
       await expect(turn.getByText(scenario.visible, { exact: false })).toBeVisible();
@@ -106,7 +106,7 @@ test('a stated zero cost draws no positive-width bar', async ({ page }) => {
     const reject = page.getByRole('button', { name:'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('Compare the figures I supplied.');
-    await page.getByLabel(/Send my questions|Use my question/).check();
+    await page.getByLabel(/Send my question|Use my question/).check();
     await page.getByRole('button', { name:'Ask' }).click();
     await page.getByText('Numbers and comparison', { exact:true }).click();
     const figure = page.getByRole('figure');
@@ -135,7 +135,7 @@ test('clearing during a follow-up prevents its late reply from restoring private
     const reject = page.getByRole('button', { name:'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('My initial private decision.');
-    await page.getByLabel(/Send my questions|Use my question/).check();
+    await page.getByLabel(/Send my question|Use my question/).check();
     await page.getByRole('button', { name:'Ask' }).click();
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.locator('#fu').fill('Old private follow-up.');
@@ -143,9 +143,9 @@ test('clearing during a follow-up prevents its late reply from restoring private
     await requested;
     await page.getByRole('button', { name:'Start a new question' }).click();
     await expect(page.getByRole('article')).toHaveCount(0);
-    await expect(page.getByLabel(/Send my questions|Use my question/)).not.toBeChecked();
+    await expect(page.getByLabel(/Send my question|Use my question/)).not.toBeChecked();
     await page.getByLabel('Your question').fill('A different new question.');
-    await page.getByLabel(/Send my questions|Use my question/).check();
+    await page.getByLabel(/Send my question|Use my question/).check();
     await page.getByRole('button', { name:'Ask' }).click();
     await expect(page.getByRole('heading', { name:'Your new decision', exact:true })).toBeVisible();
     const done = page.waitForResponse(r => r.url().endsWith('/assistDecision') && r.request().postDataJSON()?.data?.question === 'Old private follow-up.');

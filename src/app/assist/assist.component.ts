@@ -16,6 +16,7 @@ const MESSAGES: Record<string, string> = {
 
 @Component({ selector: 'app-assist', standalone: true, imports: [AssistAnswerComponent], templateUrl: './assist.component.html', styleUrls: ['./assist.component.scss'] })
 export class AssistComponent implements OnInit {
+  @ViewChild('consentInput') consentInput?: ElementRef<HTMLInputElement>;
   @ViewChild('questionInput') questionInput?: ElementRef<HTMLTextAreaElement>;
   @ViewChildren('researchPermission') researchPermission?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('researchStart') researchStart?: QueryList<ElementRef<HTMLElement>>;
@@ -37,9 +38,9 @@ export class AssistComponent implements OnInit {
   get openingExamples(): PreviewExample[] {
     if (this.examples.length) return this.examples.slice(0, 3);
     return [
-      'Why has my electricity bill gone up?',
-      'Is a faster internet plan worth the cost?',
-      'Would I use a second membership enough to make it worthwhile?',
+      'Why did my power bill go up?',
+      'Am I paying too much for internet?',
+      'Is another membership worth it?',
     ].map((question, index) => ({ id: 'example-' + index, question, context: '', pasted: '' }));
   }
   simulated = false;
@@ -56,10 +57,12 @@ export class AssistComponent implements OnInit {
   useExample(e: PreviewExample) { this.inputs = { question: e.question, context: e.context, pasted: e.pasted }; this.showMore = !!(e.context || e.pasted); this.error = ''; this.questionInput?.nativeElement.focus(); }
   set(field: keyof Inputs, value: string) { this.inputs = { ...this.inputs, [field]: value }; }
 
+  setConsent(checked: boolean) { this.consent = checked; this.error = ''; }
+
   async ask() {
     this.error = ''; this.message = '';
-    if (this.inputs.question.trim().length < 5) { this.error = 'Write your question in a few words first.'; return; }
-    if (!this.consent) { this.error = 'Tick the box to agree before your question is sent.'; return; }
+    if (this.inputs.question.trim().length < 5) { this.error = 'Write your question in a few words first.'; this.questionInput?.nativeElement.focus(); return; }
+    if (!this.consent) { this.error = 'Check the box to continue.'; this.consentInput?.nativeElement.focus(); return; }
     await this.send(this.inputs, []);
   }
 
@@ -143,5 +146,5 @@ export class AssistComponent implements OnInit {
     finally { if (generation === this.generation) this.working = false; }
   }
 
-  startAgain() { this.pendingResearch = undefined; this.researchActive = false; this.decisionId = crypto.randomUUID(); this.generation++; this.working = false; this.error = ''; this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.reply = ''; this.replyError = ''; this.message = ''; this.status = ''; }
+  startAgain() { this.pendingResearch = undefined; this.researchActive = false; this.decisionId = crypto.randomUUID(); this.generation++; this.working = false; this.error = ''; this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.reply = ''; this.replyError = ''; this.message = ''; this.status = ''; afterNextRender(() => this.questionInput?.nativeElement.focus(), { injector: this.injector }); }
 }

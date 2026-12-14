@@ -1,0 +1,99 @@
+{
+  "results": [
+    {
+      "name": "electricity",
+      "width": 1280,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "internet",
+      "width": 1280,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "membership",
+      "width": 1280,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "electricity",
+      "width": 390,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "internet",
+      "width": 390,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "membership",
+      "width": 390,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "electricity",
+      "width": 320,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "internet",
+      "width": 320,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    },
+    {
+      "name": "membership",
+      "width": 320,
+      "status": "PASS",
+      "axeViolations": 0,
+      "oneComposer": true,
+      "contextAndCorrection": true,
+      "clear": true,
+      "horizontalOverflow": false
+    }
+  ],
+  "scripted": true,
+  "realModelAcceptance": false,
+  "newDependencies": false,
+  "paidCalls": 0,
+  "productionAccess": false
+}

@@ -30,7 +30,7 @@ export interface CompanionView {
 }
 export interface Turn { question: string; understood: string; asked?: string; told?: string; answered?: string; replying?: boolean; localContext?: { said: string[]; calculation?: unknown } }
 export interface AssistResult { state: 'ok' | 'disabled' | 'limit' | 'unavailable'; answer?: CompanionView; preview?: 'simulated' }
-export interface PreviewExample extends Inputs { id: string }
+export interface PreviewExample extends Inputs { id: string; label?: string }
 
 export interface ResearchReply { state: 'ok' | 'consent_required' | 'declined' | 'invalid' | 'not_found' | 'disabled' | 'limit' | 'unavailable';
   answer?: CompanionView; notice: string; simulation: boolean; reusedEvidence: boolean;

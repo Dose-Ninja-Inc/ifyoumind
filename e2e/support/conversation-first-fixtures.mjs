@@ -3,9 +3,9 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),{executeCostTool}=require('../../functions/lib/assist/native-companion');
 const base=(answer,question=null)=>({route:'answer',intent:'recommend',understood:'Thinking through your question.',answer,question,points:[],recommendation:{verdict:null,depends_on:[]},to_check:[],follow_ups:[],removed:0});
 export const examples=[
- {id:'electricity',question:'My electricity bill went up. What should I check?',context:'',pasted:''},
- {id:'internet',question:'Compare Cable at $70 a month versus Fiber at $90 a month.',context:'',pasted:''},
- {id:'membership',question:'I have FoundersCard Elite at $595 a year. Should I add SELECT or replace my membership?',context:'',pasted:''}
+ {id:'electricity',label:'Why did my power bill go up?',question:'My electricity bill went up. What should I check?',context:'',pasted:''},
+ {id:'internet',label:'Am I paying too much for internet?',question:'Compare Cable at $70 a month versus Fiber at $90 a month.',context:'',pasted:''},
+ {id:'membership',label:'Is another membership worth it?',question:'I have FoundersCard Elite at $595 a year. Should I add SELECT or replace my membership?',context:'',pasted:''}
 ];
 const comparison=amount=>executeCostTool({mode:'compare',baseline:{name:'Cable',amount:70,per:'month',quote:'Cable at $70 a month',source:'question'},candidate:{name:'Fiber',amount,per:'month',quote:`Fiber at $${amount} a month`,source:'question'}},{question:`Compare Cable at $70 a month versus Fiber at $${amount} a month.`,context:'',pasted:''}).comparison;
 export const replies={

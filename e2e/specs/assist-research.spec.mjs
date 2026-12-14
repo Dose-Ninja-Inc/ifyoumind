@@ -24,7 +24,7 @@ async function setup(page,info,enabled=true){
  // Existing native-preview QA convention: SDK emulator ribbon is not product UI. Keep actual consent untouched.
  await page.addStyleTag({content:'.firebase-emulator-warning{display:none}'});
  const reject=page.getByRole('button',{name:'Reject analytics'});await expect(reject).toBeVisible();await reject.click();
- await page.getByRole('button',{name:question,exact:true}).click();await page.getByLabel(/Send my questions|Use my question/).check();await page.getByRole('button',{name:'Ask',exact:true}).click();
+ await page.getByRole('button',{name:question,exact:true}).click();await page.getByLabel(/Send my question|Use my question/).check();await page.getByRole('button',{name:'Ask',exact:true}).click();
  await expect(page.getByRole('article')).toHaveCount(1);
  return {f,calls};
  } catch(error) { await cleanupFixture(f); throw error; }
