@@ -25,7 +25,7 @@ test('the recommendation and picture lead; detail and sources open on a tap', as
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('Should I switch my internet service?');
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question in/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     const turn = page.getByRole('article').first();
     await expect(turn.getByRole('heading', { level: 2 })).toBeVisible();
@@ -35,7 +35,7 @@ test('the recommendation and picture lead; detail and sources open on a tap', as
     await expect(turn.getByRole('list').filter({ hasText: 'How costly an outage is for you' }).first()).toBeVisible();
     await expect(turn.getByText('Whether you have a clear view of the sky')).toHaveCount(1);   // exact duplicate removed
     // Caveats in point prose remain visible. Only exact source quotes use disclosure.
-    const card = turn.locator('.cards li').filter({ hasText: 'Needs a clear view of the sky' });
+    const card = turn.locator('.considerations li').filter({ hasText: 'Needs a clear view of the sky' });
     await expect(card.getByText('General knowledge · check')).toBeVisible();
     await expect(card.getByText('Trees, roofs and tall buildings')).toBeVisible();
     const evidence = turn.getByText('Evidence for An independent fallback');
@@ -47,6 +47,7 @@ test('the recommendation and picture lead; detail and sources open on a tap', as
     await expect(turn.getByText('Current hardware and monthly charges')).toBeVisible();
     await expect(turn.getByRole('table')).toHaveCount(0);
     await expect(turn.getByText('about $600 a year cheaper')).toBeVisible();   // the calculator's own sentence stays
+    await turn.getByText('Show the figures', {exact:true}).click();
     const chart = turn.getByRole('figure');
     await expect(chart).toContainText('Cost, per year'); await expect(chart).toContainText('$840'); await expect(chart).toContainText('$1,440');
     await expect(chart).toContainText('from $70 a month');
@@ -75,7 +76,7 @@ for (const scenario of decisionCases) {
       const reject = page.getByRole('button', { name: 'Reject analytics' });
       if (await reject.isVisible().catch(() => false)) await reject.click();
       await page.getByLabel('Your question').fill(scenario.question);
-      await page.getByLabel(/Send my questions/).check();
+      await page.getByLabel(/Send my questions|Use my question in/).check();
       await page.getByRole('button', { name: 'Ask' }).click();
       const turn = page.getByRole('article').first();
       await expect(turn.getByText(scenario.visible, { exact: false })).toBeVisible();
@@ -104,8 +105,9 @@ test('a stated zero cost draws no positive-width bar', async ({ page }) => {
     const reject = page.getByRole('button', { name:'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('Compare the figures I supplied.');
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question in/).check();
     await page.getByRole('button', { name:'Ask' }).click();
+    await page.getByText('Show the figures', {exact:true}).click();
     const figure = page.getByRole('figure');
     await expect(figure).toContainText('$0');
     await expect(figure.locator('.fill').first()).toHaveCSS('width', '0px');
@@ -132,7 +134,7 @@ test('clearing during a follow-up prevents its late reply from restoring private
     const reject = page.getByRole('button', { name:'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('My initial private decision.');
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question in/).check();
     await page.getByRole('button', { name:'Ask' }).click();
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.getByLabel('Ask a follow-up or correct me').fill('Old private follow-up.');
@@ -140,9 +142,9 @@ test('clearing during a follow-up prevents its late reply from restoring private
     await requested;
     await page.getByRole('button', { name:'Start a new question' }).click();
     await expect(page.getByRole('article')).toHaveCount(0);
-    await expect(page.getByLabel(/Send my questions/)).not.toBeChecked();
+    await expect(page.getByLabel(/Send my questions|Use my question in/)).not.toBeChecked();
     await page.getByLabel('Your question').fill('A different new question.');
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question in/).check();
     await page.getByRole('button', { name:'Ask' }).click();
     await expect(page.getByRole('heading', { name:'Your new decision', exact:true })).toBeVisible();
     const done = page.waitForResponse(r => r.url().endsWith('/assistDecision') && r.request().postDataJSON()?.data?.question === 'Old private follow-up.');

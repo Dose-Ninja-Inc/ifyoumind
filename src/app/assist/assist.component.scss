@@ -43,3 +43,21 @@ h2.understood { font-size:15px; font-weight:500; color:var(--iy-muted); margin:0
 .follow { display:grid; gap:8px; }
 // Grid children may shrink below their content.
 main > *, .turn > * { min-width:0; }
+
+// Reset: a quiet question-led entry and a single, unboxed reading column.
+:host { --iy-reading: 720px; --iy-radius:12px; --iy-panel-radius:16px; }
+.top { border:0; padding-block:18px; }
+.badge { font-size:12px; letter-spacing:0; text-transform:none; font-weight:500; padding:3px 9px; }
+main { padding-top:20px; gap:24px; }
+main > section:first-of-type h1 { margin:28px 0 12px; }
+.lede { font-size:17px; }
+.ask { gap:12px; margin-top:22px; }
+textarea { background:var(--iy-paper); padding:14px; }
+.notice { font-size:13px; padding:9px 11px; }
+.turn { border:0; border-radius:0; background:none; padding:0 0 20px; border-bottom:1px solid var(--iy-line); gap:18px; }
+.you { font:500 16px/1.45 var(--iy-body); justify-self:end; max-width:90%; padding:11px 15px; border-radius:14px 14px 3px 14px; background:var(--iy-panel); overflow-wrap:anywhere; }
+.you .k { font-size:11px; letter-spacing:0; text-transform:none; }
+.you .to { display:block; font-size:13px; }
+.follow { gap:10px; }
+.clarification { font-weight:600; line-height:1.4; }
+.evidence summary { cursor:pointer; min-height:44px; color:var(--iy-periwinkle); }

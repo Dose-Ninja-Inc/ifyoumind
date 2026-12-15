@@ -30,8 +30,6 @@ export class AssistComponent implements OnInit {
   status = '';
   message = '';
   followUp = '';
-  reply = '';
-  replyError = '';
   examples: PreviewExample[] = [];
   simulated = false;
   researchAvailable = false;
@@ -56,17 +54,26 @@ export class AssistComponent implements OnInit {
 
   /** The person's own question or correction, including a tapped suggestion. */
   async askFollowUp(text = this.followUp) {
-    this.error = ''; this.replyError = '';
+    this.error = '';
     if (text.trim().length < 2) { this.error = 'Write your follow-up first.'; return; }
     await this.send({ ...this.inputs, question: text.trim() }, this.history(false));
   }
 
+  get clarification(): string | null { return this.entries.at(-1)?.view.question ?? null; }
+
+  /** One composer, retaining the existing distinction between follow-ups and replies to a question. */
+  async continueConversation(text = this.followUp) {
+    if (this.pendingResearch) return;
+    if (this.clarification) await this.answerQuestion(text);
+    else await this.askFollowUp(text);
+  }
+
   /** The person's answer to the assistant's question. The question itself is never sent as their words. */
-  async answerQuestion(text = this.reply) {
-    this.error = ''; this.replyError = '';
+  async answerQuestion(text: string) {
+    this.error = '';
     const asked = this.entries.at(-1)?.view.question;
     if (!asked) return;
-    if (!text.trim()) { this.replyError = 'Write your answer first.'; return; }
+    if (!text.trim()) { this.error = 'Write your answer first.'; return; }
     await this.send({ ...this.inputs, question: text.trim() }, this.history(true), asked);
   }
 
@@ -89,7 +96,7 @@ export class AssistComponent implements OnInit {
       if (r.preview === 'simulated') this.simulated = true;
       if (r.state !== 'ok' || !r.answer) { this.message = MESSAGES[r.state] ?? MESSAGES['unavailable']; this.status = this.message; return; }
       this.entries = [...this.entries, { question: inputs.question, view: r.answer, ...(answered ? { answered } : {}) }];
-      this.followUp = ''; this.reply = ''; this.message = ''; this.status = 'Answer ready.';
+      this.followUp = ''; this.message = ''; this.status = 'Answer ready.';
       afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });
     } catch {
       if (generation !== this.generation) return;
@@ -120,11 +127,11 @@ export class AssistComponent implements OnInit {
       }
       if (r.state !== 'ok' || !r.answer) { this.message = r.state === 'not_found' ? 'I couldn’t find usable source evidence. Your conversation is still here.' : MESSAGES[r.state] ?? 'I couldn’t complete that check. Your conversation is still here.'; this.status = this.message; return; }
       this.entries = [...this.entries, { question: inputs.question, view: r.answer, research: r }];
-      this.researchActive = true; this.followUp = ''; this.reply = ''; this.status = r.reusedEvidence ? 'Updated using existing evidence; no new search.' : 'Research answer ready.';
+      this.researchActive = true; this.followUp = ''; this.status = r.reusedEvidence ? 'Updated using existing evidence; no new search.' : 'Research answer ready.';
       afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });
     } catch { if (generation === this.generation) { this.message = 'That check didn’t finish. Your conversation is still here; no automatic retry was made.'; this.status = this.message; } }
     finally { if (generation === this.generation) this.working = false; }
   }
 
-  startAgain() { this.pendingResearch = undefined; this.researchActive = false; this.decisionId = crypto.randomUUID(); this.generation++; this.working = false; this.error = ''; this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.reply = ''; this.replyError = ''; this.message = ''; this.status = ''; }
+  startAgain() { this.pendingResearch = undefined; this.researchActive = false; this.decisionId = crypto.randomUUID(); this.generation++; this.working = false; this.error = ''; this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.message = ''; this.status = ''; }
 }

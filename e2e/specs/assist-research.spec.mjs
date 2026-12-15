@@ -24,7 +24,7 @@ async function setup(page,info,enabled=true){
  // Existing native-preview QA convention: SDK emulator ribbon is not product UI. Keep actual consent untouched.
  await page.addStyleTag({content:'.firebase-emulator-warning{display:none}'});
  const reject=page.getByRole('button',{name:'Reject analytics'});await expect(reject).toBeVisible();await reject.click();
- await page.getByRole('button',{name:question,exact:true}).click();await page.getByLabel(/Send my questions/).check();await page.getByRole('button',{name:'Ask',exact:true}).click();
+ await page.getByRole('button',{name:question,exact:true}).click();await page.getByLabel(/Send my questions|Use my question in/).check();await page.getByRole('button',{name:'Ask',exact:true}).click();
  await expect(page.getByRole('article')).toHaveCount(1);
  return {f,calls};
  } catch(error) { await cleanupFixture(f); throw error; }
@@ -45,7 +45,7 @@ test('research permission can be declined, then granted; corrections reuse and c
   await page.getByRole('button',{name:'Check public details'}).click();await page.getByRole('button',{name:'Allow public research'}).click();
   await expect(page.getByRole('article')).toHaveCount(2);
   expect(calls.at(-1).research).toEqual({consent:'decision-research-v1',confirmedQueries:[query]});expect(calls.at(-1).actionId).toBe(calls.at(-2).actionId);
-  await expect(page.getByRole('article').last()).toContainText('$595');await expect(page.getByRole('link',{name:'Controlled source fixture'})).toHaveAttribute('href',citation.url);
+  await expect(page.getByRole('article').last()).toContainText('$595');await page.getByText('Sources and limits',{exact:true}).click();await expect(page.getByRole('link',{name:'Controlled source fixture'})).toHaveAttribute('href',citation.url);
   await expect(page.getByRole('link',{name:'UNSAFE-LINK'})).toHaveCount(0);
   await page.getByLabel('Ask a follow-up or correct me').fill('Actually FoundersCard Elite is $650 a year. Is SELECT worth adding?');await page.getByRole('button',{name:'Ask',exact:true}).click();
   await expect(page.getByRole('article')).toHaveCount(3);await expect(page.getByRole('article').last()).toContainText('$350');await expect(page.getByRole('article').last()).toContainText('no new search');

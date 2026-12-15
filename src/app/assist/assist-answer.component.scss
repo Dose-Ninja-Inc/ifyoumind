@@ -43,3 +43,18 @@ thead th { font-size:14px; } tbody th { font-size:16px; }
 td { font-weight:600; } td.unknown { color:var(--iy-muted); font-weight:400; }
 .tag { display:block; font-size:12px; color:var(--iy-periwinkle); }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+.take { border:0; padding:0; }
+.verdict { font-size:23px; }
+.capability { border:0; padding:0; font-size:13px; }
+.considerations { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+.considerations li { min-width:0; overflow-wrap:anywhere; }
+.considerations .src { display:block; }
+.considerations .para { display:block; }
+.considerations .evidence { padding:0; }
+.figures { padding:0; }
+.figures > summary { color:var(--iy-periwinkle); }
+.figures > *:not(summary) { margin:10px 0; }
+.path { padding-left:20px; list-style:disc; }
+.path li { padding:0 0 4px; }
+.path li::before, .path li::after { display:none; }

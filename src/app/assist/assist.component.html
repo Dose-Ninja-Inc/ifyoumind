@@ -6,14 +6,14 @@
 
 <main id="assist-main" tabindex="-1">
   @if (simulated) {
-    <p class="notice" role="note">Local preview: a simulated model that only knows the example questions. Nothing is sent to OpenAI.</p>
+    <p class="notice" role="note">Local preview · scripted answers, not live AI or research. Nothing is sent to OpenAI.</p>
   }
   <p class="sr" aria-live="polite">{{ status }}</p>
 
   @if (!entries.length) {
     <section aria-labelledby="ask-title">
-      <h1 id="ask-title">What’s on your <em>mind</em>?</h1>
-      <p class="lede">Ask anything you’re trying to figure out: a question, a comparison or a decision. I’ll explain what matters for you, be clear about what I’m not sure of, and you can keep asking.</p>
+      <h1 id="ask-title">Let’s <em>figure it out.</em></h1>
+      <p class="lede">Ask a question or tell me what you’re deciding.</p>
       <form class="ask" (submit)="$event.preventDefault(); ask()">
         <label for="q" class="label">Your question</label>
         <textarea id="q" rows="2" maxlength="500" [value]="inputs.question" (input)="set('question', $any($event.target).value)"
@@ -28,24 +28,26 @@
         }
         <div class="consent">
           <input id="consent" type="checkbox" [checked]="consent" (change)="consent = $any($event.target).checked">
-          <label for="consent">Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. Please leave out names, account numbers and health details.</label>
+          <label for="consent">@if (simulated) { Use my question in this local scripted preview. Nothing is sent to OpenAI. } @else { Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. Please leave out names, account numbers and health details. }</label>
         </div>
         <p id="ask-error" class="error" role="alert">{{ error }}</p>
         <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Ask' }}</button>
       </form>
       @if (message) { <p class="error" role="alert">{{ message }}</p> }
       @if (examples.length) {
-        <p class="muted small">Example questions for the local preview:</p>
-        <div class="chips">@for (e of examples; track e.id) { <button class="chip" type="button" (click)="useExample(e)">{{ e.question }}</button> }</div>
+        <p class="muted small">Try an example:</p>
+        <div class="chips">@for (e of examples.slice(0, 3); track e.id) { <button class="chip" type="button" (click)="useExample(e)">{{ e.question }}</button> }</div>
+        @if (examples.length > 3) { <details class="evidence"><summary>More examples</summary><div class="chips">@for (e of examples.slice(3); track e.id) { <button class="chip" type="button" (click)="useExample(e)">{{ e.question }}</button> }</div></details> }
       }
     </section>
   } @else {
+    <h1 class="sr">Your conversation</h1>
     <div class="bar"><span class="muted small">This conversation stays on this page. Nothing is saved.</span><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
 
     @for (e of entries; track $index; let last = $last; let i = $index) {
       <article class="turn" [attr.aria-labelledby]="'t' + i">
         <p class="you"><span class="k">{{ e.answered ? 'You answered' : 'You asked' }}</span>@if (e.answered) { <span class="to">{{ e.answered }}</span> }{{ e.question }}</p>
-        <h2 [id]="'t' + i" tabindex="-1" #turnHeading class="understood">{{ e.view.understood }}</h2>
+        <h2 [id]="'t' + i" tabindex="-1" #turnHeading class="sr understood">{{ e.view.understood }}</h2>
 
         @if (e.view.refusal) {
           <p class="lead">{{ e.view.refusal }}</p>
@@ -55,28 +57,20 @@
             <p class="note" role="note">{{ e.research.notice }}</p>
             @if (e.research.reusedEvidence) { <p class="note">Updated from existing evidence; no new search.</p> }
             @if (e.research.citations.length) {
-              <section [attr.aria-labelledby]="'research-sources-' + i">
-                <h3 [id]="'research-sources-' + i">Sources and limits</h3>
+              <details class="evidence">
+                <summary>Sources and limits</summary>
                 <ul>@for (source of e.research.citations; track source.id) {
                   <li><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
                     <p>{{ source.excerpt }}</p><p class="muted small">{{ e.research.simulation ? 'Simulated source, not verified live' : 'Excerpt checked against source; applicability not confirmed' }} · Retrieved {{ source.retrievedAt }}</p></li>
                 }</ul>
-              </section>
+              </details>
             }
             @if (e.view.to_check.length) { <ul>@for (item of e.view.to_check; track $index) { <li>{{ item }}</li> }</ul> }
           } @else { <app-assist-answer [view]="e.view" [index]="i" /> }
 
-          @if (last && e.view.question) {
-            <form class="ask-back" (submit)="$event.preventDefault(); answerQuestion()">
-              <label for="reply"><span class="k">A question for you</span>{{ e.view.question }}</label>
-              <textarea id="reply" rows="2" maxlength="500" [value]="reply" (input)="reply = $any($event.target).value; replyError = ''" placeholder="Your answer" [attr.aria-invalid]="replyError ? 'true' : null" aria-describedby="reply-error"></textarea>
-              <p id="reply-error" class="error" role="alert">{{ replyError }}</p>
-              <div class="chips"><button class="primary" type="submit" [disabled]="working">Send answer</button><button class="link" type="button" [disabled]="working" (click)="answerQuestion('I don’t know.')">I don’t know</button></div>
-            </form>
-          }
           @if (last && e.view.follow_ups.length) {
-            <p class="muted small" [id]="'next' + i">You could ask me:</p>
-            <div class="chips" role="group" [attr.aria-labelledby]="'next' + i">@for (f of e.view.follow_ups; track $index) { <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(f)">{{ f }}</button> }</div>
+
+            <div class="chips" role="group" aria-label="Suggested follow-ups">@for (f of e.view.follow_ups; track $index) { <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(f)">{{ f }}</button> }</div>
           }
         }
       </article>
@@ -97,11 +91,18 @@
         </div>
       </section>
     }
-    <form class="follow" (submit)="$event.preventDefault(); askFollowUp()">
-      <label for="fu" class="label">Ask a follow-up or correct me</label>
-      <textarea id="fu" rows="2" maxlength="500" [value]="followUp" (input)="followUp = $any($event.target).value" placeholder="For example: Actually, I mostly use it for video editing."></textarea>
-      <p class="error" role="alert">{{ error }}</p>
-      <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Ask' }}</button>
+    <form class="follow" (submit)="$event.preventDefault(); continueConversation()">
+      @if (clarification; as q) {
+        <label for="fu" class="clarification">{{ q }}</label>
+      } @else {
+        <label for="fu" class="label">Ask a follow-up or correct me</label>
+      }
+      <textarea id="fu" rows="2" maxlength="500" [value]="followUp" (input)="followUp = $any($event.target).value; error = ''" [placeholder]="clarification ? 'Answer in your own words…' : 'Ask anything else…'" [attr.aria-invalid]="error ? 'true' : null" aria-describedby="follow-error"></textarea>
+      <p id="follow-error" class="error" role="alert">{{ error }}</p>
+      <div class="chips">
+        <button class="primary" type="submit" [disabled]="working || !!pendingResearch">{{ working ? 'Thinking…' : clarification ? 'Send answer' : 'Ask' }}</button>
+        @if (clarification) { <button class="link" type="button" [disabled]="working || !!pendingResearch" (click)="continueConversation('I don’t know.')">I don’t know</button> }
+      </div>
     </form>
   }
 </main>

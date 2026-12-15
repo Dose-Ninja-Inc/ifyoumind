@@ -80,6 +80,17 @@
                 }
               ]
             },
+            "assist-review": {
+              "browser": "review/consumer-reset/main.ts",
+              "index": "review/consumer-reset/index.html",
+              "tsConfig": "review/consumer-reset/tsconfig.json",
+              "outputPath": "dist/assist-review",
+              "styles": [],
+              "assets": [{"glob": "**/*.woff2", "input": "public/fonts", "output": "/fonts"}],
+              "optimization": {"scripts": true, "styles": {"minify": true, "inlineCritical": false}, "fonts": false},
+              "outputHashing": "all",
+              "sourceMap": false
+            },
             "discovery": {
               "browser": "src/discovery-main.ts",
               "index": {

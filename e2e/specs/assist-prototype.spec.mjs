@@ -17,11 +17,11 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
   await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.firebase-emulator-warning{display:none!important}'; document.head.appendChild(st); }));
   try {
     await signInThroughUi(page, f, '/login?returnUrl=' + encodeURIComponent('/assist'));
-    await expect(page.getByRole('heading', { name: 'What’s on your mind?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Let’s figure it out.' })).toBeVisible();
     // Decline optional analytics so the consent banner doesn't cover the follow-up box on small screens.
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
-    await expect(page.getByRole('note')).toContainText('simulated model');
+    await expect(page.getByRole('note')).toContainText('scripted answers');
     await expectAccessible(page);
 
     // Ask: an explanatory question, not a comparison. Consent first.
@@ -29,7 +29,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await page.getByRole('button', { name: 'Ask' }).click();
     await expect(page.getByRole('alert').first()).toContainText('Tick the box');
     expect(calls).toEqual([]);
-    await page.getByLabel(/Send my questions and the text above to OpenAI/).check();
+    await page.getByLabel(/Send my questions|Use my question in/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
 
     // Understand + explain: the answer leads, and it explains rather than quoting a price.
@@ -37,7 +37,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await expect(turn.getByRole('heading', { level: 2 })).toBeFocused();
     await expect(turn.locator('.para').first()).toContainText('you may not need to');   // "why" keeps its first paragraph in view
     await expect(turn.getByText('The reasons people upgrade are usually specific')).toBeVisible();
-    await expect(turn.getByRole('heading', { name: 'My take' })).toBeVisible();
+    await expect(turn.getByRole('heading', { name: 'Recommendation' })).toBeVisible();
     await expect(turn.getByText('General knowledge · check', { exact: true }).first()).toBeVisible();
     await expect(turn.getByText(/^(Worth checking before you decide|Other things to check)$/)).toBeVisible();
     await expect(turn).toContainText('I haven’t looked anything up.');
@@ -53,15 +53,16 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Personal circumstances: what they already have changes the question; their own figure is shown and sourced.
     await page.getByRole('button', { name: 'Start a new question' }).click();
     await page.getByRole('button', { name: /Is SELECT worth adding/ }).click();
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question in/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     const add = page.getByRole('article').first();
     await expect(add.getByRole('heading', { level: 2 })).toContainText('already have FoundersCard Elite');
-    const owned = add.locator('.cards li').filter({ hasText: 'You already pay for Elite' });
+    const owned = add.locator('.considerations li').filter({ hasText: 'You already pay for Elite' });
     await expect(owned.getByText('You told me', { exact: true })).toBeVisible();
     await owned.locator('summary').click();
     await expect(owned.getByText('From what you told me: “grandfathered rate of $595 a year”')).toBeVisible();
-    await expect(add).toContainText('FoundersCard Elite: annual fee $595 a year');   // one figure is a sentence, not a table
+    await add.getByText('Show the figures', {exact:true}).click();
+    await expect(add.getByText('FoundersCard Elite: annual fee $595 a year')).toBeVisible();   // one figure is a sentence, not a table
     await expect(add.getByRole('table')).toHaveCount(0);
     await expect(add.getByRole('figure')).toHaveCount(0);
     await page.screenshot({ path: `test-results/assist-prototype/personal-${info.project.name}.png`, fullPage: true });
@@ -70,7 +71,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     // Issue #157: the assistant asks, the person answers. Its question is never a button that sends it as theirs.
     const price = 'What Select price were you quoted?';
     await expect(page.getByRole('button', { name: price })).toHaveCount(0);
-    await expect(page.getByRole('group', { name: 'You could ask me:' }).getByRole('button')).toHaveText(['Should I switch to SELECT instead of adding it?', 'How do I work out which benefits I actually use?']);
+    await expect(page.getByRole('group', { name: 'Suggested follow-ups' }).getByRole('button')).toHaveText(['Should I switch to SELECT instead of adding it?', 'How do I work out which benefits I actually use?']);
     const box = page.getByLabel(price);
     await page.getByRole('button', { name: 'Send answer' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Write your answer first.' })).toBeVisible();
@@ -81,7 +82,7 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     const size = page.viewportSize();
     for (const w of [320, 390, 820, 1280]) { await page.setViewportSize({ width: w, height: 844 }); await expectNoHorizontalScroll(page); }
     await page.setViewportSize(size);
-    await page.locator('form.ask-back').screenshot({ path: `test-results/assist-prototype/question-${info.project.name}.png` });
+    await page.locator('form.follow').screenshot({ path: `test-results/assist-prototype/question-${info.project.name}.png` });
     await page.getByRole('button', { name: 'Send answer' }).click();
     await expect(page.getByRole('article')).toHaveCount(2);
     expect(calls.length).toBe(sentBefore + 1);
@@ -124,7 +125,7 @@ test('not knowing is an answer: one tap replies to the question, as the person',
     const reject = page.getByRole('button', { name: 'Reject analytics' });
     if (await reject.isVisible().catch(() => false)) await reject.click();
     await page.getByLabel('Your question').fill('Is it worth adding?');
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question in/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     await page.getByRole('button', { name: 'I don’t know' }).click();
     await expect(page.getByRole('article')).toHaveCount(2);
@@ -138,10 +139,10 @@ test('a signed-in account that is not on the allowlist sees a plain message, and
   const other = await createFixture('T92-assist-other');
   try {
     await signInThroughUi(page, other, '/login?returnUrl=' + encodeURIComponent('/assist'));
-    await expect(page.getByRole('heading', { name: 'What’s on your mind?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Let’s figure it out.' })).toBeVisible();
     await expect(page.getByRole('note')).toHaveCount(0);
     await page.getByLabel('Your question').fill('Should I cancel my streaming bundle?');
-    await page.getByLabel(/Send my questions/).check();
+    await page.getByLabel(/Send my questions|Use my question in/).check();
     await page.getByRole('button', { name: 'Ask' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'isn’t open to this account yet' })).toBeVisible();
     await expectAccessible(page);
