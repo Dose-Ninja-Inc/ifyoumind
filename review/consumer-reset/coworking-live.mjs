@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const ROOT = process.cwd();
-const SOURCE = '337dd5d2df47a40826f8a55b8ea9b79ccdb6695c';
+const SOURCE = 'a24101a510a4baac24a8251ce6251c7d371426e0';
 const HARNESS_SHA256 = '52dc127e32d920dd342804f0815b3bbc2bb618aa3d538a9834091278ee252a61';
 const sha = value => createHash('sha256').update(value).digest('hex');
 const replace = (code, from, to, count = 1) => {
