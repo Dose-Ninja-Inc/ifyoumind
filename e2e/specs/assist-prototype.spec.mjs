@@ -39,7 +39,8 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     await expect(turn.getByText('The reasons people upgrade are usually specific')).toBeVisible();
     await expect(turn.getByRole('heading', { name: 'Recommendation' })).toBeVisible();
     await expect(turn.getByText('General knowledge · check', { exact: true }).first()).toBeVisible();
-    await expect(turn.getByText(/^(Worth checking before you decide|Other things to check)$/)).toBeVisible();
+    await expect(turn.getByRole('heading', { name: /^(Worth checking before you decide|Other things to check)$/ })).toBeAttached();
+    await expect(turn.locator('.check-single, .list li').first()).toBeVisible();
     await expect(turn).toContainText('I haven’t looked anything up.');
     await expect(turn).not.toContainText('$');
     await page.screenshot({ path: `test-results/assist-prototype/explain-${info.project.name}.png`, fullPage: true });
@@ -91,6 +92,8 @@ test('a founder asks in plain words, gets an answer that explains, sees where ea
     const second = page.getByRole('article').nth(1);
     await expect(second).toContainText('You answered');
     await expect(second).toContainText('About $300 a year');
+    await expect(second.locator('.you')).not.toContainText(price);
+    await expect(add.locator('.clarification-history')).toHaveText(price);
     await expect(second).not.toContainText('haven’t told me');
     await expect(page.getByLabel(price)).toHaveCount(0);   // answered: not asked again
     await second.screenshot({ path: `test-results/assist-prototype/answered-${info.project.name}.png` });

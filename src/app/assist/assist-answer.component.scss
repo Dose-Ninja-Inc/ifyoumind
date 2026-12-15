@@ -58,3 +58,5 @@ td { font-weight:600; } td.unknown { color:var(--iy-muted); font-weight:400; }
 .path { padding-left:20px; list-style:disc; }
 .path li { padding:0 0 4px; }
 .path li::before, .path li::after { display:none; }
+
+.check-single { font-size:14px; }

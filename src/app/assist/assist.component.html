@@ -42,11 +42,11 @@
     </section>
   } @else {
     <h1 class="sr">Your conversation</h1>
-    <div class="bar"><span class="muted small">This conversation stays on this page. Nothing is saved.</span><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
+    <div class="bar"><span class="muted small">Conversation stays on this page. Nothing is saved.</span><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
 
     @for (e of entries; track $index; let last = $last; let i = $index) {
       <article class="turn" [attr.aria-labelledby]="'t' + i">
-        <p class="you"><span class="k">{{ e.answered ? 'You answered' : 'You asked' }}</span>@if (e.answered) { <span class="to">{{ e.answered }}</span> }{{ e.question }}</p>
+        <p class="you"><span class="sr">{{ e.answered ? 'You answered' : 'You asked' }}: </span>{{ e.question }}</p>
         <h2 [id]="'t' + i" tabindex="-1" #turnHeading class="sr understood">{{ e.view.understood }}</h2>
 
         @if (e.view.refusal) {
@@ -68,6 +68,9 @@
             @if (e.view.to_check.length) { <ul>@for (item of e.view.to_check; track $index) { <li>{{ item }}</li> }</ul> }
           } @else { <app-assist-answer [view]="e.view" [index]="i" /> }
 
+          @if (!last && entries[i + 1].answered && e.view.question === entries[i + 1].answered) {
+            <p class="clarification-history">{{ e.view.question }}</p>
+          }
           @if (last && e.view.follow_ups.length) {
 
             <div class="chips" role="group" aria-label="Suggested follow-ups">@for (f of e.view.follow_ups; track $index) { <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(f)">{{ f }}</button> }</div>
