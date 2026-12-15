@@ -42,18 +42,18 @@
     </section>
   } @else {
     <h1 class="sr">Your conversation</h1>
-    <div class="bar"><span class="muted small">Conversation stays on this page. Nothing is saved.</span><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
+    <div class="bar"><button class="link" type="button" (click)="startAgain()">Start a new question</button></div>
 
     @for (e of entries; track $index; let last = $last; let i = $index) {
       <article class="turn" [attr.aria-labelledby]="'t' + i">
         <p class="you"><span class="sr">{{ e.answered ? 'You answered' : 'You asked' }}: </span>{{ e.question }}</p>
-        <h2 [id]="'t' + i" tabindex="-1" #turnHeading class="sr understood">{{ e.view.understood }}</h2>
+        <h2 [id]="'t' + i" tabindex="-1" #turnHeading class="sr understood">Answer {{ i + 1 }}</h2>
 
         @if (e.view.refusal) {
-          <p class="lead">{{ e.view.refusal }}</p>
+          <p class="lead">{{ plainReply(e.view.refusal) }}</p>
         } @else {
           @if (e.research) {
-            @for (paragraph of e.view.answer; track $index) { @if (paragraph !== e.research.notice) { <p class="lead">{{ paragraph }}</p> } }
+            @for (paragraph of replyParagraphs(e.view.answer, e.view.understood, e.view.question); track $index) { @if (paragraph !== e.research.notice) { <p class="lead">{{ paragraph }}</p> } }
             <p class="note" role="note">{{ e.research.notice }}</p>
             @if (e.research.reusedEvidence) { <p class="note">Updated from existing evidence; no new search.</p> }
             @if (e.research.citations.length) {
@@ -68,18 +68,24 @@
             @if (e.view.to_check.length) { <ul>@for (item of e.view.to_check; track $index) { <li>{{ item }}</li> }</ul> }
           } @else { <app-assist-answer [view]="e.view" [index]="i" /> }
 
-          @if (!last && entries[i + 1].answered && e.view.question === entries[i + 1].answered) {
-            <p class="clarification-history">{{ e.view.question }}</p>
+          @if (!last && e.offeredQuestion && e.offeredQuestion === entries[i + 1].answered) {
+            <p class="clarification-history">{{ plainReply(e.offeredQuestion) }}</p>
           }
-          @if (last && e.view.follow_ups.length) {
-
-            <div class="chips" role="group" aria-label="Suggested follow-ups">@for (f of e.view.follow_ups; track $index) { <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(f)">{{ f }}</button> }</div>
+          @if (last && followUps.length) {
+            <div class="chips" role="group" aria-label="Suggested follow-ups">
+              @for (f of followUps; track $index) {
+                <button class="chip small" type="button" [disabled]="working" (click)="askFollowUp(f)">{{ plainReply(f) }}</button>
+              }
+            </div>
           }
         }
       </article>
     }
 
     @if (message) { <p class="error" role="alert">{{ message }}</p> }
+    @if (!entries[entries.length - 1].research && entries[entries.length - 1].view.route === 'answer') {
+      <p class="muted small" role="note">No web sources checked. Current details may change.</p>
+    }
     @if (researchAvailable && !pendingResearch) { <button class="link" type="button" [disabled]="working" (click)="prepareResearch()" #researchStart>Check public details</button> }
     @if (pendingResearch; as pending) {
       <section class="consent" aria-labelledby="research-permission">
@@ -96,7 +102,7 @@
     }
     <form class="follow" (submit)="$event.preventDefault(); continueConversation()">
       @if (clarification; as q) {
-        <label for="fu" class="clarification">{{ q }}</label>
+        <label for="fu" class="clarification">{{ plainReply(q) }}</label>
       } @else {
         <label for="fu" class="label">Ask a follow-up or correct me</label>
       }

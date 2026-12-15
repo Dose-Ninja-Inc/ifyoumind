@@ -1,13 +1,14 @@
 import { Component, ElementRef, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit } from '@angular/core';
 import { AssistAnswerComponent } from './assist-answer.component';
 import { AssistResult, AssistService, CompanionView, Inputs, PreviewExample, Turn, ResearchReply } from './assist.service';
+import { copyKey, plainReply, replyParagraphs } from './conversation-copy';
 import { historyToSend } from './history';
 
 // Founder-only decision companion: Ask -> Understand -> Reason -> Explain -> Explore.
 // The person asks in their own words; the answer leads, every point says where it comes from, and follow-ups continue
 // the conversation. Earlier turns live only in this page and are sent back for context; nothing is saved.
 /** `answered`: the assistant's question that `question` replied to, when it was an answer rather than a new question. */
-interface Entry { question: string; view: CompanionView; answered?: string; research?: ResearchReply }
+interface Entry { question: string; view: CompanionView; answered?: string; offeredQuestion?: string; research?: ResearchReply }
 const MESSAGES: Record<string, string> = {
   disabled: 'The decision assistant isn’t open to this account yet. It’s a private preview for invited people only.',
   limit: 'You’ve reached today’s limit for questions. Please come back tomorrow.',
@@ -59,7 +60,29 @@ export class AssistComponent implements OnInit {
     await this.send({ ...this.inputs, question: text.trim() }, this.history(false));
   }
 
-  get clarification(): string | null { return this.entries.at(-1)?.view.question ?? null; }
+  readonly plainReply = plainReply;
+  readonly replyParagraphs = replyParagraphs;
+
+  get clarification(): string | null { return this.entries.at(-1)?.offeredQuestion ?? null; }
+
+  private nextQuestion(question: string | null, userText: string): string | undefined {
+    if (!question) return undefined;
+    const key = copyKey(question);
+    const alreadyCovered = this.entries.some(entry =>
+      [entry.question, entry.offeredQuestion].some(prior => prior && copyKey(prior) === key));
+    return copyKey(userText) === key || alreadyCovered ? undefined : question;
+  }
+
+  get followUps(): string[] {
+    if (this.clarification) return [];
+    const seen = new Set(this.entries.flatMap(entry => [entry.question, entry.offeredQuestion ?? '']).map(copyKey));
+    return (this.entries.at(-1)?.view.follow_ups ?? []).filter(question => {
+      const key = copyKey(question);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 2);
+  }
 
   /** One composer, retaining the existing distinction between follow-ups and replies to a question. */
   async continueConversation(text = this.followUp) {
@@ -71,7 +94,7 @@ export class AssistComponent implements OnInit {
   /** The person's answer to the assistant's question. The question itself is never sent as their words. */
   async answerQuestion(text: string) {
     this.error = '';
-    const asked = this.entries.at(-1)?.view.question;
+    const asked = this.clarification;
     if (!asked) return;
     if (!text.trim()) { this.error = 'Write your answer first.'; return; }
     await this.send({ ...this.inputs, question: text.trim() }, this.history(true), asked);
@@ -79,7 +102,7 @@ export class AssistComponent implements OnInit {
 
   private history(replying: boolean): Turn[] {
     const turns: Turn[] = this.entries.map(e => ({ question: e.question, understood: e.view.understood,
-      ...(e.view.question ? { asked: e.view.question } : {}), ...(e.view.recommendation.verdict ? { told: e.view.recommendation.verdict } : {}),
+      ...(e.offeredQuestion ? { asked: e.offeredQuestion } : {}), ...(e.view.recommendation.verdict ? { told: e.view.recommendation.verdict } : {}),
       ...(e.answered ? { answered: e.answered } : {}), ...(e.view.localContext ? { localContext: e.view.localContext } : {}) }));
     if (replying) turns[turns.length - 1] = { ...turns[turns.length - 1], replying: true };
     return historyToSend(turns);
@@ -95,7 +118,7 @@ export class AssistComponent implements OnInit {
       if (generation !== this.generation) return;
       if (r.preview === 'simulated') this.simulated = true;
       if (r.state !== 'ok' || !r.answer) { this.message = MESSAGES[r.state] ?? MESSAGES['unavailable']; this.status = this.message; return; }
-      this.entries = [...this.entries, { question: inputs.question, view: r.answer, ...(answered ? { answered } : {}) }];
+      this.entries = [...this.entries, { question: inputs.question, view: r.answer, offeredQuestion: this.nextQuestion(r.answer.question, inputs.question), ...(answered ? { answered } : {}) }];
       this.followUp = ''; this.message = ''; this.status = 'Answer ready.';
       afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });
     } catch {
@@ -126,7 +149,7 @@ export class AssistComponent implements OnInit {
         this.pendingResearch = { inputs, history, actionId, preview: r.consentPreview }; this.status = 'Your permission is needed before public research.'; afterNextRender(() => { if (generation === this.generation) this.researchPermission?.first?.nativeElement.focus(); }, { injector: this.injector }); return;
       }
       if (r.state !== 'ok' || !r.answer) { this.message = r.state === 'not_found' ? 'I couldn’t find usable source evidence. Your conversation is still here.' : MESSAGES[r.state] ?? 'I couldn’t complete that check. Your conversation is still here.'; this.status = this.message; return; }
-      this.entries = [...this.entries, { question: inputs.question, view: r.answer, research: r }];
+      this.entries = [...this.entries, { question: inputs.question, view: r.answer, offeredQuestion: this.nextQuestion(r.answer.question, inputs.question), research: r }];
       this.researchActive = true; this.followUp = ''; this.status = r.reusedEvidence ? 'Updated using existing evidence; no new search.' : 'Research answer ready.';
       afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });
     } catch { if (generation === this.generation) { this.message = 'That check didn’t finish. Your conversation is still here; no automatic retry was made.'; this.status = this.message; } }

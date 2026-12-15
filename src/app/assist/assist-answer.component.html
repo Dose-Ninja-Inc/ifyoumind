@@ -1,12 +1,11 @@
 @if (plan.verdict) {
   <div class="take">
     <h3 class="sr" [id]="'take' + index">Recommendation</h3>
-    <p class="verdict">{{ plan.verdict }}</p>
+    <p class="verdict">{{ plainReply(plan.verdict) }}</p>
   </div>
 }
 @for (p of plan.shown; track $index; let first = $first) { <p class="para" [class.lead]="first && !plan.verdict">{{ p }}</p> }
 
-<p class="note capability" role="note">I haven’t looked anything up.@if (!plan.checks.length) { Current details may be out of date. }</p>
 @if (view.removed) { <p class="note">I left out {{ view.removed }} statement{{ view.removed === 1 ? '' : 's' }} I couldn’t stand behind, for example a price you didn’t give me.</p> }
 
 @if (view.comparison; as c) {
@@ -35,7 +34,7 @@
 @if (plan.changers.length) {
   <div>
     <h3 [id]="'chg' + index">What could change this</h3>
-    <ol class="path">@for (d of plan.changers; track $index) { <li>{{ d }}</li> }</ol>
+    <ol class="path">@for (d of plan.changers; track $index) { <li>{{ plainReply(d) }}</li> }</ol>
   </div>
 }
 
@@ -45,10 +44,10 @@
   <ul class="considerations" aria-label="Considerations">
     @for (c of plan.cards; track $index) {
       <li>
-        <strong>{{ c.title }}</strong> — {{ c.detail }}
-        @if (c.forYou) { <span class="para">For you: {{ c.forYou }}</span> }
+        <strong>{{ plainReply(c.title) }}</strong> — {{ plainReply(c.detail) }}
+        @if (c.forYou) { <span class="para">For you: {{ plainReply(c.forYou) }}</span> }
         <span class="src" [attr.data-basis]="c.basis">{{ c.source }}</span>
-        @if (c.quote) { <details class="evidence"><summary>Evidence for {{ c.title }}</summary><p class="note">{{ c.basis === 'pasted_text' ? 'From text you pasted, not checked' : 'From what you told me' }}: “{{ c.quote }}”</p></details> }
+        @if (c.quote) { <details class="evidence"><summary>Evidence for {{ plainReply(c.title) }}</summary><p class="note">{{ c.basis === 'pasted_text' ? 'From text you pasted, not checked' : 'From what you told me' }}: “{{ c.quote }}”</p></details> }
       </li>
     }
   </ul>
@@ -58,9 +57,9 @@
   <div>
     <h3 [class.sr]="plan.checks.length === 1" [id]="'checks' + index">{{ plan.changers.length ? 'Other things to check' : 'Worth checking before you decide' }}</h3>
     @if (plan.checks.length === 1) {
-      <p class="note check-single">{{ plan.checks[0] }}</p>
+      <p class="note check-single">{{ plainReply(plan.checks[0]) }}</p>
     } @else {
-      <ul class="list">@for (t of plan.checks; track $index) { <li>{{ t }}</li> }</ul>
+      <ul class="list">@for (t of plan.checks; track $index) { <li>{{ plainReply(t) }}</li> }</ul>
     }
   </div>
 }

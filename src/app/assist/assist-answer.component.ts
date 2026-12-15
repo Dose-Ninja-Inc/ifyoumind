@@ -1,6 +1,7 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import type { Cell, CompanionView } from './assist.service';
 import { AssistCostChartComponent } from './assist-visuals.component';
+import { plainReply, replyParagraphs } from './conversation-copy';
 import { AnswerPlan, cardShowsForYou, planAnswer } from './visuals';
 
 const PER_WORDS: Record<string, string> = { once: ' one-off', hour: ' an hour', use: ' each time', week: ' a week', month: ' a month', year: ' a year' };
@@ -13,7 +14,11 @@ export class AssistAnswerComponent implements OnChanges {
   @Input({ required: true }) index!: number;
   plan!: AnswerPlan;
   readonly showsForYou = cardShowsForYou;
-  ngOnChanges() { this.plan = planAnswer(this.view); }
+  readonly plainReply = plainReply;
+  ngOnChanges() {
+    this.plan = planAnswer(this.view);
+    this.plan.shown = replyParagraphs(this.plan.shown, this.view.understood, this.view.question);
+  }
   cell(c: Cell | undefined): string {
     if (!c || c.status === 'unknown') return 'Not stated';
     if (c.status === 'included') return 'Yes';
