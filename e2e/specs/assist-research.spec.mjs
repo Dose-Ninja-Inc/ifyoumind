@@ -3,7 +3,7 @@ import { test, expect, expectAccessible, expectNoHorizontalScroll, signInThrough
 import { createFixture, cleanupFixture } from '../support/fixtures.mjs';
 const question='Is SELECT worth adding if I already have FoundersCard Elite?';
 const view=(answer=['I would hold off until a distinct benefit fits your plans.'])=>({route:'answer',intent:'investigate',understood:'You want extra value beyond what you have.',answer,points:[],recommendation:{verdict:null,depends_on:[]},to_check:[],question:null,follow_ups:[],removed:0});
-const query='SELECT membership US official annual membership fee terms benefits';
+const query='SELECT membership US official annual membership fee hotel booking benefits terms';
 const citation={id:'research_fixture',subjectId:'select-membership',url:'https://meetselect.com/qualification-fixture',title:'Controlled source fixture',excerpt:'SIMULATED SELECT membership annual fee USD 300.00 before taxes.',retrievedAt:'2026-12-03T18:00:00Z',verification:'fixture_validated_not_live'};
 async function setup(page,info,enabled=true){
  const f=await createFixture('T90-assist-founder',{runId:'research-'+info.project.name+'-'+Date.now()});

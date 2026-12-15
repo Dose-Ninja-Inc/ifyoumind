@@ -36,7 +36,7 @@ export class AssistComponent implements OnInit {
   researchAvailable = false;
   researchActive = false;
   decisionId: string = crypto.randomUUID();
-  pendingResearch?: { inputs: Inputs; history: Turn[]; actionId: string; preview: NonNullable<ResearchReply['consentPreview']> };
+  pendingResearch?: { inputs: Inputs; history: Turn[]; actionId: string; preview: NonNullable<ResearchReply['consentPreview']>; answered?: string };
   get researchReservation() { return ((this.pendingResearch?.preview.reservationMicroUsd ?? 0) / 1_000_000).toFixed(3); }
   /** This conversation, in this browser only. */
   entries: Entry[] = [];
@@ -50,6 +50,8 @@ export class AssistComponent implements OnInit {
     this.error = ''; this.message = '';
     if (this.inputs.question.trim().length < 5) { this.error = 'Write your question in a few words first.'; return; }
     if (!this.consent) { this.error = 'Tick the box to agree before your question is sent.'; return; }
+    if (this.pendingResearch) return;
+    if (this.api.researchFirst && this.researchAvailable) { await this.sendResearch(this.inputs, []); return; }
     await this.send(this.inputs, []);
   }
 
@@ -109,7 +111,7 @@ export class AssistComponent implements OnInit {
   }
 
   private async send(inputs: Inputs, history: Turn[], answered?: string) {
-    if (this.researchActive && this.researchAvailable) { await this.sendResearch(inputs, history); return; }
+    if (this.researchActive && this.researchAvailable) { await this.sendResearch(inputs, history, undefined, undefined, answered); return; }
     if (this.working) return;
     const generation = ++this.generation;
     this.working = true; this.status = 'Thinking it through…';
@@ -131,14 +133,14 @@ export class AssistComponent implements OnInit {
     if (!this.researchAvailable || !this.entries.length) return;
     await this.sendResearch({ ...this.inputs, question: this.entries.at(-1)!.question }, this.history(false));
   }
-  declineResearch() { this.pendingResearch = undefined; this.researchActive = false; this.status = 'Public research declined. Your conversation is unchanged.'; afterNextRender(() => this.researchStart?.first?.nativeElement.focus(), { injector: this.injector }); }
+  declineResearch() { this.pendingResearch = undefined; this.researchActive = false; this.status = 'Public research declined. Your conversation is unchanged.'; if (this.api.researchFirst && !this.entries.length) this.message = 'No search was started. You can edit your question or check the public details later.'; afterNextRender(() => this.researchStart?.first?.nativeElement.focus(), { injector: this.injector }); }
   async allowResearch() {
     const pending = this.pendingResearch;
     if (!pending) return;
     this.pendingResearch = undefined;
-    await this.sendResearch(pending.inputs, pending.history, pending.actionId, { consent: pending.preview.consent, confirmedQueries: pending.preview.queries.map(q => q.query) });
+    await this.sendResearch(pending.inputs, pending.history, pending.actionId, { consent: pending.preview.consent, confirmedQueries: pending.preview.queries.map(q => q.query) }, pending.answered);
   }
-  private async sendResearch(inputs: Inputs, history: Turn[], actionId: string = crypto.randomUUID(), permission?: { consent: string; confirmedQueries: string[] }) {
+  private async sendResearch(inputs: Inputs, history: Turn[], actionId: string = crypto.randomUUID(), permission?: { consent: string; confirmedQueries: string[] }, answered?: string) {
     if (this.working) return;
     const generation = ++this.generation;
     this.working = true; this.message = ''; this.status = 'Checking public details…';
@@ -146,10 +148,10 @@ export class AssistComponent implements OnInit {
       const r = await this.api.research(inputs, history, actionId, this.decisionId, permission);
       if (generation !== this.generation) return;
       if (r.state === 'consent_required' && r.consentPreview) {
-        this.pendingResearch = { inputs, history, actionId, preview: r.consentPreview }; this.status = 'Your permission is needed before public research.'; afterNextRender(() => { if (generation === this.generation) this.researchPermission?.first?.nativeElement.focus(); }, { injector: this.injector }); return;
+        this.pendingResearch = { inputs, history, actionId, preview: r.consentPreview, answered }; this.status = 'Your permission is needed before public research.'; afterNextRender(() => { if (generation === this.generation) this.researchPermission?.first?.nativeElement.focus(); }, { injector: this.injector }); return;
       }
       if (r.state !== 'ok' || !r.answer) { this.message = r.state === 'not_found' ? 'I couldn’t find usable source evidence. Your conversation is still here.' : MESSAGES[r.state] ?? 'I couldn’t complete that check. Your conversation is still here.'; this.status = this.message; return; }
-      this.entries = [...this.entries, { question: inputs.question, view: r.answer, offeredQuestion: this.nextQuestion(r.answer.question, inputs.question), research: r }];
+      this.entries = [...this.entries, { question: inputs.question, view: r.answer, offeredQuestion: this.nextQuestion(r.answer.question, inputs.question), research: r, ...(answered ? { answered } : {}) }];
       this.researchActive = true; this.followUp = ''; this.status = r.reusedEvidence ? 'Updated using existing evidence; no new search.' : 'Research answer ready.';
       afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });
     } catch { if (generation === this.generation) { this.message = 'That check didn’t finish. Your conversation is still here; no automatic retry was made.'; this.status = this.message; } }

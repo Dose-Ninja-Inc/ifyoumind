@@ -54,7 +54,7 @@ export function previewResearchQuery(input: unknown): ContractResult<string> {
   const s = selection(input);
   if (!s.ok) return s;
   const { subject, selection: v } = s.value;
-  const need = subject.topic === 'tax_rules' ? `${v.taxYear} official income payroll local wage tax rules` : subject.topic === 'membership' ? 'official annual membership fee terms benefits' : subject.topic === 'specifications' ? 'official technical specifications' : 'official plan pricing terms availability';
+  const need = subject.topic === 'tax_rules' ? `${v.taxYear} official income payroll local wage tax rules` : subject.topic === 'membership' ? 'official annual membership fee hotel booking benefits terms' : subject.topic === 'specifications' ? 'official technical specifications' : 'official plan pricing terms availability';
   return { ok: true, value: `${subject.label} ${v.jurisdiction} ${need}` };
 }
 export interface TrustedResearchGate { authenticated: boolean; emailVerified: boolean; enrolled: boolean; remainingMicroUsd: number; actionCountRemaining: number }

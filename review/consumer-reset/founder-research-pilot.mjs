@@ -1,0 +1,50 @@
+// Local pilot admission only. The existing planner, adapter, cache and quota own research behavior.
+export const PILOT_LIMITS = Object.freeze({ reservations: 252_500, searches: 1, syntheses: 2, requests: 3 });
+const actionPrefix = 'consumer-reset-hotel-pilot-v1';
+const subjects = ['founderscard-elite', 'select-membership'];
+
+export function founderResearchPilot({ actor, plan, run, provider, cache, reserve, allowPaid = false, clock = Date.now }) {
+  let researchDecision, stopped = false, correctionUsed = false, researchUsed = false;
+  let attempts = { search: 0, synthesis: 0 };
+  let reserved = false;
+  return {
+    // The provider's injected transport must call this before each outbound attempt.
+    admitProvider(body) {
+      const kind = body.tools.length ? 'search' : 'synthesis';
+      if (!allowPaid || !reserved || stopped ||
+          attempts.search + attempts.synthesis >= PILOT_LIMITS.requests ||
+          attempts[kind] >= (kind === 'search' ? PILOT_LIMITS.searches : PILOT_LIMITS.syntheses)) {
+        throw new Error('pilot_provider_cap');
+      }
+      attempts[kind]++;
+    },
+    async respond(data) {
+      if (stopped) return { state: 'unavailable', failure: 'pilot_stopped' };
+      if (!data || typeof data.decisionId !== 'string' || typeof data.actionId !== 'string') return { state: 'invalid' };
+      const queries = plan(data, data.history);
+      if (queries.length !== subjects.length || subjects.some(id => !queries.some(query => query.subjectId === id))) {
+        return { state: 'invalid', failure: 'pilot_subject_scope' };
+      }
+      if (researchDecision && data.decisionId !== researchDecision) return { state: 'limit' };
+      if (researchUsed && (data.research || correctionUsed)) return { state: 'limit' };
+      reserved = false;
+      const result = await run(data, {
+        actor, provider, cache, now: clock,
+        reserve: async (user, _actionId, founder, now, kind, weight) => {
+          if (!allowPaid || stopped || user !== actor.uid) return false;
+          if (kind === 'research' && weight === 250_000 && !researchUsed) {
+            researchUsed = true;
+            researchDecision = data.decisionId;
+          } else if (kind === 'ordinary' && weight === 2_500 && researchUsed && !correctionUsed) {
+            correctionUsed = true;
+          } else return false;
+          reserved = await reserve(user, actionPrefix + '-' + kind, founder, now, kind, weight);
+          return reserved;
+        },
+      });
+      if (allowPaid && (researchUsed || result.reservationState === 'unknown') && result.state !== 'ok') stopped = true;
+      reserved = false;
+      return result;
+    },
+  };
+}

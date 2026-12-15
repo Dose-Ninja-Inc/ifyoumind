@@ -31,7 +31,7 @@
           <label for="consent">@if (simulated) { Use my question in this local scripted preview. Nothing is sent to OpenAI. } @else { Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. Please leave out names, account numbers and health details. }</label>
         </div>
         <p id="ask-error" class="error" role="alert">{{ error }}</p>
-        <button class="primary" type="submit" [disabled]="working">{{ working ? 'Thinking…' : 'Ask' }}</button>
+        <button class="primary" type="submit" [disabled]="working || !!pendingResearch">{{ working ? 'Thinking…' : 'Ask' }}</button>
       </form>
       @if (message) { <p class="error" role="alert">{{ message }}</p> }
       @if (examples.length) {
@@ -86,20 +86,7 @@
     @if (!entries[entries.length - 1].research && entries[entries.length - 1].view.route === 'answer') {
       <p class="muted small" role="note">No web sources checked. Current details may change.</p>
     }
-    @if (researchAvailable && !pendingResearch) { <button class="link" type="button" [disabled]="working" (click)="prepareResearch()" #researchStart>Check public details</button> }
-    @if (pendingResearch; as pending) {
-      <section class="consent" aria-labelledby="research-permission">
-        <div>
-          <h3 id="research-permission" tabindex="-1" #researchPermission>May I check these public details?</h3>
-          <p>Your personal situation and prices will not be included in public search queries.</p>
-          <ul>@for (query of pending.preview.queries; track query.subjectId) { <li>{{ query.query }}</li> }</ul>
-          <p>Up to ${{ researchReservation }} of the existing shared allowance will be reserved. Public evidence may be reused for corrections for up to one hour. Your conversation is not saved.</p>
-          @if (simulated) { <p class="note">This local check uses simulated research. No live search or paid request will be made.</p> }
-          <div class="chips"><button class="primary" type="button" [disabled]="working" (click)="allowResearch()">Allow public research</button>
-            <button class="link" type="button" (click)="declineResearch()">No thanks</button></div>
-        </div>
-      </section>
-    }
+    @if (researchAvailable && !pendingResearch && !researchActive) { <button class="link" type="button" [disabled]="working" (click)="prepareResearch()" #researchStart>Check public details</button> }
     <form class="follow" (submit)="$event.preventDefault(); continueConversation()">
       @if (clarification; as q) {
         <label for="fu" class="clarification">{{ plainReply(q) }}</label>
@@ -114,4 +101,17 @@
       </div>
     </form>
   }
+    @if (pendingResearch; as pending) {
+      <section class="consent" aria-labelledby="research-permission">
+        <div>
+          <h3 id="research-permission" tabindex="-1" #researchPermission>May I check these public details?</h3>
+          <p>Your personal situation and prices will not be included in public search queries.</p>
+          <details class="evidence"><summary>See search queries</summary><ul>@for (query of pending.preview.queries; track query.subjectId) { <li>{{ query.query }}</li> }</ul></details>
+          <p>Up to ${{ researchReservation }} of the existing shared allowance will be reserved. Public evidence may be reused for corrections for up to one hour. Your conversation is not saved.</p>
+          @if (simulated) { <p class="note">This local check uses simulated research. No live search or paid request will be made.</p> }
+          <div class="chips"><button class="primary" type="button" [disabled]="working" (click)="allowResearch()">Allow public research</button>
+            <button class="link" type="button" (click)="declineResearch()">No thanks</button></div>
+        </div>
+      </section>
+    }
 </main>

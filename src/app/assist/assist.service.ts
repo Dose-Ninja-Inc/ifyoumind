@@ -42,6 +42,7 @@ export interface ResearchReply { state: 'ok' | 'consent_required' | 'declined' |
 export class AssistService {
   private readonly functions = inject(Functions);
   researchEnabled = false;
+  readonly researchFirst: boolean = false;
   async research(inputs: Inputs, history: Turn[], actionId: string, decisionId: string, research?: { consent: string; confirmedQueries: string[] }): Promise<ResearchReply> {
     if (!this.researchEnabled) throw new Error('Research disabled');
     const r = (await httpsCallable<object, ResearchReply>(this.functions, 'assistResearchPreview')({ consent: ASSIST_CONSENT, ...inputs, history, actionId, decisionId, ...(research ? { research } : {}) })).data;
