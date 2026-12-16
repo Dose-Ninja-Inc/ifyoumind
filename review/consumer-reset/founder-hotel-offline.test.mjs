@@ -1,7 +1,8 @@
 import {test} from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {founderResearchPilot,reservePilotQuota} from './founder-research-pilot.mjs';
+import {founderResearchPilot,ORIGINAL_HOTEL_PILOT,SECOND_HOTEL_PILOT,reservePilotQuota} from './founder-research-pilot.mjs';
 const require=createRequire(import.meta.url);
 const C=require('../../functions/lib/assist/research-conversation');
 const {cleanHistory}=require('../../functions/lib/assist/companion');
@@ -16,8 +17,8 @@ const initial={consent:'decision-assistant-v1',actionId:'initial',decisionId:'ho
   question:'Should I add SELECT or replace FoundersCard Elite for hotel benefits?',
   context:'I have FoundersCard Elite at a locked-in rate of $595 a year. My itinerary is PRIVATE-HOTEL-DETAIL.',pasted:''};
 
-function setup({conflicting=false,allowPaid=true,denyKind}={}){
-  const calls=[],docs=[],reservations=[],saved=new Map();
+function setup({conflicting=false,allowPaid=true,denyKind,scope=SECOND_HOTEL_PILOT,spent=new Set(),saved=new Map()}={}){
+  const calls=[],docs=[],reservations=[],cacheReads=[];
   const now=()=>Date.parse('2026-12-15T19:00:00Z');
   const catalog=[priceClaim(price,'895'),
     {sourceUrl:elite,excerpt:eliteBenefit,subjectId:'founderscard-elite',kind:'benefit',key:'hotel',quantity:null},
@@ -43,15 +44,20 @@ function setup({conflicting=false,allowPaid=true,denyKind}={}){
   const cacheKey=(uid,id,mode,queries)=>JSON.stringify([uid,id,mode,queries]);
   const persist=async(uid,id,kind,founder,date,weight)=>{
     reservations.push([uid,id,kind,founder,date,weight]);
-    return kind!==denyKind;
+    if(kind===denyKind || spent.has(id))return false;
+    spent.add(id);
+    return true;
   };
-  const pilot=founderResearchPilot({allowPaid,actor:{uid:'offline',authenticated:true,emailVerified:true,enrolled:true,founder:true},
+  const pilot=founderResearchPilot({scope,allowPaid,actor:{uid:'offline',authenticated:true,emailVerified:true,enrolled:true,founder:true},
     plan:(d,h)=>C.researchIntent(d,cleanHistory(h)),run:C.researchConversation,provider,clock:now,
-    cache:{get:async(u,id,m,q)=>saved.get(cacheKey(u,id,m,q))??null,
+    cache:{get:async(u,id,m,q)=>{
+      cacheReads.push(id);
+      return saved.get(cacheKey(u,id,m,q))??null;
+    },
       put:async(u,id,m,q,_now,value)=>saved.set(cacheKey(u,id,m,q),{...value,usage:{inputTokens:0,outputTokens:0,searchCalls:0}})},
     reserve:(...args)=>reservePilotQuota(persist,...args),
   });
-  return {pilot,calls,docs,reservations};
+  return {pilot,calls,docs,reservations,cacheReads};
 }
 
 async function authorize(s,data=initial){
@@ -73,8 +79,12 @@ test('preview is unpaid, private query is excluded, and decline or altered queri
   assert.deepEqual([disabled.calls.length,disabled.reservations.length],[0,0]);
 });
 
-test('hotel comparison clarifies intent, reuses evidence, preserves the locked price and computes net applicable savings',async()=>{
-  const s=setup(), first=await s.pilot.respond(await authorize(s));
+test('pilot identifier v2 isolates consent and evidence and preserves comparison and correction',async()=>{
+  const originalResearch=ORIGINAL_HOTEL_PILOT+'-research';
+  const spent=new Set([originalResearch]);
+  const s=setup({spent}), first=await s.pilot.respond(await authorize(s));
+  const scopedDecision=createHash('sha256').update(SECOND_HOTEL_PILOT+'\n'+initial.decisionId).digest('hex');
+  assert.ok(s.cacheReads.length>0 && s.cacheReads.every(id=>id===scopedDecision));
   assert.equal(first.state,'ok',JSON.stringify(first));
   assert.equal(first.calculation,null);
   assert.match(first.answer.question,/keep both/);
@@ -91,10 +101,24 @@ test('hotel comparison clarifies intent, reuses evidence, preserves the locked p
   assert.deepEqual(s.calls.map(c=>!!c.tools.length),[true,false,false]);
   const date=new Date('2026-12-15T19:00:00Z');
   assert.deepEqual(s.reservations,[
-    ['offline','consumer-reset-hotel-pilot-v1-research','research',true,date,250_000],
-    ['offline','consumer-reset-hotel-pilot-v1-ordinary','ordinary',true,date,2_500],
+    ['offline','consumer-reset-hotel-pilot-v2-research','research',true,date,250_000],
+    ['offline','consumer-reset-hotel-pilot-v2-ordinary','ordinary',true,date,2_500],
   ]);
   assert.equal((await s.pilot.respond({...initial,actionId:'more'})).state,'limit');
+  assert.deepEqual([...spent],[originalResearch,SECOND_HOTEL_PILOT+'-research',SECOND_HOTEL_PILOT+'-ordinary']);
+
+  const restarted=setup({spent});
+  const replay=await restarted.pilot.respond(await authorize(restarted,{...initial,actionId:'different',decisionId:'different'}));
+  assert.equal(replay.failure,'reservation_denied_or_replayed');
+  assert.deepEqual([restarted.calls.length,restarted.docs.length,restarted.reservations.length],[0,0,1]);
+  assert.equal(spent.size,3);
+});
+
+test('pilot identifier v1 and arbitrary scopes are denied before any reservation or call',()=>{
+  const spent=new Set([ORIGINAL_HOTEL_PILOT+'-research']);
+  assert.throws(()=>setup({scope:ORIGINAL_HOTEL_PILOT,spent}),{message:'original_hotel_pilot_closed'});
+  assert.throws(()=>setup({scope:'consumer-reset-hotel-pilot-v3',spent}),{message:'explicit_second_hotel_pilot_required'});
+  assert.deepEqual([...spent],[ORIGINAL_HOTEL_PILOT+'-research']);
 });
 test('persistent reservation denial stops the pilot before retrieval or provider calls',async()=>{
   const s=setup({denyKind:'research'}), approved=await authorize(s);

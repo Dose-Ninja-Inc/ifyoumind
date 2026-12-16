@@ -5,14 +5,16 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { founderResearchPilot, PILOT_LIMITS, reservePilotQuota } from './founder-research-pilot.mjs';
+import { founderResearchPilot, ORIGINAL_HOTEL_PILOT, SECOND_HOTEL_PILOT, PILOT_LIMITS, requireSecondHotelPilot, reservePilotQuota } from './founder-research-pilot.mjs';
 const ROOT = process.cwd(), SOURCE = process.env.IFYOUMIND_FROZEN_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(), PROJECT = 'ifyoumind-473fe';
 const mode = process.argv[2] ?? '--plan-only';
 if (!['--plan-only','--preflight-only','--founder-authorized-research-pilot'].includes(mode) || !/^[a-f0-9]{40}$/.test(SOURCE)) throw Error('invalid_preview_mode');
 const allowPaid = mode === '--founder-authorized-research-pilot';
+const scope = requireSecondHotelPilot(mode === '--plan-only' && process.argv[3] === undefined
+  ? SECOND_HOTEL_PILOT : process.argv[3]?.match(/^--pilot=(.+)$/)?.[1]);
 if (allowPaid && process.env.IFYOUMIND_FROZEN_SHA !== SOURCE) throw Error('explicit_pilot_commit_required');
 const OUT = fs.mkdtempSync('/private/tmp/ifm-founder-preview-');
-const receipt = {source:SOURCE,mode,limits:PILOT_LIMITS,attempts:[],reservations:[],results:[]};
+const receipt = {source:SOURCE,mode,scope,limits:PILOT_LIMITS,attempts:[],reservations:[],results:[]};
 const save = () => fs.writeFileSync(path.join(OUT,'receipt.json'),JSON.stringify(receipt,null,2)+'\n',{mode:0o600});
 let stage='source', adminApp, identityApp;
 const require = createRequire(path.join(ROOT,'package.json'));
@@ -84,7 +86,23 @@ try {
      B.retrievalOutputTokens!==2000 || B.synthesisInputTokens!==8000 || B.synthesisOutputTokens!==3000 ||
      B.maximumMicroUsd>B.reservationMicroUsd || L.aggregateBytes!==1_048_576 || L.responseBytes!==262_144) safeError('provider_contract_mismatch');
  const col=db.collection('internalDecisionAssistant'), today=new Date();
- const [global,user]=await db.getAll(col.doc('global'),col.doc('user-'+createHash('sha256').update(uid).digest('hex')));
+ const reservationDoc = actionId => col.doc('reservation-' + createHash('sha256').update(uid + '\n' + actionId).digest('hex'));
+ const [global,user,originalResearch,originalCorrection,secondResearch,secondCorrection]=await db.getAll(
+   col.doc('global'),col.doc('user-'+createHash('sha256').update(uid).digest('hex')),
+   reservationDoc(ORIGINAL_HOTEL_PILOT+'-research'),reservationDoc(ORIGINAL_HOTEL_PILOT+'-ordinary'),
+   reservationDoc(scope+'-research'),reservationDoc(scope+'-ordinary'),
+ );
+ const original = originalResearch.data();
+ receipt.pilotLedger = {
+   originalResearchIntact: original?.quotaVersion===2 && original.kind==='research' &&
+     original.state==='reserved' && original.reservedMicroUsd===250_000,
+   originalCorrectionExists: originalCorrection.exists,
+   secondResearchUnused: !secondResearch.exists,
+   secondCorrectionUnused: !secondCorrection.exists,
+ };
+ save();
+ if (!receipt.pilotLedger.originalResearchIntact || receipt.pilotLedger.originalCorrectionExists) safeError('unexpected_original_pilot_ledger');
+ if (!receipt.pilotLedger.secondResearchUnused || !receipt.pilotLedger.secondCorrectionUnused) safeError('second_pilot_already_reserved');
  let projected={...global.data(),userDay:user.data()?.day,userCount:user.data()?.count};
  for (const [kind,weight] of [['research',250_000],['ordinary',2_500]]) {
    const next=Q.nextWeightedQuota(projected,today,true,kind,weight);
@@ -92,7 +110,7 @@ try {
    projected={...next.global,userDay:next.user.day,userCount:next.user.count};
  }
  receipt.preflight={status:'passed',verifiedEnrolledFounder:true,namedDatabase:db.databaseId,
-   headroomForBothReservations:true,bindingMetadataOnly:!allowPaid,providerContract:B,
+   headroomForBothReservations:true,plannedReservationMicroUsd:PILOT_LIMITS.reservations,bindingMetadataOnly:!allowPaid,providerContract:B,
    sourceLimits:L,remoteProviderBehavior:'not_exercised',providerRequests:0,quotaWrites:0};
  save();
  if (mode === '--preflight-only') {
@@ -106,7 +124,7 @@ try {
    if (!key) safeError('existing_secret_empty');
  }
  const preview = founderResearchPilot({
-   actor:{uid,authenticated:true,emailVerified:true,enrolled:true,founder:true},allowPaid,
+   scope,actor:{uid,authenticated:true,emailVerified:true,enrolled:true,founder:true},allowPaid,
    plan:(data,history)=>C.researchIntent({question:typeof data.question==='string'?data.question:'',
      context:typeof data.context==='string'?data.context:'',pasted:''},cleanHistory(history)),
    run:C.researchConversation,cache:allowPaid?E.persistentResearchEvidenceCache():undefined,
