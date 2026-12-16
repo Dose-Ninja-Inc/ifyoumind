@@ -15,6 +15,8 @@ export interface ResearchSynthesis { mode: 'mock' | 'openai'; inputs: Inputs; hi
   maxInputTokens: number; maxOutputTokens: number; store: false; tools: readonly never[] }
 export interface ResearchProviderAccounting {
   phase: 'retrieval' | 'synthesis'; responseReceived: boolean; inputTokens: number | null; outputTokens: number | null; searchCalls: number | null;
+  httpStatus: number | null; headersMs: number | null; bodyMs: number | null;
+  documents: { attempted: number; retrieved: number; excerptMatched: number; verificationMs: number | null } | null;
   rejectedClaims: { index: number; reason: string }[];
 }
 export interface ResearchProvider {

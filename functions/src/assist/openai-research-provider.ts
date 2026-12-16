@@ -22,27 +22,56 @@ export interface OpenAIResearchOptions {
   enabled?: boolean; readKey?: () => string; http?: typeof fetch; now?: () => number;
   document?: (url: string, domains: readonly string[], signal: AbortSignal) => Promise<PublicDocument>;
 }
-async function boundedJson(response: Response) {
-  if (!response.ok || !response.headers.get('content-type')?.includes('application/json') || !response.body) throw new Error('provider HTTP');
-  const reader = response.body.getReader(), chunks: Uint8Array[] = []; let size = 0;
-  try { for (;;) { const r = await reader.read(); if (r.done) break; size += r.value.byteLength;
-    if (size > 100_000) throw new Error('provider bytes'); chunks.push(r.value); } }
-  finally { await reader.cancel().catch(() => undefined); }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
+async function boundedJson(response: Response, signal: AbortSignal) {
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json') || !response.body) {
+    void response.body?.cancel().catch(() => undefined);
+    throw new Error('provider HTTP');
+  }
+  const reader = response.body.getReader(), chunks: Uint8Array[] = [];
+  const cancel = () => { void reader.cancel().catch(() => undefined); };
+  let size = 0;
+  signal.addEventListener('abort', cancel, { once: true });
+  try {
+    for (;;) {
+      signal.throwIfAborted();
+      const chunk = await reader.read();
+      signal.throwIfAborted();
+      if (chunk.done) break;
+      size += chunk.value.byteLength;
+      if (size > 100_000) throw new Error('provider bytes');
+      chunks.push(chunk.value);
+    }
+    return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
+  } finally {
+    signal.removeEventListener('abort', cancel);
+    if (!signal.aborted) cancel();
+    reader.releaseLock();
+  }
 }
 export function openAIResearchProvider(options: OpenAIResearchOptions = {}): ResearchProvider {
   const now = options.now ?? Date.now;
   const accounting: { signal: AbortSignal; item: ResearchProviderAccounting }[] = [];
-  const getAccounting = (signal?: AbortSignal) => accounting.filter(a => !signal || a.signal === signal).map(({ item }) => ({ ...item, rejectedClaims: item.rejectedClaims.map(r => ({ ...r })) }));
+  const getAccounting = (signal?: AbortSignal) => accounting.filter(a => !signal || a.signal === signal).map(({ item }) => ({
+    ...item, documents: item.documents && { ...item.documents }, rejectedClaims: item.rejectedClaims.map(r => ({ ...r })),
+  }));
   async function call(body: Record<string, unknown>, signal: AbortSignal, inputLimit: number, outputLimit: number) {
     if (options.enabled !== true || signal.aborted) throw new Error('live research disabled');
     const key = options.readKey?.(); if (!key) throw new Error('research credential unavailable');
     const http = options.http ?? fetch;
     // Native fetch has no SDK automatic billable retry. No request/secret/raw content logging.
-    const item: ResearchProviderAccounting = { phase: Array.isArray(body.tools) && body.tools.length ? 'retrieval' : 'synthesis', responseReceived: false, inputTokens: null, outputTokens: null, searchCalls: null, rejectedClaims: [] };
+    const retrieval = Array.isArray(body.tools) && body.tools.length > 0;
+    const item: ResearchProviderAccounting = { phase: retrieval ? 'retrieval' : 'synthesis', responseReceived: false,
+      httpStatus: null, headersMs: null, bodyMs: null, inputTokens: null, outputTokens: null, searchCalls: null,
+      documents: retrieval ? { attempted: 0, retrieved: 0, excerptMatched: 0, verificationMs: null } : null, rejectedClaims: [] };
     accounting.push({ signal, item });
-    const raw = await boundedJson(await http('https://api.openai.com/v1/responses', { method: 'POST', redirect: 'error', signal,
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+    const started = performance.now();
+    const response = await http('https://api.openai.com/v1/responses', { method: 'POST', redirect: 'error', signal,
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    item.httpStatus = response.status;
+    item.headersMs = Math.round(performance.now() - started);
+    const bodyStarted = performance.now();
+    const raw = await boundedJson(response, signal);
+    item.bodyMs = Math.round(performance.now() - bodyStarted);
     item.responseReceived = true;
     if (rec(raw)) {
       const reported = rec(raw.usage) ? raw.usage : {};
@@ -97,8 +126,11 @@ export function openAIResearchProvider(options: OpenAIResearchOptions = {}): Res
     const sources: ResearchRetrieval['sources'] = [], claims: ResearchRetrieval['claims'] = [];
     const documentBudget = { remainingBytes: 1_048_576 };
     const docs = new Map<string, { id: string; doc: PublicDocument } | null>();
-    const proposedClaims = value.claims;
+    const proposedClaims = value.claims, matched = new Set<string>();
+    const documents = responseAccounting.documents!;
+    const verificationStarted = performance.now();
     for (const [index, candidate] of proposedClaims.entries()) {
+      signal.throwIfAborted();
       const reject = (reason: string) => responseAccounting.rejectedClaims.push({ index, reason });
       if (!rec(candidate) || Object.keys(candidate).sort().join() !== ['sourceUrl', 'excerpt', 'subjectId', 'kind', 'key', 'quantity'].sort().join()) { reject('claim_shape'); continue; }
       const c = candidate;
@@ -113,7 +145,11 @@ export function openAIResearchProvider(options: OpenAIResearchOptions = {}): Res
       if (!docs.has(url)) {
         if (docs.size >= 4) { reject('document_bound'); continue; }
         let doc: PublicDocument | null = null;
-        try { doc = await (options.document ? options.document(url, q.domains, signal) : retrievePublicDocument(url, q.domains, signal, 0, undefined, documentBudget)); } catch { if (signal.aborted) throw new Error('cancelled'); }
+        documents.attempted++;
+        try { doc = await (options.document ? options.document(url, q.domains, signal) : retrievePublicDocument(url, q.domains, signal, 0, undefined, documentBudget)); }
+        catch { signal.throwIfAborted(); }
+        signal.throwIfAborted();
+        if (doc) documents.retrieved++;
         const id = 'source_' + docs.size; docs.set(url, doc ? { id, doc } : null);
         if (doc) sources.push({ id, url, title: new URL(url).hostname, publisher: new URL(url).hostname, retrievedAt: new Date(now()).toISOString(),
           effectiveYear: null, publishedOn: doc.publishedOn, effectiveFrom: doc.effectiveFrom, effectiveUntil: doc.effectiveUntil, text: doc.text, content: 'document' });
@@ -122,6 +158,8 @@ export function openAIResearchProvider(options: OpenAIResearchOptions = {}): Res
       if (!source) { reject('source_unavailable'); continue; }
       const excerpt = exactExcerpt(quoted, source.doc.text);
       if (!excerpt) { reject('quote_not_independently_retrieved'); continue; }
+      matched.add(url);
+      documents.excerptMatched = matched.size;
       let kind = c.kind as ResearchRetrieval['claims'][number]['kind'], key = c.key as string, amount = c.quantity;
       if (kind === 'annual_price') {
         const annual = recurringAnnualQuantity(excerpt, amount);
@@ -134,6 +172,7 @@ export function openAIResearchProvider(options: OpenAIResearchOptions = {}): Res
         quantity: amount as ResearchRetrieval['claims'][number]['quantity'], kind, key });
 
     }
+    documents.verificationMs = Math.round(performance.now() - verificationStarted);
     return { mode: 'openai', sources: sources.filter(s => claims.some(c => c.sourceId === s.id)), claims, usage,
       limitations: [...new Set(responseAccounting.rejectedClaims.map(r => RESEARCH_EVIDENCE_LIMITATIONS[r.reason]))] };
   }, async synthesize(request: ResearchSynthesis, signal) {

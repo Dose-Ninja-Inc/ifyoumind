@@ -16,6 +16,8 @@ import { ResearchProvider, ResearchQuery, ResearchCitation, ResearchFinding, Res
 export const RESEARCH_2B_NOTICE = 'Controlled research simulation. Citations and amounts are test fixtures, not live offers or independently verified facts.';
 export const RESEARCH_2B_LIMITS = { deadlineMs: 10_000, retrievalBytes: 100_000, responseBytes: 24_000,
   synthesisInputTokens: 8_000, synthesisOutputTokens: 3_000, inputTokens: 16_000, outputTokens: 5_000 } as const;
+// Real search, independent document retrieval and synthesis share one wall-clock budget.
+export const LIVE_RESEARCH_DEADLINE_MS = 45_000;
 const rec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const keys = (v: Record<string, unknown>, names: string[]) => Object.keys(v).sort().join() === [...names].sort().join();
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 20);
@@ -31,7 +33,7 @@ export interface ResearchConversationResult {
   state: 'consent_required' | 'declined' | 'ok' | 'not_found' | 'invalid' | 'limit' | 'unavailable';
   simulation: boolean; notice: string; answer?: CompanionView; consentPreview?: { consent: string; queries: ResearchQuery[]; reservationMicroUsd: number };
   citations: ResearchCitation[]; findings: ResearchFinding[]; answerEvidenceRefs: string[]; assumptions: string[]; uncertainties: string[]; verifiedLiveFacts: readonly never[];
-  calculation: ResearchCalculation | null; quotaReserved: boolean; reservationState: 'not_requested' | 'reserved' | 'denied' | 'unknown'; modeledMicroUsd: number; actualProviderRequests: number; reusedEvidence: boolean; reservationMicroUsd: number;
+  calculation: ResearchCalculation | null; quotaReserved: boolean; reservationState: 'not_requested' | 'reserved' | 'denied' | 'unknown'; modeledMicroUsd: number | null; knownModeledMicroUsd: number; actualProviderRequests: number; reusedEvidence: boolean; reservationMicroUsd: number;
   usage: ResearchUsage; evidenceLimitations: string[]; providerAccounting?: ResearchProviderAccounting[]; usageComplete?: boolean; failure?: string;
 }
 export interface ResearchConversationDeps {
@@ -114,10 +116,11 @@ function calculation(live: boolean, inputs: Inputs, history: ReturnType<typeof c
 
 export async function researchConversation(data: unknown, deps: ResearchConversationDeps): Promise<ResearchConversationResult> {
   const live = deps.provider.mode === 'openai';
+  const deadlineMs = live ? LIVE_RESEARCH_DEADLINE_MS : RESEARCH_2B_LIMITS.deadlineMs;
   const notice = live ? 'Research citations are matched to retrieved source excerpts, not independently confirmed as true or applicable. Check dates, exclusions and eligibility.' : RESEARCH_2B_NOTICE;
   const envelope = live ? LIVE_RESEARCH_COST.reservationMicroUsd : RESEARCH_RESERVATION_MICRO_USD;
   const base: ResearchConversationResult = { state: 'invalid', simulation: !live, notice, citations: [], findings: [], answerEvidenceRefs: [], assumptions: [], uncertainties: [], verifiedLiveFacts: [], calculation: null,
-    quotaReserved: false, reservationState: 'not_requested', modeledMicroUsd: 0, actualProviderRequests: 0, reusedEvidence: false, reservationMicroUsd: 0, usage: { inputTokens: 0, outputTokens: 0, searchCalls: 0 }, evidenceLimitations: [] };
+    quotaReserved: false, reservationState: 'not_requested', modeledMicroUsd: 0, knownModeledMicroUsd: 0, actualProviderRequests: 0, reusedEvidence: false, reservationMicroUsd: 0, usage: { inputTokens: 0, outputTokens: 0, searchCalls: 0 }, evidenceLimitations: [] };
   const controller = new AbortController(), accountingSignal = controller.signal;
   const syncAccounting = () => {
     if (!accountingSignal || !deps.provider.getAccounting) return;
@@ -128,7 +131,8 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
     // Known consumption is retained even when response/source/schema validation rejects the answer.
     // Missing fields remain explicit nulls in providerAccounting, never a claim of zero billable use.
     base.usage = { inputTokens: receipts.reduce((n, r) => n + (r.inputTokens ?? 0), 0), outputTokens: receipts.reduce((n, r) => n + (r.outputTokens ?? 0), 0), searchCalls: receipts.reduce((n, r) => n + (r.searchCalls ?? 0), 0) };
-    base.modeledMicroUsd = receipts.reduce((n, r) => n + (r.inputTokens !== null && r.outputTokens !== null && r.searchCalls !== null ? researchCharge(r.inputTokens, r.outputTokens, r.searchCalls) : 0), 0);
+    base.knownModeledMicroUsd = receipts.reduce((n, r) => n + researchCharge(r.inputTokens ?? 0, r.outputTokens ?? 0, r.searchCalls ?? 0), 0);
+    base.modeledMicroUsd = base.usageComplete ? base.knownModeledMicroUsd : null;
   };
   const fail = (state: ResearchConversationResult['state'], failure: string): ResearchConversationResult => { syncAccounting(); return { ...base, state, failure }; };
   if (!['mock', 'openai'].includes(deps.provider.mode) || (live && deps.provider.enabled !== true) || !deps.actor.authenticated || !deps.actor.emailVerified || !deps.actor.enrolled
@@ -159,13 +163,13 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
   // Pure public-plan validation is not a headroom read; the persistent reservation below is authoritative.
   for (const q of queries) if (!planResearch({ selection: { subjectId: q.subjectId, jurisdiction: 'US', taxYear: null }, consent: RESEARCH_CONSENT, action: 'check_current_details', confirmedQuery: q.query },
     { authenticated: true, emailVerified: true, enrolled: true, remainingMicroUsd: RESEARCH_RESERVATION_MICRO_USD, actionCountRemaining: 1 }).ok) return fail('invalid', 'plan');
-  const timer = setTimeout(() => controller.abort(), Math.max(1, RESEARCH_2B_LIMITS.deadlineMs - (deps.now() - started)));
+  const timer = setTimeout(() => controller.abort(), Math.max(1, deadlineMs - (deps.now() - started)));
   const bounded = <T>(promise: Promise<T>) => new Promise<T>((resolve, reject) => {
     const abort = () => reject(new Error('deadline')); controller.signal.addEventListener('abort', abort, { once: true });
     if (controller.signal.aborted) abort();
     promise.then(resolve, reject).finally(() => controller.signal.removeEventListener('abort', abort));
   });
-  const expired = () => controller.signal.aborted || deps.now() - started >= RESEARCH_2B_LIMITS.deadlineMs;
+  const expired = () => controller.signal.aborted || deps.now() - started >= deadlineMs;
   try {
     base.reservationState = 'unknown';
     if (!await bounded(deps.reserve(deps.actor.uid, data.actionId, deps.actor.founder, new Date(started), cached ? 'ordinary' : 'research', cached ? 2500 : envelope))) { base.reservationState = 'denied'; return fail('limit', 'reservation_denied_or_replayed'); }
@@ -176,11 +180,12 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
       maxBytes: RESEARCH_2B_LIMITS.retrievalBytes, maxInputTokens: 8_000, maxOutputTokens: 2_000 };
     if (!cached && live && deps.provider.execution === 'live') base.actualProviderRequests++;
     const raw = cached ?? await bounded(deps.provider.retrieve(request, controller.signal));
-    if (expired() || bytes(raw) > request.maxBytes || !rec(raw) || !(keys(raw, ['mode', 'sources', 'claims', 'usage']) || keys(raw, ['mode', 'sources', 'claims', 'usage', 'limitations'])) || raw.mode !== deps.provider.mode
+    if (expired()) return fail('unavailable', 'deadline');
+    if (bytes(raw) > request.maxBytes || !rec(raw) || !(keys(raw, ['mode', 'sources', 'claims', 'usage']) || keys(raw, ['mode', 'sources', 'claims', 'usage', 'limitations'])) || raw.mode !== deps.provider.mode
       || !validUsage(raw.usage, live ? LIVE_RESEARCH_COST.inputWindow * 2 : 8_000, 2_000, live ? 1 : 2) || !Array.isArray(raw.sources) || raw.sources.length > 4 || !Array.isArray(raw.claims) || raw.claims.length > 8) return fail('unavailable', 'retrieval_contract');
     if (raw.limitations !== undefined && (!Array.isArray(raw.limitations) || raw.limitations.length > 8 || raw.limitations.some(s => typeof s !== 'string' || !Object.values(RESEARCH_EVIDENCE_LIMITATIONS).includes(s)))) return fail('unavailable', 'evidence_limitations');
     base.evidenceLimitations = raw.limitations as string[] ?? [];
-    base.usage = { ...raw.usage }; base.modeledMicroUsd = live ? researchCharge(raw.usage.inputTokens, raw.usage.outputTokens, raw.usage.searchCalls) : cost(raw.usage);
+    base.usage = { ...raw.usage }; base.modeledMicroUsd = base.knownModeledMicroUsd = live ? researchCharge(raw.usage.inputTokens, raw.usage.outputTokens, raw.usage.searchCalls) : cost(raw.usage);
     syncAccounting();
     if (raw.sources.some(s => !rec(s) || [s.text, s.title, s.publisher].some(x => typeof x !== 'string' || injection(x)))) return fail('unavailable', 'source_instructions');
     const citations: ResearchCitation[] = [], findings: ResearchFinding[] = [], ids = new Set<string>(), sources = new Set<string>();
@@ -238,12 +243,16 @@ export async function researchConversation(data: unknown, deps: ResearchConversa
     if (bytes(synthesis) + 512 > synthesis.maxInputTokens) return fail('unavailable', 'synthesis_input_bound');
     if (live && deps.provider.execution === 'live') base.actualProviderRequests++;
     const output = await bounded(deps.provider.synthesize(synthesis, controller.signal));
-    if (expired() || bytes(output) > RESEARCH_2B_LIMITS.responseBytes || !rec(output) || !keys(output, ['mode', 'reply', 'usage']) || output.mode !== deps.provider.mode
+    if (expired()) return fail('unavailable', 'deadline');
+    if (bytes(output) > RESEARCH_2B_LIMITS.responseBytes || !rec(output) || !keys(output, ['mode', 'reply', 'usage']) || output.mode !== deps.provider.mode
       || !validUsage(output.usage, 8_000, 3_000, 0)) return fail('unavailable', 'synthesis_contract');
     base.usage = { inputTokens: base.usage.inputTokens + output.usage.inputTokens, outputTokens: base.usage.outputTokens + output.usage.outputTokens, searchCalls: base.usage.searchCalls };
-    base.modeledMicroUsd += live ? researchCharge(output.usage.inputTokens, output.usage.outputTokens, 0) : cost(output.usage);
+    if (base.modeledMicroUsd !== null) {
+      base.modeledMicroUsd += live ? researchCharge(output.usage.inputTokens, output.usage.outputTokens, 0) : cost(output.usage);
+      base.knownModeledMicroUsd = base.modeledMicroUsd;
+    }
     syncAccounting();
-    if (base.modeledMicroUsd > base.reservationMicroUsd) return fail('unavailable', 'envelope');
+    if (base.knownModeledMicroUsd > base.reservationMicroUsd) return fail('unavailable', 'envelope');
     const reply = output.reply;
     if (!rec(reply) || !keys(reply, ['route', 'understood', 'answer', 'question', 'evidenceRefs', 'assumptions', 'uncertainties']) || !Array.isArray(reply.evidenceRefs)
       || !reply.evidenceRefs.length || reply.evidenceRefs.length > 8 || new Set(reply.evidenceRefs).size !== reply.evidenceRefs.length || reply.evidenceRefs.some(id => !citations.some(c => c.id === id))

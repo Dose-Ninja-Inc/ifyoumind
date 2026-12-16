@@ -27,7 +27,7 @@ const research = async (inputs: Inputs, earlier: Turn[], actionId: string, decis
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + capability },
     body: JSON.stringify({ ...inputs, history: earlier, consent: ASSIST_CONSENT, actionId, decisionId,
       ...(permission ? { research: permission } : {}) }),
-    redirect: 'error', cache: 'no-store',
+    redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(65_000),
   });
   if (!response.ok) throw new Error('Research preview unavailable');
   const result: ResearchReply = await response.json();

@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit, OnDestroy } from '@angular/core';
 import { AssistAnswerComponent } from './assist-answer.component';
 import { AssistResult, AssistService, CompanionView, Inputs, PreviewExample, Turn, ResearchReply } from './assist.service';
 import { copyKey, plainReply, replyParagraphs } from './conversation-copy';
@@ -15,8 +15,10 @@ const MESSAGES: Record<string, string> = {
   unavailable: 'The assistant couldn’t respond just now. Nothing was saved. Please try again in a moment.',
 };
 
+const RESEARCH_TIMEOUT = 'That check took too long. Your question is still here. No automatic retry was made.';
+
 @Component({ selector: 'app-assist', standalone: true, imports: [AssistAnswerComponent], templateUrl: './assist.component.html', styleUrls: ['./assist.component.scss'] })
-export class AssistComponent implements OnInit {
+export class AssistComponent implements OnInit, OnDestroy {
   @ViewChildren('researchPermission') researchPermission?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('researchStart') researchStart?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('turnHeading') turnHeadings?: QueryList<ElementRef<HTMLElement>>;
@@ -26,6 +28,7 @@ export class AssistComponent implements OnInit {
   consent = false;
   showMore = false;
   working = false;
+  researchWorking = false;
   private generation = 0;
   error = '';
   status = '';
@@ -42,6 +45,8 @@ export class AssistComponent implements OnInit {
   entries: Entry[] = [];
 
   async ngOnInit() { this.examples = await this.api.examples(); this.simulated = this.examples.length > 0; this.researchAvailable = this.api.researchEnabled; }
+
+  ngOnDestroy() { this.generation++; }
 
   useExample(e: PreviewExample) { this.inputs = { question: e.question, context: e.context, pasted: e.pasted }; this.showMore = !!(e.context || e.pasted); this.error = ''; }
   set(field: keyof Inputs, value: string) { this.inputs = { ...this.inputs, [field]: value }; }
@@ -143,20 +148,39 @@ export class AssistComponent implements OnInit {
   private async sendResearch(inputs: Inputs, history: Turn[], actionId: string = crypto.randomUUID(), permission?: { consent: string; confirmedQueries: string[] }, answered?: string) {
     if (this.working) return;
     const generation = ++this.generation;
-    this.working = true; this.message = ''; this.status = 'Checking public details…';
+    this.working = this.researchWorking = true;
+    this.message = '';
+    this.status = permission ? 'Looking up public details…' : this.researchActive ? 'Checking what changes…' : 'Checking what public details could help…';
+    const progress = setTimeout(() => {
+      if (generation === this.generation) this.status = 'This is taking a little longer. I’m still working on your question.';
+    }, 6_000);
     try {
       const r = await this.api.research(inputs, history, actionId, this.decisionId, permission);
       if (generation !== this.generation) return;
       if (r.state === 'consent_required' && r.consentPreview) {
         this.pendingResearch = { inputs, history, actionId, preview: r.consentPreview, answered }; this.status = 'Your permission is needed before public research.'; afterNextRender(() => { if (generation === this.generation) this.researchPermission?.first?.nativeElement.focus(); }, { injector: this.injector }); return;
       }
-      if (r.state !== 'ok' || !r.answer) { this.message = r.state === 'not_found' ? 'I couldn’t find usable source evidence. Your conversation is still here.' : MESSAGES[r.state] ?? 'I couldn’t complete that check. Your conversation is still here.'; this.status = this.message; return; }
+      if (r.state !== 'ok' || !r.answer) {
+        this.message = r.failure === 'deadline' ? RESEARCH_TIMEOUT
+          : r.state === 'not_found' ? 'I couldn’t find usable source evidence. Your conversation is still here.'
+          : r.state === 'disabled' || r.state === 'limit' ? MESSAGES[r.state]
+          : 'I couldn’t complete that check. Your conversation is still here.';
+        this.status = this.message;
+        return;
+      }
       this.entries = [...this.entries, { question: inputs.question, view: r.answer, offeredQuestion: this.nextQuestion(r.answer.question, inputs.question), research: r, ...(answered ? { answered } : {}) }];
       this.researchActive = true; this.followUp = ''; this.status = r.reusedEvidence ? 'Updated using existing evidence; no new search.' : 'Research answer ready.';
       afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });
-    } catch { if (generation === this.generation) { this.message = 'That check didn’t finish. Your conversation is still here; no automatic retry was made.'; this.status = this.message; } }
-    finally { if (generation === this.generation) this.working = false; }
+    } catch (error) {
+      if (generation !== this.generation) return;
+      this.message = error instanceof DOMException && error.name === 'TimeoutError'
+        ? RESEARCH_TIMEOUT : 'That check didn’t finish. Your conversation is still here. No automatic retry was made.';
+      this.status = this.message;
+    } finally {
+      clearTimeout(progress);
+      if (generation === this.generation) this.working = this.researchWorking = false;
+    }
   }
 
-  startAgain() { this.pendingResearch = undefined; this.researchActive = false; this.decisionId = crypto.randomUUID(); this.generation++; this.working = false; this.error = ''; this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.message = ''; this.status = ''; }
+  startAgain() { this.pendingResearch = undefined; this.researchActive = false; this.decisionId = crypto.randomUUID(); this.generation++; this.working = this.researchWorking = false; this.error = ''; this.inputs = { question: '', context: '', pasted: '' }; this.consent = false; this.showMore = false; this.entries = []; this.followUp = ''; this.message = ''; this.status = ''; }
 }

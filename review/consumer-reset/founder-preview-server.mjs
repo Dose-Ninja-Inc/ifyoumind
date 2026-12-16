@@ -12,7 +12,7 @@ if (!['--plan-only','--preflight-only','--founder-authorized-research-pilot'].in
 const allowPaid = mode === '--founder-authorized-research-pilot';
 if (allowPaid && process.env.IFYOUMIND_FROZEN_SHA !== SOURCE) throw Error('explicit_pilot_commit_required');
 const OUT = fs.mkdtempSync('/private/tmp/ifm-founder-preview-');
-const receipt = {source:SOURCE,mode,limits:PILOT_LIMITS,attempts:[],reservations:[]};
+const receipt = {source:SOURCE,mode,limits:PILOT_LIMITS,attempts:[],reservations:[],results:[]};
 const save = () => fs.writeFileSync(path.join(OUT,'receipt.json'),JSON.stringify(receipt,null,2)+'\n',{mode:0o600});
 let stage='source', adminApp, identityApp;
 const require = createRequire(path.join(ROOT,'package.json'));
@@ -186,11 +186,15 @@ try {
            config.DECISION_ASSISTANT_ENROLLMENT !== uid || config.DECISION_ASSISTANT_FOUNDER !== uid ||
            !R.assistEnabled({...config,GCLOUD_PROJECT:PROJECT},uid) || binding?.secret !== 'OPENAI_API_KEY' ||
            !/^(?:[1-9][0-9]*|latest)$/.test(binding.version)) return respond(403,{state:'disabled'});
+       const started=performance.now();
        const result=await preview.respond(data);
        // Record accounting and citation provenance without storing personal messages.
-       receipt.lastResult={state:result.state,failure:result.failure,usage:result.usage,
+       receipt.lastResult={state:result.state,failure:result.failure,elapsedMs:Math.round(performance.now()-started),
+         usage:result.usage,usageComplete:result.usageComplete,providerRequests:receipt.attempts.length,
+         modeledMicroUsd:result.modeledMicroUsd,knownModeledMicroUsd:result.knownModeledMicroUsd,
          providerAccounting:result.providerAccounting,reusedEvidence:result.reusedEvidence,
          sources:result.citations?.map(({url,subjectId,retrievedAt,verification})=>({url,subjectId,retrievedAt,verification}))};
+       receipt.results.push(receipt.lastResult);
        save();
        respond(200,result);
      } catch { respond(400,{state:'unavailable'}); }

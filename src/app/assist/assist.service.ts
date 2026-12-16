@@ -33,7 +33,7 @@ export interface AssistResult { state: 'ok' | 'disabled' | 'limit' | 'unavailabl
 export interface PreviewExample extends Inputs { id: string }
 
 export interface ResearchReply { state: 'ok' | 'consent_required' | 'declined' | 'invalid' | 'not_found' | 'disabled' | 'limit' | 'unavailable';
-  answer?: CompanionView; notice: string; simulation: boolean; reusedEvidence: boolean;
+  answer?: CompanionView; notice: string; simulation: boolean; reusedEvidence: boolean; failure?: string;
   consentPreview?: { consent: string; queries: { subjectId: string; query: string }[]; reservationMicroUsd: number };
   citations: { id: string; subjectId: string; url: string; title: string; excerpt: string; retrievedAt: string; verification: string }[];
 }

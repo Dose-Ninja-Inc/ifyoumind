@@ -8,7 +8,7 @@
   @if (simulated) {
     <p class="notice" role="note">Local preview · scripted answers, not live AI or research. Nothing is sent to OpenAI.</p>
   }
-  <p class="sr" aria-live="polite">{{ status }}</p>
+  <p [class.sr]="!researchWorking" [class.muted]="researchWorking" aria-live="polite">{{ message ? '' : status }}</p>
 
   @if (!entries.length) {
     <section aria-labelledby="ask-title">
