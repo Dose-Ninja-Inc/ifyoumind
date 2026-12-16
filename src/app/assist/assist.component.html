@@ -10,29 +10,46 @@
   }
   <p [class.sr]="!researchWorking" [class.muted]="researchWorking" aria-live="polite">{{ message ? '' : status }}</p>
 
-  @if (!entries.length) {
+  @if (journeyReview() && reviewingDraft) {
+    <section aria-labelledby="journey-heading">
+      <h1 id="journey-heading" tabindex="-1" #journeyHeading>Your question is ready.</h1>
+      <p class="you">{{ inputs.question.trim() }}</p>
+      <p class="lead">Live answers are off in this preview. Your question stays on this page.</p>
+      <p class="lede">In the live Companion, you would choose whether to send your question to OpenAI for guidance. Checking current public sources would ask for separate permission.</p>
+      <button class="link" type="button" (click)="editReviewDraft()">Edit your question</button>
+    </section>
+    <ng-content select="[journey-example]" />
+  } @else if (!entries.length) {
     <section aria-labelledby="ask-title">
       <h1 id="ask-title">Let’s <em>figure it out.</em></h1>
       <p class="lede">Ask a question or tell me what you’re deciding.</p>
+      @if (journeyReview()) {
+        <p class="muted small">Try the first step. Live answers and research are off in this preview.</p>
+      }
       <form class="ask" (submit)="$event.preventDefault(); ask()">
         <label for="q" class="label">Your question</label>
-        <textarea id="q" rows="2" maxlength="500" [value]="inputs.question" (input)="set('question', $any($event.target).value)"
+        <textarea #journeyQuestion id="q" rows="2" maxlength="500" [value]="inputs.question" (input)="set('question', $any($event.target).value)"
           placeholder="For example: Why should I upgrade my laptop?" [attr.aria-invalid]="error ? 'true' : null" aria-describedby="ask-error"></textarea>
-        @if (!showMore) {
-          <button class="link" type="button" (click)="showMore = true">Add your situation or pasted text (optional)</button>
-        } @else {
-          <label for="ctx" class="label">Your situation <span class="muted">(optional: what you have, use or pay)</span></label>
-          <textarea id="ctx" rows="2" maxlength="1500" [value]="inputs.context" (input)="set('context', $any($event.target).value)"></textarea>
-          <label for="pasted" class="label">Text you copied from elsewhere <span class="muted">(optional, treated as unchecked)</span></label>
-          <textarea id="pasted" rows="3" maxlength="4000" [value]="inputs.pasted" (input)="set('pasted', $any($event.target).value)"></textarea>
+        @if (!journeyReview()) {
+          @if (!showMore) {
+            <button class="link" type="button" (click)="showMore = true">Add your situation or pasted text (optional)</button>
+          } @else {
+            <label for="ctx" class="label">Your situation <span class="muted">(optional: what you have, use or pay)</span></label>
+            <textarea id="ctx" rows="2" maxlength="1500" [value]="inputs.context" (input)="set('context', $any($event.target).value)"></textarea>
+            <label for="pasted" class="label">Text you copied from elsewhere <span class="muted">(optional, treated as unchecked)</span></label>
+            <textarea id="pasted" rows="3" maxlength="4000" [value]="inputs.pasted" (input)="set('pasted', $any($event.target).value)"></textarea>
+          }
+          <div class="consent">
+            <input id="consent" type="checkbox" [checked]="consent" (change)="consent = $any($event.target).checked">
+            <label for="consent">@if (simulated) { Use my question in this local scripted preview. Nothing is sent to OpenAI. } @else { Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. Please leave out names, account numbers and health details. }</label>
+          </div>
         }
-        <div class="consent">
-          <input id="consent" type="checkbox" [checked]="consent" (change)="consent = $any($event.target).checked">
-          <label for="consent">@if (simulated) { Use my question in this local scripted preview. Nothing is sent to OpenAI. } @else { Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. Please leave out names, account numbers and health details. }</label>
-        </div>
         <p id="ask-error" class="error" role="alert">{{ error }}</p>
-        <button class="primary" type="submit" [disabled]="working || !!pendingResearch">{{ working ? 'Thinking…' : 'Ask' }}</button>
+        <button class="primary" type="submit" [disabled]="working || !!pendingResearch">{{ journeyReview() ? 'Continue' : working ? 'Thinking…' : 'Ask' }}</button>
       </form>
+      @if (journeyReview()) {
+        <ng-content select="[journey-tools]" />
+      }
       @if (message) { <p class="error" role="alert">{{ message }}</p> }
       @if (examples.length) {
         <p class="muted small">Try an example:</p>

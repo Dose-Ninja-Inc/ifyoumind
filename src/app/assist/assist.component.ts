@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, ElementRef, ViewChild, ViewChildren, QueryList, afterNextRender, Injector, inject, OnInit, OnDestroy, input } from '@angular/core';
 import { AssistAnswerComponent } from './assist-answer.component';
 import { AssistResult, AssistService, CompanionView, Inputs, PreviewExample, Turn, ResearchReply } from './assist.service';
 import { copyKey, plainReply, replyParagraphs } from './conversation-copy';
@@ -19,6 +19,10 @@ const RESEARCH_TIMEOUT = 'That check took too long. Your question is still here.
 
 @Component({ selector: 'app-assist', standalone: true, imports: [AssistAnswerComponent], templateUrl: './assist.component.html', styleUrls: ['./assist.component.scss'] })
 export class AssistComponent implements OnInit, OnDestroy {
+  readonly journeyReview = input(false);
+  reviewingDraft = false;
+  @ViewChild('journeyQuestion') private journeyQuestion?: ElementRef<HTMLTextAreaElement>;
+  @ViewChild('journeyHeading') private journeyHeading?: ElementRef<HTMLElement>;
   @ViewChildren('researchPermission') researchPermission?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('researchStart') researchStart?: QueryList<ElementRef<HTMLElement>>;
   @ViewChildren('turnHeading') turnHeadings?: QueryList<ElementRef<HTMLElement>>;
@@ -44,7 +48,7 @@ export class AssistComponent implements OnInit, OnDestroy {
   /** This conversation, in this browser only. */
   entries: Entry[] = [];
 
-  async ngOnInit() { this.examples = await this.api.examples(); this.simulated = this.examples.length > 0; this.researchAvailable = this.api.researchEnabled; }
+  async ngOnInit() { if (this.journeyReview()) return; this.examples = await this.api.examples(); this.simulated = this.examples.length > 0; this.researchAvailable = this.api.researchEnabled; }
 
   ngOnDestroy() { this.generation++; }
 
@@ -54,10 +58,20 @@ export class AssistComponent implements OnInit, OnDestroy {
   async ask() {
     this.error = ''; this.message = '';
     if (this.inputs.question.trim().length < 5) { this.error = 'Write your question in a few words first.'; return; }
+    if (this.journeyReview()) {
+      this.reviewingDraft = true;
+      afterNextRender(() => this.journeyHeading?.nativeElement.focus(), { injector: this.injector });
+      return;
+    }
     if (!this.consent) { this.error = 'Tick the box to agree before your question is sent.'; return; }
     if (this.pendingResearch) return;
     if (this.api.researchFirst && this.researchAvailable) { await this.sendResearch(this.inputs, []); return; }
     await this.send(this.inputs, []);
+  }
+
+  editReviewDraft() {
+    this.reviewingDraft = false;
+    afterNextRender(() => this.journeyQuestion?.nativeElement.focus(), { injector: this.injector });
   }
 
   /** The person's own question or correction, including a tapped suggestion. */

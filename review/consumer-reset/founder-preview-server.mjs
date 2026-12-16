@@ -8,9 +8,10 @@ import { createHash } from 'node:crypto';
 import { founderResearchPilot, ORIGINAL_HOTEL_PILOT, SECOND_HOTEL_PILOT, PILOT_LIMITS, requireSecondHotelPilot, reservePilotQuota } from './founder-research-pilot.mjs';
 const ROOT = process.cwd(), SOURCE = process.env.IFYOUMIND_FROZEN_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(), PROJECT = 'ifyoumind-473fe';
 const mode = process.argv[2] ?? '--plan-only';
-if (!['--plan-only','--preflight-only','--founder-authorized-research-pilot'].includes(mode) || !/^[a-f0-9]{40}$/.test(SOURCE)) throw Error('invalid_preview_mode');
+if (!['--plan-only','--preflight-only','--founder-authorized-research-pilot','--consumer-journey-only'].includes(mode) || !/^[a-f0-9]{40}$/.test(SOURCE)) throw Error('invalid_preview_mode');
 const allowPaid = mode === '--founder-authorized-research-pilot';
-const scope = requireSecondHotelPilot(mode === '--plan-only' && process.argv[3] === undefined
+const journeyOnly = mode === '--consumer-journey-only';
+const scope = journeyOnly ? null : requireSecondHotelPilot(mode === '--plan-only' && process.argv[3] === undefined
   ? SECOND_HOTEL_PILOT : process.argv[3]?.match(/^--pilot=(.+)$/)?.[1]);
 if (allowPaid && process.env.IFYOUMIND_FROZEN_SHA !== SOURCE) throw Error('explicit_pilot_commit_required');
 const OUT = fs.mkdtempSync('/private/tmp/ifm-founder-preview-');
@@ -66,6 +67,14 @@ try {
  const founder=await getAuth(identityApp).getUser(uid);
  const loggedInEmail=acct.user?.email??acct.email;
  if(founder.disabled||!founder.emailVerified||!loggedInEmail||founder.email?.toLowerCase()!==loggedInEmail.toLowerCase())safeError('logged_in_identity_not_verified_enrolled_founder');
+ if (journeyOnly) {
+   stage='consumer_journey';
+   const {serveConsumerJourney}=await import('./journey-server.mjs');
+   const expires=Math.min(Date.now()+45*60_000,(token.expires_at ?? Date.now()+45*60_000)-30_000);
+   receipt.preflight={verifiedEnrolledFounder:true,providerRequests:0,quotaWrites:0};
+   save();
+   await serveConsumerJourney(OUT,expires);
+ } else {
  const db = fnRequire('firebase-admin/firestore').getFirestore(adminApp, 'ai-assistant');
  db.settings({auth:firestoreAuth});
  if (db.databaseId !== 'ai-assistant' || db.projectId !== PROJECT ||
@@ -237,6 +246,7 @@ try {
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
  console.log(JSON.stringify({status:'founder_preview_ready',origin,launcher,expiresAt:new Date(expires).toISOString(),providerRequestsAtStartup:0}));
  await new Promise(resolve=>{const timer=setTimeout(()=>server.close(),Math.max(0,expires-Date.now()));server.once('close',()=>{clearTimeout(timer);resolve();});});
+ }
  }
 } catch(error) {
  console.error(JSON.stringify({status:'preview_stopped',stage,code:/^[a-z0-9_]+$/.test(error.message)?error.message:'preview_setup_failed'}));

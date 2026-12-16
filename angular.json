@@ -91,6 +91,12 @@
               "outputHashing": "all",
               "sourceMap": false
             },
+            "consumer-journey": {
+              "browser": "review/consumer-reset/journey-main.ts",
+              "index": "review/consumer-reset/journey-index.html",
+              "tsConfig": "review/consumer-reset/journey-tsconfig.json",
+              "outputPath": "dist/consumer-journey"
+            },
             "discovery": {
               "browser": "src/discovery-main.ts",
               "index": {
