@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {founderResearchPilot} from './founder-research-pilot.mjs';
+import {founderResearchPilot,reservePilotQuota} from './founder-research-pilot.mjs';
 const require=createRequire(import.meta.url);
 const C=require('../../functions/lib/assist/research-conversation');
 const {cleanHistory}=require('../../functions/lib/assist/companion');
@@ -16,7 +16,7 @@ const initial={consent:'decision-assistant-v1',actionId:'initial',decisionId:'ho
   question:'Should I add SELECT or replace FoundersCard Elite for hotel benefits?',
   context:'I have FoundersCard Elite at a locked-in rate of $595 a year. My itinerary is PRIVATE-HOTEL-DETAIL.',pasted:''};
 
-function setup({conflicting=false,allowPaid=true}={}){
+function setup({conflicting=false,allowPaid=true,denyKind}={}){
   const calls=[],docs=[],reservations=[],saved=new Map();
   const now=()=>Date.parse('2026-12-15T19:00:00Z');
   const catalog=[priceClaim(price,'895'),
@@ -41,11 +41,15 @@ function setup({conflicting=false,allowPaid=true}={}){
     },
   });
   const cacheKey=(uid,id,mode,queries)=>JSON.stringify([uid,id,mode,queries]);
+  const persist=async(uid,id,kind,founder,date,weight)=>{
+    reservations.push([uid,id,kind,founder,date,weight]);
+    return kind!==denyKind;
+  };
   const pilot=founderResearchPilot({allowPaid,actor:{uid:'offline',authenticated:true,emailVerified:true,enrolled:true,founder:true},
     plan:(d,h)=>C.researchIntent(d,cleanHistory(h)),run:C.researchConversation,provider,clock:now,
     cache:{get:async(u,id,m,q)=>saved.get(cacheKey(u,id,m,q))??null,
       put:async(u,id,m,q,_now,value)=>saved.set(cacheKey(u,id,m,q),{...value,usage:{inputTokens:0,outputTokens:0,searchCalls:0}})},
-    reserve:async(_uid,id,_founder,_now,kind,weight)=>{reservations.push({id,kind,weight});return true;},
+    reserve:(...args)=>reservePilotQuota(persist,...args),
   });
   return {pilot,calls,docs,reservations};
 }
@@ -85,9 +89,23 @@ test('hotel comparison clarifies intent, reuses evidence, preserves the locked p
   assert.equal(later.calculation?.mode,'add');
   assert.match(later.calculation.statements.join(' '),/\$595.*\$895.*exceed.*\$5/);
   assert.deepEqual(s.calls.map(c=>!!c.tools.length),[true,false,false]);
-  assert.deepEqual(s.reservations.map(r=>r.weight),[250_000,2_500]);
+  const date=new Date('2026-12-15T19:00:00Z');
+  assert.deepEqual(s.reservations,[
+    ['offline','consumer-reset-hotel-pilot-v1-research','research',true,date,250_000],
+    ['offline','consumer-reset-hotel-pilot-v1-ordinary','ordinary',true,date,2_500],
+  ]);
   assert.equal((await s.pilot.respond({...initial,actionId:'more'})).state,'limit');
 });
+test('persistent reservation denial stops the pilot before retrieval or provider calls',async()=>{
+  const s=setup({denyKind:'research'}), approved=await authorize(s);
+  const result=await s.pilot.respond(approved);
+  assert.equal(result.state,'limit');
+  assert.equal(result.failure,'reservation_denied_or_replayed');
+  assert.equal(result.reservationState,'denied');
+  assert.equal((await s.pilot.respond(approved)).failure,'pilot_stopped');
+  assert.deepEqual([s.calls.length,s.docs.length,s.reservations.length],[0,0,1]);
+});
+
 test('replacement preserves the $595 basis and warns of losing a locked rate',async()=>{
   const s=setup(), data={...initial,question:'Should I replace FoundersCard Elite with SELECT for hotel benefits?'};
   const result=await s.pilot.respond(await authorize(s,data));

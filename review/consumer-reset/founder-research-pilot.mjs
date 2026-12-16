@@ -3,6 +3,11 @@ export const PILOT_LIMITS = Object.freeze({ reservations: 252_500, searches: 1, 
 const actionPrefix = 'consumer-reset-hotel-pilot-v1';
 const subjects = ['founderscard-elite', 'select-membership'];
 
+// Adapt the conversation reservation callback to the persistent quota signature.
+export function reservePilotQuota(reserveWeightedQuota, uid, actionId, founder, now, kind, weight) {
+  return reserveWeightedQuota(uid, actionId, kind, founder, now, weight);
+}
+
 export function founderResearchPilot({ actor, plan, run, provider, cache, reserve, allowPaid = false, clock = Date.now }) {
   let researchDecision, stopped = false, correctionUsed = false, researchUsed = false;
   let attempts = { search: 0, synthesis: 0 };

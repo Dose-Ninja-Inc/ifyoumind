@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { founderResearchPilot, PILOT_LIMITS } from './founder-research-pilot.mjs';
+import { founderResearchPilot, PILOT_LIMITS, reservePilotQuota } from './founder-research-pilot.mjs';
 const ROOT = process.cwd(), SOURCE = process.env.IFYOUMIND_FROZEN_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(), PROJECT = 'ifyoumind-473fe';
 const mode = process.argv[2] ?? '--plan-only';
 if (!['--plan-only','--preflight-only','--founder-authorized-research-pilot'].includes(mode) || !/^[a-f0-9]{40}$/.test(SOURCE)) throw Error('invalid_preview_mode');
@@ -124,10 +124,10 @@ try {
      try { const response=await fetch(url,options);attempt.httpStatus=response.status;return response; }
      finally {attempt.headerLatencyMs=Date.now()-start;save();}
    }}),
-   reserve:async(...args)=>{
-     const entry={kind:args[4],weight:args[5],state:'attempted'};
+   reserve:async(uid,actionId,founder,now,kind,weight)=>{
+     const entry={kind,weight,state:'attempted'};
      receipt.reservations.push(entry);save();
-     const ok=await P.reserveWeightedQuota(...args);
+     const ok=await reservePilotQuota(P.reserveWeightedQuota,uid,actionId,founder,now,kind,weight);
      entry.state=ok?'reserved':'denied';save();return ok;
    },
  });
