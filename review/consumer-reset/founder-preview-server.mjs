@@ -104,9 +104,23 @@ try {
  if (!receipt.pilotLedger.originalResearchIntact || receipt.pilotLedger.originalCorrectionExists) safeError('unexpected_original_pilot_ledger');
  if (!receipt.pilotLedger.secondResearchUnused || !receipt.pilotLedger.secondCorrectionUnused) safeError('second_pilot_already_reserved');
  let projected={...global.data(),userDay:user.data()?.day,userCount:user.data()?.count};
+ const {ASSIST_QUOTA} = frozenRequire('./lib/assist/assist-quota.js');
+ const quotaMonth = today.toISOString().slice(0,7);
+ const recorded = projected.reservedMicroUsd;
+ receipt.quotaProjection = {
+   quotaMonth, requiredMicroUsd:PILOT_LIMITS.reservations,
+   recordedMonthlyHeadroomMicroUsd:projected.quotaVersion===2 && projected.month===quotaMonth &&
+     Number.isSafeInteger(recorded) && recorded>=0 && recorded<=ASSIST_QUOTA.monthlyMicroUsd
+     ? ASSIST_QUOTA.monthlyMicroUsd-recorded : null,
+   deniedAction:null,
+ };
  for (const [kind,weight] of [['research',250_000],['ordinary',2_500]]) {
    const next=Q.nextWeightedQuota(projected,today,true,kind,weight);
-   if (!next) safeError('insufficient_existing_quota_headroom');
+   if (!next) {
+     receipt.quotaProjection.deniedAction=kind;
+     save();
+     safeError('insufficient_existing_quota_headroom');
+   }
    projected={...next.global,userDay:next.user.day,userCount:next.user.count};
  }
  receipt.preflight={status:'passed',verifiedEnrolledFounder:true,namedDatabase:db.databaseId,
