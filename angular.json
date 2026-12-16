@@ -93,7 +93,10 @@
             },
             "consumer-journey": {
               "browser": "review/consumer-reset/journey-main.ts",
-              "index": "review/consumer-reset/journey-index.html",
+              "index": {
+                "input": "review/consumer-reset/journey-index.html",
+                "output": "index.html"
+              },
               "tsConfig": "review/consumer-reset/journey-tsconfig.json",
               "outputPath": "dist/consumer-journey"
             },
