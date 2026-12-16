@@ -1,6 +1,6 @@
 <a class="skip" href="#assist-main">Skip to the conversation</a>
 <header class="top">
-  <a class="brand" href="/" aria-label="ifYouMind home">ifyoumind</a>
+  <a class="brand" href="/" aria-label="ifYouMind home" (click)="navigateHome($event)">ifyoumind</a>
   <span class="badge">Private preview</span>
 </header>
 
@@ -10,27 +10,21 @@
   }
   <p [class.sr]="!researchWorking" [class.muted]="researchWorking" aria-live="polite">{{ message ? '' : status }}</p>
 
-  @if (journeyReview() && reviewingDraft) {
-    <section aria-labelledby="journey-heading">
-      <h1 id="journey-heading" tabindex="-1" #journeyHeading>Your question is ready.</h1>
-      <p class="you">{{ inputs.question.trim() }}</p>
-      <p class="lead">Live answers are off in this preview. Your question stays on this page.</p>
-      <p class="lede">In the live Companion, you would choose whether to send your question to OpenAI for guidance. Checking current public sources would ask for separate permission.</p>
-      <button class="link" type="button" (click)="editReviewDraft()">Edit your question</button>
-    </section>
-    <ng-content select="[journey-example]" />
-  } @else if (!entries.length) {
+  @if (!entries.length) {
     <section aria-labelledby="ask-title">
-      <h1 id="ask-title">Let’s <em>figure it out.</em></h1>
-      <p class="lede">Ask a question or tell me what you’re deciding.</p>
-      @if (journeyReview()) {
-        <p class="muted small">Try the first step. Live answers and research are off in this preview.</p>
+      @if (journeyReady) {
+        <h1 id="ask-title" tabindex="-1" #journeyHeading>Before you send</h1>
+        <p class="lede">You’re in the founder Companion. Your question stays here until you agree to send it to the local app.</p>
+        <p class="muted small">Live answers and public research are off in this preview.</p>
+      } @else {
+        <h1 id="ask-title">Let’s <em>figure it out.</em></h1>
+        <p class="lede">Ask a question or tell me what you’re deciding.</p>
       }
       <form class="ask" (submit)="$event.preventDefault(); ask()">
         <label for="q" class="label">Your question</label>
         <textarea #journeyQuestion id="q" rows="2" maxlength="500" [value]="inputs.question" (input)="set('question', $any($event.target).value)"
           placeholder="For example: Why should I upgrade my laptop?" [attr.aria-invalid]="error ? 'true' : null" aria-describedby="ask-error"></textarea>
-        @if (!journeyReview()) {
+        @if (!authenticateJourney() || journeyReady) {
           @if (!showMore) {
             <button class="link" type="button" (click)="showMore = true">Add your situation or pasted text (optional)</button>
           } @else {
@@ -41,14 +35,18 @@
           }
           <div class="consent">
             <input id="consent" type="checkbox" [checked]="consent" (change)="consent = $any($event.target).checked">
-            <label for="consent">@if (simulated) { Use my question in this local scripted preview. Nothing is sent to OpenAI. } @else { Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. Please leave out names, account numbers and health details. }</label>
+            <label for="consent">@if (authenticateJourney()) { I agree to send this question to the local Companion. } @else if (simulated) { Use my question in this local scripted preview. Nothing is sent to OpenAI. } @else { Send my questions and the text above to OpenAI to answer them. ifYouMind doesn’t save them, and asks OpenAI not to store them. Please leave out names, account numbers and health details. }</label>
           </div>
         }
         <p id="ask-error" class="error" role="alert">{{ error }}</p>
-        <button class="primary" type="submit" [disabled]="working || !!pendingResearch">{{ journeyReview() ? 'Continue' : working ? 'Thinking…' : 'Ask' }}</button>
+        <button class="primary" type="submit" [disabled]="working || !!pendingResearch">{{ questionAction }}</button>
       </form>
-      @if (journeyReview()) {
-        <ng-content select="[journey-tools]" />
+      @if (authenticateJourney()) {
+        @if (journeyReady || working) {
+          <button class="link" type="button" [disabled]="journeyReady && working" (click)="leaveJourney()">Back to homepage</button>
+        } @else {
+          <ng-content select="[journey-tools]" />
+        }
       }
       @if (message) { <p class="error" role="alert">{{ message }}</p> }
       @if (examples.length) {

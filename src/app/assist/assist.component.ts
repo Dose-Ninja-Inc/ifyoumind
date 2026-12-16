@@ -19,8 +19,8 @@ const RESEARCH_TIMEOUT = 'That check took too long. Your question is still here.
 
 @Component({ selector: 'app-assist', standalone: true, imports: [AssistAnswerComponent], templateUrl: './assist.component.html', styleUrls: ['./assist.component.scss'] })
 export class AssistComponent implements OnInit, OnDestroy {
-  readonly journeyReview = input(false);
-  reviewingDraft = false;
+  readonly authenticateJourney = input<(() => Promise<boolean>) | null>(null);
+  journeyReady = false;
   @ViewChild('journeyQuestion') private journeyQuestion?: ElementRef<HTMLTextAreaElement>;
   @ViewChild('journeyHeading') private journeyHeading?: ElementRef<HTMLElement>;
   @ViewChildren('researchPermission') researchPermission?: QueryList<ElementRef<HTMLElement>>;
@@ -44,11 +44,16 @@ export class AssistComponent implements OnInit, OnDestroy {
   researchActive = false;
   decisionId: string = crypto.randomUUID();
   pendingResearch?: { inputs: Inputs; history: Turn[]; actionId: string; preview: NonNullable<ResearchReply['consentPreview']>; answered?: string };
+  get questionAction() {
+    if (!this.authenticateJourney()) return this.working ? 'Thinking…' : 'Ask';
+    if (this.journeyReady) return this.working ? 'Sending…' : 'Send question';
+    return this.working ? 'Checking access…' : 'Continue';
+  }
   get researchReservation() { return ((this.pendingResearch?.preview.reservationMicroUsd ?? 0) / 1_000_000).toFixed(3); }
   /** This conversation, in this browser only. */
   entries: Entry[] = [];
 
-  async ngOnInit() { if (this.journeyReview()) return; this.examples = await this.api.examples(); this.simulated = this.examples.length > 0; this.researchAvailable = this.api.researchEnabled; }
+  async ngOnInit() { if (this.authenticateJourney()) return; this.examples = await this.api.examples(); this.simulated = this.examples.length > 0; this.researchAvailable = this.api.researchEnabled; }
 
   ngOnDestroy() { this.generation++; }
 
@@ -58,9 +63,23 @@ export class AssistComponent implements OnInit, OnDestroy {
   async ask() {
     this.error = ''; this.message = '';
     if (this.inputs.question.trim().length < 5) { this.error = 'Write your question in a few words first.'; return; }
-    if (this.journeyReview()) {
-      this.reviewingDraft = true;
-      afterNextRender(() => this.journeyHeading?.nativeElement.focus(), { injector: this.injector });
+    const authenticate = this.authenticateJourney();
+    if (authenticate && !this.journeyReady) {
+      if (this.working) return;
+      const generation = ++this.generation;
+      this.working = true;
+      this.status = 'Checking founder access…';
+      try {
+        const allowed = await authenticate();
+        if (generation !== this.generation) return;
+        if (!allowed) { this.error = 'Founder access could not be verified. Your question is still here.'; return; }
+        this.journeyReady = true;
+        afterNextRender(() => this.journeyHeading?.nativeElement.focus(), { injector: this.injector });
+      } catch {
+        if (generation === this.generation) this.error = 'Founder access could not be verified. Your question is still here.';
+      } finally {
+        if (generation === this.generation) { this.working = false; this.status = ''; }
+      }
       return;
     }
     if (!this.consent) { this.error = 'Tick the box to agree before your question is sent.'; return; }
@@ -69,8 +88,16 @@ export class AssistComponent implements OnInit, OnDestroy {
     await this.send(this.inputs, []);
   }
 
-  editReviewDraft() {
-    this.reviewingDraft = false;
+  navigateHome(event: Event) {
+    if (!this.authenticateJourney()) return;
+    event.preventDefault();
+    this.leaveJourney();
+  }
+
+  leaveJourney() {
+    this.generation++;
+    this.journeyReady = this.consent = this.working = false;
+    this.error = this.message = this.status = '';
     afterNextRender(() => this.journeyQuestion?.nativeElement.focus(), { injector: this.injector });
   }
 
@@ -138,7 +165,13 @@ export class AssistComponent implements OnInit, OnDestroy {
       const r: AssistResult = history.length ? await this.api.followUp(inputs, history) : await this.api.start(inputs);
       if (generation !== this.generation) return;
       if (r.preview === 'simulated') this.simulated = true;
-      if (r.state !== 'ok' || !r.answer) { this.message = MESSAGES[r.state] ?? MESSAGES['unavailable']; this.status = this.message; return; }
+      if (r.state !== 'ok' || !r.answer) {
+        this.message = this.authenticateJourney() && r.state === 'unavailable'
+          ? 'The local Companion accepted your question. Live answers are off, and nothing was sent to OpenAI.'
+          : MESSAGES[r.state] ?? MESSAGES['unavailable'];
+        this.status = this.message;
+        return;
+      }
       this.entries = [...this.entries, { question: inputs.question, view: r.answer, offeredQuestion: this.nextQuestion(r.answer.question, inputs.question), ...(answered ? { answered } : {}) }];
       this.followUp = ''; this.message = ''; this.status = 'Answer ready.';
       afterNextRender(() => { if (generation === this.generation) this.turnHeadings?.last?.nativeElement.focus(); }, { injector: this.injector });

@@ -73,7 +73,21 @@ try {
    const expires=Math.min(Date.now()+45*60_000,(token.expires_at ?? Date.now()+45*60_000)-30_000);
    receipt.preflight={verifiedEnrolledFounder:true,providerRequests:0,quotaWrites:0};
    save();
-   await serveConsumerJourney(OUT,expires);
+   const authorize=async()=>{
+     const owner=await getAuth(identityApp).getUser(uid);
+     if(owner.disabled || !owner.emailVerified || owner.email?.toLowerCase()!==loggedInEmail.toLowerCase()) return false;
+     const current=await googleRead(`https://cloudfunctions.googleapis.com/v2/projects/${PROJECT}/locations/us-central1/functions/assistDecision`);
+     const config=current.serviceConfig?.environmentVariables ?? {};
+     return current.serviceConfig?.serviceAccountEmail===deployed.serviceConfig.serviceAccountEmail &&
+       config.DECISION_ASSISTANT_ENROLLMENT===uid && config.DECISION_ASSISTANT_FOUNDER===uid && R.assistEnabled(config,uid);
+   };
+   const providerDisabled=()=>{ throw Error('local_journey_provider_disabled'); };
+   await serveConsumerJourney(OUT,expires,authorize,data=>R.assistDecisionRequest({
+     data,auth:{uid,token:{email_verified:true}},
+   },{
+     enabled:requestedUid=>requestedUid===uid,
+     readKey:()=>'',reserve:providerDisabled,generate:providerDisabled,
+   }));
  } else {
  const db = fnRequire('firebase-admin/firestore').getFirestore(adminApp, 'ai-assistant');
  db.settings({auth:firestoreAuth});

@@ -3,7 +3,7 @@ import { readFile, writeFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 
-export async function serveConsumerJourney(output, expires) {
+export async function serveConsumerJourney(output, expires, authorize, answer) {
   const root = resolve('dist/consumer-journey/browser');
   await stat(join(root, 'index.html'));
   if (expires <= Date.now()) throw new Error('local_review_identity_expired');
@@ -21,12 +21,34 @@ export async function serveConsumerJourney(output, expires) {
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'");
     try {
       if (req.headers.host !== authority || Date.now() >= expires) return res.writeHead(403).end();
-      if (req.method === 'POST' && req.url === '/session') {
+      if (req.method === 'POST' && ['/session', '/api/answer'].includes(req.url)) {
         const authorization = Buffer.from(req.headers.authorization ?? '');
-        const noBody = !req.headers['transfer-encoding'] && (!req.headers['content-length'] || req.headers['content-length'] === '0');
-        const valid = noBody && req.headers.origin === origin && authorization.length === expected.length &&
+        const valid = req.headers.origin === origin && authorization.length === expected.length &&
           timingSafeEqual(authorization, expected);
-        return res.writeHead(valid ? 204 : 403).end();
+        if (!valid) return res.writeHead(403).end();
+        if (req.url === '/session') {
+          const noBody = !req.headers['transfer-encoding'] && (!req.headers['content-length'] || req.headers['content-length'] === '0');
+          return res.writeHead(noBody && await authorize() ? 204 : 403).end();
+        }
+        if (req.headers['content-type'] !== 'application/json') return res.writeHead(400).end();
+        if (!await authorize()) return res.writeHead(403).end();
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > 24_576) return res.writeHead(413).end();
+          chunks.push(chunk);
+        }
+        try {
+          const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+          const allowed = ['question','context','pasted','consent','actionId','history'];
+          if (!data || Array.isArray(data) || typeof data !== 'object' ||
+              Object.keys(data).some(key=>!allowed.includes(key))) return res.writeHead(400).end();
+          const result = await answer(data);
+          return res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify(result));
+        } catch (error) {
+          return res.writeHead(error instanceof SyntaxError || error?.code === 'invalid-argument' ? 400 : 503).end();
+        }
       }
       if (req.method !== 'GET') return res.writeHead(404).end();
       const pathname = decodeURIComponent(new URL(req.url, origin).pathname);
